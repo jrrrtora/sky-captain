@@ -15,7 +15,8 @@
 <link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;margin:0}
-html,body{height:100%}
+html{background:#1d6fb3}
+html,body{height:100%;min-height:100vh;min-height:100dvh}
 body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#f3f6f8;background:linear-gradient(#58b2ee,#2f8fd6 55%,#1d6fb3);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #home{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 18px) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 18px) calc(env(safe-area-inset-left,0px) + 16px)}
 h1{font-weight:900;font-size:clamp(28px,6vmin,48px);letter-spacing:.08em;text-shadow:0 2px 0 rgba(10,30,50,.45);text-wrap:balance}
@@ -30,7 +31,8 @@ h1{font-weight:900;font-size:clamp(28px,6vmin,48px);letter-spacing:.08em;text-sh
 .ed.last b::after{content:"　上次玩的";font-size:12px;font-weight:700;color:#ff8a1f}
 #tip{margin-top:16px;max-width:1000px;padding:12px 14px;border-radius:14px;background:rgba(18,26,34,.72);font-size:14px;line-height:1.6;color:#dbe4ea}
 #tip b{color:#ffd88a}
-#game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#2f8fd6}
+/* iOS home-screen apps report a short 100%: size the game by the real screen so no strip is left under it */
+#game{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100lvh;border:0;background:#2f8fd6}
 #back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 50px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:5;padding:7px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(18,26,34,.92);color:#f3f6f8;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 [hidden]{display:none!important}
 </style>
@@ -48,7 +50,7 @@ h1{font-weight:900;font-size:clamp(28px,6vmin,48px);letter-spacing:.08em;text-sh
 const ED=[
   ['fighter','戰機版','噴射戰鬥機、轟炸機和航空母艦，可以彈射起飛。'],
   ['liner','客機版','開客機載旅客，飛到世界各地的機場。'],
-  ['heli','直升機版','九架直升機，垂直起降，可以降在航空母艦上。'],
+  ['heli','直升機版','十架直升機，垂直起降，可以降在航空母艦上。'],
   ['cn','中國艦載機版','殲-15、殲-35 和空警-600，從航空母艦起飛。'],
   ['su','蘇聯艦載機版','蘇-33、米格-29K 和其他蘇聯飛機。'],
   ['classic','老戰機版','螺旋槳戰鬥機和老航空母艦。'],
