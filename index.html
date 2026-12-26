@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>飛機遊戲｜晴空小機長</title>
+<meta name="claude:search" content="晴空小機長 is a children's 3D flight game. This page is the hangar door: pick one of nine editions (fighters, airliners, old warbirds, freighters, seaplanes, gliders, two carrier-jet editions and helicopters) and it opens full screen. Sky-blue background with dark cards and an orange accent. Also called Sky Captain, a kids' flight simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2f8fd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="晴空小機長">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#f3f6f8;background:linear-gradient(#58b2ee,#2f8fd6 55%,#1d6fb3);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#home{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 18px) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 18px) calc(env(safe-area-inset-left,0px) + 16px)}
+h1{font-weight:900;font-size:clamp(28px,6vmin,48px);letter-spacing:.08em;text-shadow:0 2px 0 rgba(10,30,50,.45);text-wrap:balance}
+.sub{margin-top:4px;font-weight:700;color:#0f2c45;font-size:clamp(14px,2.4vmin,18px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin-top:16px;max-width:1000px}
+.ed{display:flex;flex-direction:column;gap:4px;text-align:left;min-height:92px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(18,26,34,.9);color:inherit;font:inherit;cursor:pointer;box-shadow:0 4px 0 rgba(6,16,26,.55)}
+.ed:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(6,16,26,.55)}
+.ed:focus-visible{outline:3px solid #ff8a1f;outline-offset:2px}
+.ed b{font-size:20px;font-weight:900}
+.ed small{font-size:13px;line-height:1.45;color:#b7c3cd}
+.ed.last{border-color:#ff8a1f}
+.ed.last b::after{content:"　上次玩的";font-size:12px;font-weight:700;color:#ff8a1f}
+#tip{margin-top:16px;max-width:1000px;padding:12px 14px;border-radius:14px;background:rgba(18,26,34,.72);font-size:14px;line-height:1.6;color:#dbe4ea}
+#tip b{color:#ffd88a}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#2f8fd6}
+#back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 50px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:5;padding:7px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(18,26,34,.92);color:#f3f6f8;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="home">
+  <h1>飛機遊戲・晴空小機長</h1>
+  <p class="sub">選一個版本，進去選飛機，起飛。</p>
+  <div class="grid" id="grid"></div>
+  <p id="tip" hidden></p>
+</div>
+<iframe id="game" title="晴空小機長" hidden allow="fullscreen; autoplay"></iframe>
+<button id="back" hidden>‹ 換版本</button>
+<script>
+const ED=[
+  ['fighter','戰機版','噴射戰鬥機、轟炸機和航空母艦，可以彈射起飛。'],
+  ['liner','客機版','開客機載旅客，飛到世界各地的機場。'],
+  ['heli','直升機版','九架直升機，垂直起降，可以降在航空母艦上。'],
+  ['cn','中國艦載機版','殲-15、殲-35 和空警-600，從航空母艦起飛。'],
+  ['su','蘇聯艦載機版','蘇-33、米格-29K 和其他蘇聯飛機。'],
+  ['classic','老戰機版','螺旋槳戰鬥機和老航空母艦。'],
+  ['cargo','貨機版','開大貨機，把貨物載到世界各地。'],
+  ['sea','水上飛機版','從海面起飛，再降落回海面。'],
+  ['glider','滑翔機版','沒有引擎，讓絞盤拉上天，找熱氣流。']
+];
+const $=id=>document.getElementById(id),grid=$('grid'),game=$('game'),back=$('back'),home=$('home');
+let last='';try{last=localStorage.getItem('skycap:app:last')||''}catch(e){}
+for(const e of ED){const b=document.createElement('button');b.className='ed'+(e[0]===last?' last':'');b.innerHTML='<b></b><small></small>';b.firstChild.textContent=e[1];b.lastChild.textContent=e[2];b.addEventListener('click',()=>open(e[0]));grid.appendChild(b)}
+let poll=0;
+function open(id){try{localStorage.setItem('skycap:app:last',id)}catch(e){}
+  game.src=id+'/index.html';game.hidden=false;home.hidden=true;back.hidden=false;
+  clearInterval(poll);
+  /* the way back is offered only on the game's own menu, never over the cockpit */
+  poll=setInterval(()=>{let st='menu';try{const k=game.contentWindow&&game.contentWindow.__sky;if(k&&k.S)st=k.S.state}catch(e){}back.hidden=!(st==='menu'||st==='load')},400)}
+back.addEventListener('click',()=>{clearInterval(poll);game.hidden=true;back.hidden=true;home.hidden=false;game.src='about:blank';
+  for(const b of grid.children)b.classList.remove('last');let l='';try{l=localStorage.getItem('skycap:app:last')||''}catch(e){}const i=ED.findIndex(e=>e[0]===l);if(i>=0)grid.children[i].classList.add('last')});
+/* installed from a web address: keep a copy on the device so it also opens without a network */
+const web=(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
+if(web&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(web&&!standalone){const t=$('tip'),ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  t.innerHTML=ios?'想把它變成桌面上的 App：按 Safari 下面的<b>分享</b>按鈕，再選<b>加入主畫面</b>。':'想把它變成桌面上的 App：打開瀏覽器右上角的選單，選<b>安裝應用程式</b>或<b>加到主畫面</b>。';t.hidden=false}
+</script>
+</body>
+</html>
