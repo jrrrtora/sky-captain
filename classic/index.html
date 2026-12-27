@@ -325,6 +325,29 @@ h1,h2,p{margin:0}
   .info p{-webkit-line-clamp:2}.info h2{font-size:21px;margin-top:3px}
   .arms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.arms::-webkit-scrollbar{display:none}.arms>*{flex:none}
 }
+/* ---- captain's passport, stamps, flight log, tower invitations ---- */
+#passBtn{min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;padding:6px 10px}#passBtn b{font-size:17px;letter-spacing:.08em}#passBtn small{font-size:11px;font-weight:400;color:var(--gold);white-space:nowrap}
+#passSheet .sheet,#logSheet .sheet{width:min(100%,720px);max-height:100%;overflow:hidden;padding:16px;gap:10px}
+#passBody{text-align:left;display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}#passBody>*{flex:none}#logSt{max-height:46vh;overflow-y:auto}#rLogSt{max-height:34vh;overflow-y:auto}#result .sheet{max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pp-head{display:flex;align-items:center;gap:14px;border-radius:14px;padding:12px 14px;background:var(--pc,#1f4f8a);border:1px solid rgba(255,255,255,.18)}
+.pp-head h2{font-size:24px;font-weight:900;letter-spacing:.06em}.pp-head p{color:rgba(255,255,255,.85);font-size:14px;margin-top:2px}
+.epa{flex:none;width:46px;height:64px;border-radius:8px;background:#10161c;border:1px solid rgba(255,255,255,.25);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+.epa i{display:block;width:34px;height:6px;border-radius:2px;background:var(--gold)}.epa b{color:var(--gold);font-size:16px;line-height:1}
+.pp-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:8px}.pp-bar i{display:block;height:100%;background:var(--gold)}
+.pp-cv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--dim)}.pp-cv button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.3);padding:0}.pp-cv button.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.pp-sec h3{font-size:15px;font-weight:700;color:var(--dim);margin:4px 0 6px}.pp-sec .more{font-size:12px;color:var(--dim);margin-top:6px}
+.stamps{display:flex;flex-wrap:wrap;gap:8px}
+.stamp{width:76px;height:76px;border-radius:50%;border:2px dashed rgba(255,255,255,.2);display:grid;place-items:center;text-align:center;font-size:11px;line-height:1.15;color:rgba(255,255,255,.3);padding:5px;box-sizing:border-box;overflow:hidden;word-break:break-word}
+.stamp.on{border:3px double var(--sc,#ffb347);color:var(--sc,#ffb347);font-weight:700;transform:rotate(var(--r,-4deg));background:rgba(255,255,255,.05)}
+.stamp.ap{--sc:#6fd3ff}.stamp.pl{--sc:#ffb347}.stamp.sk{--sc:#7ee2a0}.stamp.ex{--sc:#f2a7ff}.stamp.mi{--sc:#ffd84d}.stamp.rk{--sc:#ffd84d;border-style:solid}
+#logSheet .stamps,#rLog .stamps{justify-content:center}#rLog{margin-top:2px}#rLog h3,#logSheet h3{font-size:14px;color:var(--dim);font-weight:700;margin-bottom:6px}
+#stampPop{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:rgba(20,26,22,.92);border:2px solid var(--gold);color:var(--gold);border-radius:999px;padding:7px 16px;font-weight:900;font-size:15px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;animation:stpop .35s ease-out}
+@keyframes stpop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+#misCard{position:absolute;left:50%;top:96px;transform:translateX(-50%);width:min(92%,430px);box-sizing:border-box;background:var(--glass);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:auto;z-index:5}
+#misCard p{font-weight:700;line-height:1.4;font-size:15px}#misCard .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#misCard .btn{min-height:40px;font-size:15px}#misYes{background:var(--hi);color:var(--hi-ink);border-color:#b65500}
+#misChip{background:#3a3210;border-color:var(--gold);color:var(--gold);max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:540px){#result .sheet{padding:12px 16px;gap:6px}#rLog #rLogSt,#logSheet #logSt{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;max-height:none;padding-bottom:2px}#rLogSt .stamp,#logSt .stamp{flex:none;width:54px;height:54px;font-size:9px;padding:4px}#rLog h3{margin-bottom:3px}}
+@media (max-height:540px),(max-width:520px){.stamp{width:62px;height:62px;font-size:10px;padding:5px}#passBtn small{display:none}#misCard{top:74px;padding:8px 10px}#misCard p{font-size:13px}#misCard .btn{min-height:34px;font-size:13px}.pp-head h2{font-size:19px}#stampPop{font-size:13px;top:22%}}
 @media (max-width:430px){.drums{gap:3px}.drum{padding:2px 4px;gap:3px}.drum b{padding:1px 3px;letter-spacing:0;font-size:16px}.drum.sm b{font-size:13px}.drum i{font-size:9px}}
 /* the map sheet always fits the screen: the map shrinks, and on short landscape screens the buttons sit beside it */
 #bigmap .sheet{max-height:100%;overflow-y:auto;box-sizing:border-box}
@@ -335,7 +358,7 @@ h1,h2,p{margin:0}
   #bigmap .sheet p{grid-column:2;font-size:13px}#bigmap .sheet .opts{grid-column:2}
 }
 .gd{outline:3px solid #ffe14a!important;outline-offset:2px;animation:gdp .7s ease-in-out infinite alternate}@keyframes gdp{from{box-shadow:0 0 0 0 rgba(255,225,74,.95)}to{box-shadow:0 0 0 12px rgba(255,225,74,0)}}#gdTip{position:fixed;z-index:30;pointer-events:none;background:#ffe14a;color:#221a05;font-weight:900;font-size:14px;line-height:1.3;padding:5px 10px;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.5);max-width:min(70vw,300px);text-align:center}
-.gorow{position:sticky;bottom:6px;z-index:6;display:grid;grid-template-columns:minmax(92px,.4fr) minmax(0,1fr);gap:8px}
+.gorow{position:sticky;bottom:6px;z-index:6;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px}
 #setBtn{min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;padding:6px 8px}#setBtn b{font-size:17px;letter-spacing:.08em}#setBtn small{font-size:11px;font-weight:400;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #setSheet .sheet{width:min(100%,560px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;gap:10px}#setSheet h2{font-size:24px}#setSheet .opts .btn{min-height:46px;font-size:15px}
 @media (max-height:540px),(max-width:520px){#setSheet .sheet{padding:10px;gap:7px;width:min(100%,640px)}#setSheet h2{font-size:18px}#setSheet .opts .btn{min-height:36px;font-size:13px}#setBtn small{display:none}#setSheet .primary{font-size:17px;padding:7px 12px}}
@@ -374,19 +397,35 @@ html[lang=en] .sw{font-size:9.5px;letter-spacing:0}html[lang=en] .sw small{font-
     </div>
     <div class="side">
       <div id="modes" role="radiogroup" aria-label="任務" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="gorow"><button class="btn" id="setBtn"><b>設定</b><small>機場、天氣…</small></button><button class="primary" id="go">起飛</button></div>
+      <div class="gorow"><button class="btn" id="passBtn" data-noi18n><b id="passTx"></b><small id="passSm"></small></button><button class="btn" id="setBtn"><b>設定</b><small>機場、天氣…</small></button><button class="primary" id="go">起飛</button></div>
     </div>
   </div>
 </div>
 <div id="setSheet" class="layer over" hidden>
   <div class="sheet">
     <h2>設定</h2>
-    <div class="opts"><button class="btn" id="plBtn" style="grid-column:1/-1"></button><button class="btn" id="rgBtn"></button><button class="btn" id="apBtn"></button><button class="btn" id="rwBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="toBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="seaBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="livBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="coBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="t2Btn" style="grid-column:1/-1" hidden></button><button class="btn" id="tnBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="todBtn"></button><button class="btn" id="asBtn"></button><button class="btn" id="xwBtn" style="grid-column:1/-1"></button><button class="btn" id="alBtn"></button><button class="btn" id="tkBtn"></button><button class="btn" id="gdBtn" style="grid-column:1/-1"></button></div>
+    <div class="opts"><button class="btn" id="plBtn" style="grid-column:1/-1"></button><button class="btn" id="rgBtn"></button><button class="btn" id="apBtn"></button><button class="btn" id="rwBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="toBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="seaBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="livBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="coBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="t2Btn" style="grid-column:1/-1" hidden></button><button class="btn" id="tnBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="todBtn"></button><button class="btn" id="asBtn"></button><button class="btn" id="xwBtn" style="grid-column:1/-1"></button><button class="btn" id="alBtn"></button><button class="btn" id="tkBtn"></button><button class="btn" id="gdBtn" style="grid-column:1/-1"></button><button class="btn" id="miBtn" style="grid-column:1/-1" data-noi18n hidden></button><button class="btn" id="rsBtn" style="grid-column:1/-1" data-noi18n></button></div>
     <button class="primary" id="setDone">好了</button>
+  </div>
+</div>
+<div id="passSheet" class="layer over" hidden>
+  <div class="sheet" data-noi18n>
+    <div id="passBody"></div>
+    <button class="primary" id="passDone"></button>
+  </div>
+</div>
+<div id="logSheet" class="layer over" hidden>
+  <div class="sheet" data-noi18n>
+    <h2 id="logH"></h2>
+    <p id="logTx"></p>
+    <div class="stamps" id="logSt"></div>
+    <button class="primary" id="logDone"></button>
   </div>
 </div>
 
 <div id="hud" class="layer" hidden>
+  <div id="stampPop" data-noi18n hidden></div>
+  <div id="misCard" data-noi18n hidden><p id="misTx"></p><div class="row"><button class="btn" id="misYes"></button><button class="btn" id="misNo"></button></div></div>
   <div class="top">
     <button class="chip" id="pauseBtn">暫停</button>
     <button class="chip" id="mapBtn">地圖</button>
@@ -398,6 +437,7 @@ html[lang=en] .sw{font-size:9.5px;letter-spacing:0}html[lang=en] .sw small{font-
     <button class="chip" id="rejBtn" hidden style="background:#2f7fd6;color:#fff;border-color:#174a86">回到隊長旁邊</button>
     <div class="chip" id="info"></div>
     <button class="chip" id="navChip" hidden><svg viewBox="0 0 24 24" id="navArrow"><path d="M12 2l7 18-7-4-7 4z"/></svg><span id="navTx"></span></button>
+    <button class="chip" id="misChip" data-noi18n hidden></button>
     <div class="spacer"></div>
     <div class="chip compass" id="wxChip"><span id="wxT">白天</span><small id="wxW">晴天</small></div>
     <div class="chip compass"><span id="hdg">000</span><small>航向</small></div>
@@ -508,6 +548,7 @@ html[lang=en] .sw{font-size:9.5px;letter-spacing:0}html[lang=en] .sw small{font-
     <h2 id="rTitle"></h2>
     <div class="bigstars" id="rStars"></div>
     <p id="rText"></p>
+    <div id="rLog" data-noi18n hidden><h3 id="rLogH"></h3><div class="stamps" id="rLogSt"></div></div>
     <button class="primary" id="againBtn">再飛一次</button>
     <button class="btn" id="hangarBtn2">回選單</button>
   </div>
@@ -3008,7 +3049,7 @@ if(__P){const bd=document.createElement('div');bd.textContent=__P+'P';bd.style.c
 $('todBtn').addEventListener('click',()=>{S.tod=(S.tod+1)%TOD.length;setTod(S.tod);syncOpts()});
 function togAssist(){S.assist=!S.assist;store.set('assist',S.assist);syncOpts();if(S.state!=='menu')toast(S.assist?'輔助駕駛開啟：放開操縱桿會自動飛平，不會翻過去。':'輔助駕駛關閉：可以翻滾、倒飛、翻筋斗。',4)}
 $('t2Btn').addEventListener('click',()=>{S.team2={v:!S.team2.v,t:Date.now(),n:S.team2.n};store.set('team2',S.team2);renderMenu()});$('tnBtn').addEventListener('click',()=>{const n={1:3,3:5,5:7,7:1}[teamN()];if(__P)S.team2={v:S.team2.v,t:Date.now(),n};else{S.teamN=n;store.set('teamN',n)}if(__P)store.set('team2',S.team2);ding(700);renderMenu()});$('coBtn').addEventListener('click',()=>{S.coach=!S.coach;store.set('coach',S.coach);renderMenu()});$('asBtn').addEventListener('click',togAssist);$('xwBtn').addEventListener('click',()=>{S.xw=(S.xw+1)%4;store.set('xw',S.xw);ding(700);syncOpts()});$('alBtn').addEventListener('click',()=>{S.aLand=!S.aLand;store.set('aLand',S.aLand);ding(700);syncOpts()});$('gdBtn').addEventListener('click',()=>{S.guide=!S.guide;store.set('guide',S.guide);ding(700);syncOpts()});$('tkBtn').addEventListener('click',()=>{S.aTko=!S.aTko;store.set('aTko',S.aTko);ding(700);syncOpts()});$('asBtn2').addEventListener('click',togAssist);
-function toMenu(){S.state='menu';show('menu',true);show('hud',false);show('pause',false);show('result',false);show('cockpit',false);
+function toMenu(){S.state='menu';if(PASS)PASS.menu();show('menu',true);show('hud',false);show('pause',false);show('result',false);show('cockpit',false);
   for(const m of practice)m.visible=false;for(const t of targets)t.g.visible=false;for(const e of enemies)e.m.root.visible=false;for(const c of chutes)scene.remove(c);chutes.length=0;for(const o of shots)scene.remove(o.m);shots.length=0;ccip.visible=false;for(const b of plane.bombs)b.visible=true;clearTrails();rings.forEach(r=>r.visible=false);stars.forEach(s=>s.visible=false);TK.m.root.visible=false;crates.forEach(g=>g.visible=false);show('bigmap',false);F.lights=false;for(const m of plane.navs)m.visible=false;plane.root.visible=true;plane.gear.visible=true;placeOnRunway();renderMenu()}
 function seaSpot(a){for(let r=900;r<9000;r+=200)for(let i=0;i<24;i++){const an=a.rot+PI/2+i*PI/12*(i%2?1:-1),dx=Math.sin(an),dz=Math.cos(an),x=a.x+dx*r,z=a.z+dz*r;let ok=deckH(x,z)<0;for(let q=-300;ok&&q<=2400;q+=150)for(const w of [-160,0,160])if(groundH(x+dx*q-dz*w,z+dz*q+dx*w)>-1.5||deckH(x+dx*q,z+dz*q)>0){ok=false;break}if(ok)return {x,z,h:Math.atan2(-dx,-dz)}}return null}
 /* seaplane bases: a pier, a hut, a windsock and two rows of buoys marking a water runway off each land airport */
@@ -3047,6 +3088,7 @@ function startFlight(){
   F.gd=F.gearDown?1:0;F.n=F.onGround?0:.45;F.cat=F.onGround&&!plane.noHook&&!SKI&&S.to!=='roll'&&siteAt(F.p.x,F.p.z)?1:0;if(F.cat){const st=siteAt(F.p.x,F.p.z),l=apLocal(st.a,F.p.x,F.p.z);let bd=1e9;st.cats.forEach((c,i)=>{const d=Math.hypot(l[0]-c.s[0],l[1]-c.s[1]);if(d<bd){bd=d;F.catI=i}})}catLast=null;olsLast=null;$('ols').hidden=true;hookShown=null;barLast=null;$('barBtn').hidden=!!plane.noHook||SKI||S.to==='roll'||!!spec.heli;F.rev=false;F.rv=0;TK.v=clamp(spec.vmax*.5,spec.vs*1.35,130);F.hits=0;F.gun=false;F.hg=false;F.cnp=false;cnpLast=null;F.pax=0;F.paxFrom=-1;F.trips=0;F.job=-1;F.jobs=0;F.tkOk=false;F.tkFull=false;F.tkHint=0;F.hdT=0;twrClose(true);F.paxA=null;F.paxCd=0;F.paxSame=0;F.winch=0;F.wDone=false;F.glHint=false;F.thT=0;F.wkMv=false;F.wkHint=false;F.auto=false;F.al=0;F.autoOn=false;F.alNav=-2;F.para=24;F.paraQ=0;F.paraDown=0;paraClear();fireReset();for(const G of GATES){gateReset(G);G.cur=G.T0.slice();G.conn=false;gateSet(G)}rearm();for(const o of shots)scene.remove(o.m);shots.length=0;for(const o of emis)scene.remove(o.m);emis.length=0;oppHide();F.bayT=0;F.bayQ=null;F.nose=false;{const n=plane.root.userData.nose;if(n){n.o=0;n.pv.rotation.y=0;if(n.ld)noseHide(n);if(n.rp)n.rp.visible=n.fl.visible=false}}{const b=plane.root.userData.bay;if(b){b.o=0;b.cav.visible=false;for(const d of b.doors){d.h.rotation.z=0;d.h.visible=false}}}const sup=S.mode!=='rings';F.walk=false;pilot.visible=false;walkLast=null;for(let i=parked.length-1;i>=0;i--){const pk=parked[i];if(pk.temp){scene.remove(pk.m.root);parked.splice(i,1)}else pk.m.root.visible=true}F.lift=null;for(const e of ELV){e.y=e.tg=0;e.on=false;if(e.m)e.m.position.y=0}BC.on=false;BC.shot=null;restoreAll();for(const bl of balloons){bl.down=0;bl.g.visible=true}F.kills=0;for(const t of targets){t.down=0;t.g.visible=sup}for(const m of practice)m.visible=sup;for(const e of enemies){e.down=0;enemySpot(e);e.m.root.visible=sup}for(const c of chutes)scene.remove(c);chutes.length=0;TK.m.root.visible=sup;crates.forEach(g=>g.visible=sup);tankerTick(0);
   if(!sup&&S.nav>=AP.length)S.nav=-1;if(S.nav>AP.length)S.nav=-1;
   buildDetents();
+  if(PASS)PASS.start();
   teamSetup();coachSetup();syncBtns();syncNav();syncHud();syncProf();warnLast=null;F.man=0;mkTrails();if(S.mode==='show')toast(SHOWT[0],6);if(S.mode==='bomb')toast(BOMBT[0],7);if(S.mode==='acro')toast(ACROT[0],7);
 }
 function pause(){if(S.state!=='fly')return;S.state='pause';show('pause',true);{const q=REAL&&RL.q?RL.q():null,en=LANG.v==='en';$('perfInfo').textContent=(en?'Display: ':'畫面資訊：')+Math.round(1000/Math.max(1,PF.f))+(en?' fps · work ':' 格/秒・運算 ')+PF.c.toFixed(1)+(en?' ms · ':' 毫秒・')+canvas.width+'×'+canvas.height+(q?(en?' · level ':'・第 ')+(q[0]+1)+(en?'':' 檔')+(q[1]?'*':''):'')+(en?(REAL?' · realistic':' · classic'):(REAL?'・寫實':'・經典'))+(en?' · drawn ':'・繪製 ')+PF.d}$('soundBtn').textContent='聲音：'+(S.sound?'開':'關')}
@@ -3059,7 +3101,7 @@ $('hangarBtn').addEventListener('click',goHangar);if(NOCV||OLD)$('hangarBtn').hi
 $('soundBtn').addEventListener('click',()=>{S.sound=!S.sound;store.set('sound',S.sound);$('soundBtn').textContent='聲音：'+(S.sound?'開':'關')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
-function finish(title,n,text){S.state='over';show('warn',false);show('toast',false);showTarget(null);
+function finish(title,n,text){S.state='over';if(PASS)PASS.fin(n);show('warn',false);show('toast',false);showTarget(null);
   $('rTitle').textContent=title;$('rStars').innerHTML=n?starStr(n):'';$('rStars').hidden=!n;$('rText').textContent=text;
   setTimeout(()=>{if(S.state==='over')show('result',true)},n?500:1100);
   if(n){const k=bestKey(S.mode);if(n>(S.best[k]||0)){S.best[k]=n;store.set('best',S.best)}ding(660,3)}}
@@ -3107,6 +3149,7 @@ function noseTick(n,dt){const ld=n.ld;if(!(F.nose&&n.o>.98&&F.onGround)){return}
     if(n.pf){n.pf.visible=true;n.pf.position.set(0,(py==null?n.gy:py)-.1,n.path[1][0])}
     if(done){if(ld.ph===1){ld.ph=3;F.pax=40;F.paxFrom=ld.ai;ding(880,3);toast(n.cnt+' '+n.what+'都進去了！關上機頭，飛去別的機場，再打開機頭放出來',6);jobNew(ld.ai,n.cnt+' '+n.what+'都進去了！關上機頭。')}else{F.pax=0;F.trips=(F.trips||0)+1;ding(990,3);toast(n.cnt+' '+n.what+'平安送到'+AP[ld.ai].name+'！這是你載的第 '+F.trips+' 趟。新的貨要進來了',6);jobDone(ld.ai,n.cnt+' '+n.what);ld.ph=0}}}}
 function step(dt){
+  if(PASS)PASS.tick(dt);
   if(paras.length||F.paraQ>0)paraTick(dt);if(SEA){fireTick(dt);seaPaxTick(dt)}if(GLD)thermTick(dt);twrTick(dt);
   if(F.para<24&&F.onGround&&Math.abs(F.v)<1&&!F.paraQ&&['c17','c130'].includes(spec.id)){F.para=24;ding(700,2);toast('新的一批 24 位傘兵上飛機了',3.5);syncBtns()}
   {const n=plane.root.userData.nose;if(n&&n.path)noseTick(n,dt);if(n){if(!F.nose&&n.ld&&n.ld.ph)noseHide(n);if(F.nose&&(!F.onGround||Math.abs(F.v)>6)){F.nose=false;toast('飛機開始跑了，機頭自動關上',3);syncBtns()}n.o+=clamp((F.nose?1:0)-n.o,-dt*.4,dt*.4);n.pv.rotation.y=-n.ang*n.o*n.o*(3-2*n.o);if(n.rp){n.rp.visible=n.fl.visible=n.o>.5;n.rp.scale.z=clamp((n.o-.5)*2,.02,1)}}}
@@ -3266,7 +3309,7 @@ function landed(){const t=F.td||{vs:0,rw:onRunway(F.p.x,F.p.z)},v=Math.abs(t.vs)
   F.wire=0;F.bolt=false;
   if(t.rw){
     radio(`塔台：${spec.name}，歡迎降落${t.rw.a.name}。`,false,`${CS}, welcome. Nice landing.`)}
-  F.clr=null;
+  F.clr=null;if(PASS)PASS.land(t,n);
   if(S.mode==='land')finish(t.rw?'降落成功':'停下來了',n,msg);
   else if(S.mode==='acro'&&F.acS>=3)finish('特技表演大成功！',n,`翻跟斗、滾一圈、倒著飛，還有兩次驚險的對衝都完成了，用時 ${fmtTime(F.time)}。`+msg);
   else if(S.mode==='bomb'&&F.bm>=2)finish('轟炸任務成功！',n,`隱身飛過敵機，炸掉 3 個目標，平安回來，用時 ${fmtTime(F.time)}。`+msg);
@@ -3276,6 +3319,114 @@ function landed(){const t=F.td||{vs:0,rw:onRunway(F.p.x,F.p.z)},v=Math.abs(t.vs)
 
 /* ================= camera & frame ================= */
 const camT=V(0,0,0),look=V(0,0,0),towerPos=V(0,0,0);
+/* ===== captain's passport: stamps only ever record what the player has already done.
+   Nothing counts down, nothing is taken away, nothing is compared with anyone, nothing fails, nothing nags. ===== */
+var PASS=(()=>{
+  const KEY='skycap:pass',L=(z,e)=>LANG.v==='en'?e:z,tv=new THREE.Vector3();let D={s:{},cv:0,mi:0,rest:0};
+  const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.s&&typeof v.s==='object')D={s:v.s,cv:v.cv|0,mi:v.mi|0,rest:v.rest|0}}catch(e){}},save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};load();
+  const RK=[['見習生','Trainee',0],['小機長','Junior Captain',5],['機長','Captain',15],['資深機長','Senior Captain',35],['隊長','Squadron Leader',70]],
+    CV=[['#1f4f8a','藍天','Blue sky'],['#1f6b4a','草原','Meadow'],['#9a4a1c','夕陽','Sunset'],['#4b3a8a','星空','Starry night'],['#8a6a10','金色','Gold']];
+  const count=()=>Object.keys(D.s).length,rankOf=n=>{let r=0;RK.forEach((q,i)=>{if(n>=q[2])r=i});return r},rkName=r=>L(RK[r][0],RK[r][1]);
+  const SK={first:['第一次起飛','First take-off'],land:['平安降落','Safe landing'],soft:['又輕又準的降落','Feather-soft landing'],deck:['降落在航空母艦','Carrier landing'],cat:['彈射起飛','Catapult launch'],water:['水上降落','Water landing'],night:['夜間飛行','Night flight'],rain:['雨中飛行','Flying in the rain'],xw:['側風降落','Crosswind landing'],high:['飛得比聖母峰高','Above Mount Everest'],sonic:['突破音速','Faster than sound'],inv:['倒著飛','Upside down'],loop:['翻跟斗','Loop'],vtol:['垂直起降','Vertical flight'],hover:['停在空中','Hovering'],walk:['下飛機走一走','A walk outside'],twr:['登上塔台','Up the tower'],fuel:['空中加油','Air refuelling'],two:['兩個人一起飛','Flying together'],pax:['載旅客','Carrying passengers'],job:['運送貨物','Cargo delivered'],fire:['撲滅火災','Fire put out'],para:['空投傘兵','Paratroopers away'],long:['長途飛行','Long flight']},
+    EX={star1:['第一顆星星','First star'],star10:['十顆星星','Ten stars'],starA:['星星全部收集','Every star'],crate:['找到補給箱','Supply box found'],rings:['穿過全部光圈','Every ring'],landc:['完成降落挑戰','Landing challenge'],show:['完成表演任務','Air show'],acro:['完成特技表演','Aerobatics'],bomb:['完成轟炸任務','Bombing run']},
+    MI={m1:['接朋友','A friend picked up'],m2:['送禮物','Present delivered'],m3:['空中巡邏','Sky patrol'],m4:['看風景','Sightseeing'],m5:['救援任務','Rescue'],m6:['向航空母艦問好','Hello, carrier']};
+  const apBy=en=>AP.find(a=>a.en===en),plBy=id=>PLANES.find(q=>q.id===id)||(typeof ALLP!=='undefined'&&ALLP.find(q=>q.id===id));
+  function nm(id){const k=id.slice(0,2),v=id.slice(3);
+    if(k==='ap'){const a=apBy(v);return a?L(a.name,a.en.replace(/^the /,'')):v}
+    if(k==='pl'){const q=plBy(v);return q?L(q.name,TR(q.name)):v}
+    if(k==='rg'){const q=REG.find(r=>r[0]===v);return q?L('到過'+q[1],TR(q[1])):v}
+    if(k==='rk')return rkName(+v);
+    const d=k==='sk'?SK:k==='ex'?EX:MI;return d[v]?L(d[v][0],d[v][1]):v}
+  const cls=id=>{const k=id.slice(0,2);return k==='rg'?'ex':k},rot=id=>{let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return ((h%13)-6)+'deg'};
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const stampH=(id,on,label)=>`<div class="stamp ${cls(id)}${on?' on':''}" style="--r:${rot(id)}">${esc(label||nm(id))}</div>`;
+  /* ---- this flight ---- */
+  let J=[],JS=false,T={},Q=[],QT=0,M={cur:null,card:null,cardT:0,next:0};
+  function award(id){if(D.s[id])return false;load();if(D.s[id])return false;const r0=rankOf(count());D.s[id]=Math.round(Date.now()/6e4);save();J.push(id);JS=false;Q.push(L('蓋章！','Stamp! ')+nm(id));
+    const r1=rankOf(count());if(r1>r0){J.push('rk:'+r1);Q.push(L('升級了：','Promoted: ')+rkName(r1))}sync();return true}
+  function pop(dt){const el=$('stampPop');if(QT>0){QT-=dt;if(QT<=0)el.hidden=true;return}if(Q.length&&S.state==='fly'){el.textContent=Q.shift();el.hidden=false;el.style.animation='none';void el.offsetWidth;el.style.animation='';QT=2.6;ding(1320,2)}}
+  function start(){J=[];JS=false;Q=[];QT=0;$('stampPop').hidden=true;T={t:0,now:0,air:0,inv:0,hov:0,lp:0,lpT:0,gcat:false,trips:0,jobs:0,fire:typeof fireOut==='number'?fireOut:0,para:F.para,home:near(F.p.x,F.p.z),y0:F.p.y};misClear();M.next=0}
+  function near(x,z){let bi=0,bd=1e12;AP.forEach((a,i)=>{const d=Math.hypot(a.x-x,a.z-z);if(d<bd){bd=d;bi=i}});return bi}
+  let PLAY=0;const restDue=()=>D.rest>0&&PLAY>=D.rest*60,restTx=()=>L('飛機要加油保養了，機長也休息一下吧','The plane needs fuel and a check-up. Time for the captain to rest too');
+  function tick(dt){T.t+=dt;if(T.t<.25)return;const d=T.t;T.t=0;T.now+=d;PLAY+=d;pop(d);const air=!F.onGround&&!F.walk;
+    if(air){T.air+=d;if(T.air>3){if(T.gnd)award('sk:first');award('pl:'+spec.id);if(T.gcat){T.gcat=false;award('sk:cat')}}
+      if(T.air>8){if(W.t>.76&&W.t<.96)award('sk:night');if(W.wx===2)award('sk:rain');if(__P)award('sk:two')}
+      if(F.p.y>8849)award('sk:high');if(F.sonic)award('sk:sonic');if(F.vtol&&!spec.heli)award('sk:vtol');if(T.air>600)award('sk:long');
+      const up=tv.set(0,1,0).applyQuaternion(F.q).y,fy=tv.set(0,0,-1).applyQuaternion(F.q).y;
+      if(F.agl>60){if(up<-.75){T.inv+=d;if(T.inv>1.2)award('sk:inv')}else T.inv=0;
+        if(T.lp){T.lpT+=d;if(T.lpT>25)T.lp=0}
+        if(T.lp===0&&fy>.8){T.lp=1;T.lpT=0}else if(T.lp===1&&up<-.7)T.lp=2;else if(T.lp===2&&fy<-.7)T.lp=3;else if(T.lp===3&&up>.8&&Math.abs(fy)<.45){T.lp=0;award('sk:loop')}}
+      if(spec.heli&&F.agl>8&&Math.abs(F.v)<2.5){T.hov+=d;if(T.hov>4)award('sk:hover')}else T.hov=0}
+    else{T.air=0;T.lp=0;T.inv=0;if(F.onGround){T.gnd=true;if(F.cat>0)T.gcat=true}}
+    if(F.walk)award('sk:walk');if(F.twr)award('sk:twr');if(F.refuel||F.refuel2)award('sk:fuel');
+    if((F.trips||0)>T.trips){T.trips=F.trips;award(CARGO?'sk:job':'sk:pax')}if((F.jobs||0)>T.jobs){T.jobs=F.jobs;award('sk:job')}
+    if(typeof fireOut==='number'&&fireOut>T.fire){T.fire=fireOut;award('sk:fire')}if(typeof F.para==='number'){if(typeof T.para==='number'&&F.para<T.para)award('sk:para');T.para=F.para}
+    if(S.mode==='free'){if(F.got>=1)award('ex:star1');if(F.got>=10)award('ex:star10');if(stars.length&&F.got>=stars.length)award('ex:starA')}if((F.crates||0)>0)award('ex:crate');
+    misTick(d,air)}
+  function land(t,n){let ai=-1;T.gcat=false;
+    if(t.rw){const a=t.rw.a;ai=AP.indexOf(a);award('sk:land');if(n===3)award('sk:soft');if(a.deck)award('sk:deck');else if(S.xw>0)award('sk:xw')}
+    else if(t.water){award('sk:water');const sb=SEA&&seaBase(F.p.x,F.p.z);if(sb)ai=SEAB.indexOf(sb.q)}
+    else{const i=near(F.p.x,F.p.z),a=AP[i];if(Math.hypot(a.x-F.p.x,a.z-F.p.z)<a.len*.5+500){ai=i;if(spec.heli)award('sk:land')}}
+    if(ai>=0){const a=AP[ai];if(a.en)award('ap:'+a.en);if(a.rg)award('rg:'+a.rg)}
+    misLand();if(restDue()){PLAY=0;toast(restTx(),7);sayZh(restTx())}}
+  function fin(n){if(n>0){const m={rings:'rings',land:'landc',show:'show',acro:'acro',bomb:'bomb'}[S.mode];if(m)award('ex:'+m)}misClear();
+    const has=J.length>0;$('rLog').hidden=!has;if(has){$('rLogH').textContent=L('這一趟蓋到的章','Stamps from this flight');$('rLogSt').innerHTML=J.map(id=>stampH(id,true)).join('');JS=true}}
+  function menu(){misClear();$('stampPop').hidden=true;sync();const rest=restDue(),nw=J.length&&!JS,k=J.filter(i=>i.slice(0,2)!=='rk').length;if(rest)PLAY=0;
+    if(nw||rest){$('logH').textContent=L('飛行日誌','Flight Log');$('logTx').textContent=(nw?L('這一趟蓋到了 '+k+' 個新的章','New stamps from this flight: '+k):'')+(nw&&rest?L('。','. '):'')+(rest?restTx():'');$('logSt').innerHTML=nw?J.map(id=>stampH(id,true)).join(''):'';$('logDone').textContent=L('好了','Done');show('logSheet',true)}J=[];JS=false}
+  /* ---- the passport ---- */
+  function render(){load();const n=count(),r=rankOf(n),lo=RK[r][2],hi=r<RK.length-1?RK[r+1][2]:0,pc=hi?clamp((n-lo)/(hi-lo),0,1):1,cv=CV[Math.min(D.cv,r)]||CV[0];
+    const epa='<div class="epa">'+(r>=4?'<b>★</b>':'')+'<i></i>'.repeat(Math.min(4,r+1))+'</div>';
+    let h=`<div class="pp-head" style="--pc:${cv[0]}">${epa}<div style="flex:1;min-width:0"><h2>${esc(L('機長護照','Captain\'s Passport'))}</h2><p>${esc(rkName(r))}・${esc(L('已經蓋了 '+n+' 個章',n+' stamps so far'))}</p><div class="pp-bar"><i style="width:${Math.round(pc*100)}%"></i></div></div></div>`;
+    if(r>0)h+='<div class="pp-cv"><span>'+esc(L('護照封面','Cover'))+'</span>'+CV.slice(0,r+1).map((c,i)=>`<button data-cv="${i}" class="${i===Math.min(D.cv,r)?'on':''}" style="background:${c[0]}" aria-label="${esc(L(c[1],c[2]))}"></button>`).join('')+'</div>';
+    const sec=(title,body,more)=>body?`<div class="pp-sec"><h3>${esc(title)}</h3><div class="stamps">${body}</div>${more?'<div class="more">'+esc(more)+'</div>':''}</div>`:'';
+    const got=k=>Object.keys(D.s).filter(i=>i.slice(0,2)===k),moreTx=L('還有驚喜等你去發現','More surprises are out there');
+    /* only the region the player is flying in, plus anywhere already visited: the whole world at once would read as a to-do list */
+    const seen={},rg0=AP[S.ap]?AP[S.ap].rg:'tw',rgN=(REG.find(q=>q[0]===rg0)||['',''])[1],aps=AP.filter(a=>a.en&&!seen[a.en]&&(seen[a.en]=1)&&!(NOCV&&a.deck)&&!(SEA&&!SEAB[AP.indexOf(a)])&&(a.rg===rg0||D.s['ap:'+a.en])),pls=PLANES;
+    h+=sec(L('塔台邀請','Tower invitations'),got('mi').map(i=>stampH(i,true)).join(''),D.mi?L('一共幫了 '+D.mi+' 次忙','Helped '+D.mi+' times'):'');
+    h+=sec(L('技能章','Skill stamps'),got('sk').map(i=>stampH(i,true)).join('')||'<div class="stamp">?</div>',got('sk').length<Object.keys(SK).length?moreTx:'');
+    h+=sec(L('探索章','Explorer stamps'),got('ex').concat(got('rg')).map(i=>stampH(i,true)).join('')||'<div class="stamp">?</div>',moreTx);
+    h+=sec(L('飛機章','Aircraft stamps'),pls.map(q=>stampH('pl:'+q.id,!!D.s['pl:'+q.id])).join(''));
+    h+=sec(L('機場章（'+rgN+'）','Airport stamps ('+TR(rgN)+')'),aps.map(a=>stampH('ap:'+a.en,!!D.s['ap:'+a.en])).join(''),L('飛到別的地區降落，那裡的機場章也會出現','Land in another region and its airports appear here too'));
+    const here={};pls.forEach(q=>here['pl:'+q.id]=1);aps.forEach(a=>here['ap:'+a.en]=1);const other=Object.keys(D.s).filter(i=>(i.slice(0,2)==='pl'||i.slice(0,2)==='ap')&&!here[i]).length;
+    if(other)h+='<div class="pp-sec"><div class="more">'+esc(L('在其他版本蓋的章：'+other+' 個','Stamps from other editions: '+other))+'</div></div>';
+    $('passBody').innerHTML=h;$('passDone').textContent=L('好了','Done')}
+  function sync(){const r=rankOf(count());$('passTx').textContent=L('護照','Passport');$('passSm').textContent=rkName(r);$('rsBtn').textContent=L('休息提醒（給爸媽）：','Rest reminder (for parents): ')+(D.rest?L('飛滿 '+D.rest+' 分鐘，降落後提醒一次',D.rest+' min of flying, then one reminder after landing'):L('關','off'));const b=$('miBtn');b.hidden=!MOKB;b.textContent=L('塔台邀請：','Tower invitations: ')+(misOn()?L('開（塔台有時候會請你幫忙）','on (the tower sometimes asks for help)'):L('關','off'))}
+  /* ---- tower invitations: little optional stories; saying no, or not finishing, costs nothing ---- */
+  const MOKB=!CARGO&&!__P,misOn=()=>MOKB&&store.get('mis',true)!==false;
+  const A=i=>({z:AP[i].name,e:AP[i].en.replace(/^the /,'')});
+  function cand(deck){const o=[];AP.forEach((a,i)=>{const d=Math.hypot(a.x-F.p.x,a.z-F.p.z);if(d<a.len*.5+900||d>42000||a.fuel||i===T.home)return;if(deck){if(a.deck)o.push([d,i]);return}if(a.deck||(LNR&&a.mil)||(SEA&&!SEAB[i]))return;o.push([d,i])});o.sort((p,q)=>p[0]-q[0]);return o.slice(0,4).map(q=>q[1])}
+  function offer(){const c=cand(false),h=T.home,hOk=!AP[h].deck&&!(SEA&&!SEAB[h])&&!(LNR&&AP[h].mil),X=GLD?500:spec.heli?600:1500,opts=[];
+    const pick=()=>c[Math.floor(Math.random()*Math.min(3,c.length))];
+    if(!GLD&&c.length){const b=pick();opts.push({id:'m2',steps:[{k:'land',i:b}],q:[`塔台：可以幫忙送一份生日禮物嗎？目的地是${A(b).z}。`,`Tower: could you deliver a birthday present? It goes to ${A(b).e}.`],done:['禮物送到了，壽星好開心！','Present delivered. The birthday kid is thrilled!']});
+      if(hOk){const b2=pick();if(spec.heli)opts.push({id:'m5',steps:[{k:'land',i:b2},{k:'land',i:h}],q:[`塔台：${A(b2).z}那邊有登山客走不動了，可以開直升機去接他嗎？`,`Tower: a tired hiker near ${A(b2).e} needs a lift. Could you fly over and pick them up?`],mid:[`登山客上直升機了，載他回${A(h).z}。`,`The hiker is aboard. Take them back to ${A(h).e}.`],done:['登山客平安回來了，謝謝你！','The hiker is safely back. Thank you!']});
+        else opts.push({id:'m1',steps:[{k:'land',i:b2},{k:'land',i:h}],q:[`塔台：${A(b2).z}有位小朋友想搭你的飛機，要不要去接他？`,`Tower: a kid at ${A(b2).e} would love a ride in your plane. Will you go and pick them up?`],mid:[`接到小朋友了！他想去${A(h).z}看看。`,`Picked up! They would like to see ${A(h).e}.`],done:['小朋友平安到了，他說今天是最棒的一天！','Your passenger arrived safely and says this was the best day ever!']})}
+      const b3=pick(),c3=c.find(i=>i!==b3);opts.push({id:'m3',steps:[{k:'over',i:b3},{k:'over',i:c3!=null?c3:h}],q:[`塔台：可以幫忙巡邏嗎？飛過${A(b3).z}和${A(c3!=null?c3:h).z}的上空，看看是不是一切平安。`,`Tower: could you fly a patrol? Pass over ${A(b3).e} and ${A(c3!=null?c3:h).e} and check that all is well.`],mid:[`${A(b3).z}一切平安，再去${A(c3!=null?c3:h).z}看看。`,`All clear at ${A(b3).e}. Now on to ${A(c3!=null?c3:h).e}.`],done:['巡邏完成，謝謝你守護大家！','Patrol complete. Thank you for looking after everyone!']})}
+    opts.push({id:'m4',steps:[{k:'alt',y:T.y0+X,x:X}],q:[`塔台：今天的風景很漂亮，要不要爬到 ${X} 公尺高看一看？`,`Tower: the view is lovely today. Want to climb ${X} m up and take a look?`],done:['哇，從這裡看下去好漂亮！','Wow, what a view from up here!']});
+    if(!NOCV&&!GLD){const dk=cand(true);if(dk.length)opts.push({id:'m6',steps:[{k:'over',i:dk[0]}],q:['塔台：航空母艦上的水手想看飛機，要不要飛過去跟他們打招呼？','Tower: the sailors on the carrier would love to see a plane. Want to fly past and say hello?'],done:['水手們都在揮手，他們好開心！','The sailors are all waving. They loved it!']})}
+    const fresh=opts.filter(o=>!D.s['mi:'+o.id]),pool=fresh.length?fresh:opts;return pool[Math.floor(Math.random()*pool.length)]}
+  const stepTx=st=>st.k==='land'?L('任務：降落在'+A(st.i).z,'Job: land at '+A(st.i).e):st.k==='over'?L('任務：飛過'+A(st.i).z+'上空','Job: fly over '+A(st.i).e):L('任務：爬到 '+st.x+' 公尺高','Job: climb '+st.x+' m');
+  function card(m,tx,yes,no){M.card=m;M.cardT=m==='offer'?26:14;$('misTx').textContent=tx;$('misYes').textContent=yes;$('misNo').textContent=no;$('misCard').hidden=false}
+  function cardOff(){M.card=null;$('misCard').hidden=true}
+  function setStep(){const st=M.cur.steps[M.cur.i];$('misChip').textContent=stepTx(st);$('misChip').hidden=false;if(st.i!=null){S.nav=st.i;syncNav()}}
+  function misClear(){if(M.cur&&M.cur.steps[M.cur.i]&&S.nav===M.cur.steps[M.cur.i].i){S.nav=-1;syncNav()}M.cur=null;M.offer=null;cardOff();$('misChip').hidden=true}
+  function adv(){const m=M.cur,st=m.steps[m.i];if(S.nav===st.i){S.nav=-1;syncNav()}m.i++;
+    if(m.i>=m.steps.length){M.cur=null;$('misChip').hidden=true;load();D.mi=(D.mi|0)+1;save();award('mi:'+m.id);ding(1180,4);radio('塔台：'+m.done[0],true,'Tower: '+m.done[1]);sayZh(L(m.done[0],m.done[1]));M.next=T.now+90;return}
+    ding(990,3);if(m.mid){radio('塔台：'+m.mid[0],true,'Tower: '+m.mid[1]);sayZh(L(m.mid[0],m.mid[1]))}setStep()}
+  function misTick(d,air){if(M.card){M.cardT-=d;if(M.cardT<=0){if(M.card==='offer')M.next=1e12;cardOff()}}
+    if(M.cur){const st=M.cur.steps[M.cur.i];if(st.k==='over'){const a=SEA&&SEAB[st.i]?SEAB[st.i]:AP[st.i];if(air&&Math.hypot(a.x-F.p.x,a.z-F.p.z)<1800)adv()}else if(st.k==='alt'){if(F.p.y>=st.y)adv()}return}
+    if(misOn()&&S.mode==='free'&&S.state==='fly'&&!M.card&&air&&T.air>20&&T.now>=M.next&&!F.auto&&!F.autoOn){const o=offer();if(o){M.offer=o;ding(1150,2);sayZh(L(o.q[0],o.q[1]));card('offer',L(o.q[0],o.q[1]),L('好啊','Sure!'),L('下次','Next time'))}}}
+  function misLand(){if(!M.cur)return;const st=M.cur.steps[M.cur.i];if(st.k!=='land')return;const a=AP[st.i],q=SEA&&SEAB[st.i]?SEAB[st.i]:a;if(Math.hypot(q.x-F.p.x,q.z-F.p.z)<a.len*.5+(SEA?2200:600))adv()}
+  /* ---- buttons ---- */
+  $('passBtn').addEventListener('click',()=>{render();show('passSheet',true)});$('passDone').addEventListener('click',()=>show('passSheet',false));$('logDone').addEventListener('click',()=>show('logSheet',false));
+  for(const id of ['passSheet','logSheet'])$(id).addEventListener('click',e=>{if(e.target===e.currentTarget)show(id,false)});
+  $('passBody').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(!b)return;load();D.cv=+b.dataset.cv;save();render()});
+  $('rsBtn').addEventListener('click',()=>{load();const o=[0,20,30,45];D.rest=o[(o.indexOf(D.rest)+1)%o.length];save();PLAY=0;sync();ding(880)});
+  $('miBtn').addEventListener('click',()=>{store.set('mis',!misOn());sync();ding(880)});
+  $('misYes').addEventListener('click',()=>{if(M.card==='offer'&&M.offer){M.cur=Object.assign({i:0},M.offer);M.offer=null;cardOff();setStep();ding(880,2);toast(M.cur.steps[0].i!=null?L('導航已經打開，跟著箭頭飛。不想做了，按上面的黃色任務牌就可以取消','Navigation is on: follow the arrow. To stop, tap the yellow job tag at the top'):L('慢慢來就好。不想做了，按上面的黃色任務牌就可以取消','Take your time. To stop, tap the yellow job tag at the top'),6)}else cardOff()});
+  $('misNo').addEventListener('click',()=>{if(M.card==='offer'){M.offer=null;M.next=1e12}else if(M.cur){misClear();M.next=1e12;toast(L('沒關係，下次再說','No problem. Maybe next time'),3)}cardOff()});
+  $('misChip').addEventListener('click',()=>{if(M.cur)card('ask',stepTx(M.cur.steps[M.cur.i]),L('繼續','Keep going'),L('不做了','Stop'))});
+  $('lgBtn').addEventListener('click',()=>setTimeout(sync,60));sync();
+  return {start,tick,land,fin,menu,sync,_d:()=>D,_m:()=>M,_award:award,_c:cand,_o:offer,_t:()=>T,_play:v=>{if(v!=null)PLAY=v;return PLAY}}})();
 /* pick-a-plane screen: the part of the screen that no panel covers */
 const MNV={n:0,x:0,y:0,R:0,ok:0,r:null};
 function menuFree(){const W=innerWidth,H=innerHeight,q=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect()},b=q('#menu .brand'),c=q('#menu .card'),s=q('#menu .side');let r=[0,0,W,H];
@@ -3424,7 +3575,7 @@ function frame(t){
   else if(!$('bcam').hidden)$('bcam').hidden=true;
   if(S.state==='fly')PF.c+=(performance.now()-pf0-PF.c)*.03;
 }
-window.__sky={RL,scene,sun,camera,ELV,THERM,apLocal,parked,roomAct,mavSeek,LANG,LNG,TR,get plane(){return plane},fireMav,MAV,OPP,oppTick,stuntGo,enemyAtk,emis,hitCheck,bombTgt,coachTick,CO,teamFire,groundH,apWorld,VL,teamMode,TEAM,teamCmd,teamTick,trailTick,GATES,gateTick,CVM,shipTick,shipPose,ROOMS,roomAt,nearAct,goHangar,GH,enterSplit,exitSplit,W,envTick,elevPress,ELV,walkH,elevTick,practice,balloons,DEST,blast,craters,parked,exitPlane,boardPlane,nearPlane,walkStep,toggleVtol,SITES,siteAt,fireMissile,enemies,enemyTick,shotsTick,fireGun,targets,dropBomb,shots,CV,toCat,S,F,PLANES,startFlight,setPlane,setThr,step,inp,AP,setTod,towerCall,toggleLight,TK,crates,tankerTick,FIRES};
+window.__sky={get PASS(){return PASS},SEAB,SEA,RL,scene,sun,camera,ELV,THERM,apLocal,parked,roomAct,mavSeek,LANG,LNG,TR,get plane(){return plane},fireMav,MAV,OPP,oppTick,stuntGo,enemyAtk,emis,hitCheck,bombTgt,coachTick,CO,teamFire,groundH,apWorld,VL,teamMode,TEAM,teamCmd,teamTick,trailTick,GATES,gateTick,CVM,shipTick,shipPose,ROOMS,roomAt,nearAct,goHangar,GH,enterSplit,exitSplit,W,envTick,elevPress,ELV,walkH,elevTick,practice,balloons,DEST,blast,craters,parked,exitPlane,boardPlane,nearPlane,walkStep,toggleVtol,SITES,siteAt,fireMissile,enemies,enemyTick,shotsTick,fireGun,targets,dropBomb,shots,CV,toCat,S,F,PLANES,startFlight,setPlane,setThr,step,inp,AP,setTod,towerCall,toggleLight,TK,crates,tankerTick,FIRES};
 if(LNR){for(const e of enemies)scene.remove(e.m.root);enemies.length=0}
 if(GAME!=='all'){const h=document.querySelector('.brand h1'),q=document.querySelector('.brand p');if(h)h.textContent=HEL?'晴空小機長・直升機版':GLD?'晴空小機長・滑翔機版':CARGO?'晴空小機長・貨機版':SEA?'晴空小機長・水上飛機版':SUE?'晴空小機長・蘇聯艦載機版':CNE?'晴空小機長・中國艦載機版':OLD?'晴空小機長・老戰機版':GAME==='liner'?'晴空小機長・客機版':'晴空小機長・戰機版';if(q)q.textContent=HEL?'選一架武裝直升機，從機場或航空母艦垂直起飛，用飛彈和機砲打敵人。':GLD?'選一架滑翔機，讓絞盤把你拉上天，再找熱氣流越飛越高。':CARGO?'選一架貨機，把貨物載到世界各地。':SEA?'選一架水上飛機，從水上機場起飛，再降落回海面上。':SUE?'選一架蘇聯飛機。蘇-33、米格-29K、米格-29、蘇-27、蘇-35 和蘇-57 可以從航空母艦的滑躍甲板起飛、勾攔截索降落；其他飛機從陸地機場起飛。':CNE?(!SKI?'選殲-15、殲-35 或空警-600，在平甲板上彈射或滑跑起飛，再回到斜角跑道勾攔截索降落。':'選殲-15、殲-35 或空警-600，從船頭的滑躍甲板衝上天，再回到斜角跑道勾攔截索降落。'):OLD?'選一架螺旋槳戰機，從老航空母艦的甲板滑跑起飛。':GAME==='liner'?'選一架客機，載旅客飛到世界各地。':'選一架戰機，選一個任務，起飛。'}
 S.rwy=store.get('rwy',0)?1:0;S.guide=store.get('guide',true)!==false;S.to=TOM==='ski'?'em':TOM;S.steam=S.to==='steam';$('toBtn').addEventListener('click',()=>{const o=['ski','roll','steam','em'],v=o[(o.indexOf(SKI?'ski':S.to)+1)%4];try{localStorage.setItem('skycap:to:'+GAME,v)}catch(e){}window.name='skyto='+v;if((v==='ski')!==SKI){$('toBtn').textContent='正在更換甲板…';/* come back to the settings sheet after the reload */try{if(!$('setSheet').hidden)sessionStorage.setItem('skycap:set','1')}catch(e){}setTimeout(()=>{try{location.reload()}catch(e){}},150);return}S.to=v;S.steam=v==='steam';syncOpts();ding(880);if(S.state==='menu'){setPlane(S.idx);placeOnRunway()}});$('seaBtn').addEventListener('click',()=>{S.sea=!S.sea;store.set('sea',S.sea);syncOpts();if(S.state==='menu'){placeOnRunway();S.snap=true}});
