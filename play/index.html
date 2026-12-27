@@ -325,6 +325,26 @@ h1,h2,p{margin:0}
   .info p{-webkit-line-clamp:2}.info h2{font-size:21px;margin-top:3px}
   .arms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.arms::-webkit-scrollbar{display:none}.arms>*{flex:none}
 }
+/* ---- instruments in one row: the four numbers with the horizon ball between them; the round dials repeat the same readings, so they stay folded away until asked for.
+   The side-view window shrinks to a thumbnail with a tap. Both give the picture back to the sky. ---- */
+#insBtn{pointer-events:auto;align-self:stretch;min-width:44px;justify-content:center;padding:3px 8px;font:700 12px var(--f-text);color:#d8cfae;cursor:pointer;white-space:nowrap}
+.mid.cmp .gauges{display:none}
+.mid.cmp .drums{align-items:center}
+.mid.cmp #att{width:clamp(44px,8.6vmin,66px);flex:none;border-width:2px}
+.mid.cmp .drum b{font-size:clamp(19px,3.3vmin,26px)}.mid.cmp .drum.sm b{font-size:clamp(16px,2.7vmin,21px)}
+#prof{pointer-events:auto;cursor:pointer}
+#prof.mini{width:clamp(84px,15vmin,118px)!important}
+/* on the folding phone the row has to fit between the throttle and the stick: the name and unit sit on a small line above each number, so nothing is dropped */
+@media (max-width:1000px){
+  .mid .drums{gap:4px}
+  .mid div.drum{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:baseline;column-gap:4px;row-gap:1px;padding:2px 5px 3px}
+  .mid div.drum span{display:block;font-size:10px}.mid div.drum i{font-size:9px;text-align:right}
+  .mid div.drum b{grid-column:1/3;padding:1px 4px}
+  #insBtn{min-width:40px;width:40px;padding:3px 4px;white-space:normal;line-height:1.25;text-align:center}
+}
+@media (max-width:700px){.mid.cmp #att{width:44px}.mid .drums{gap:3px}.mid div.drum{padding:2px 4px 3px}}
+@media (max-width:560px){.mid.cmp #att{width:40px}.mid div.drum{padding:2px 3px 3px}.mid .drums{gap:3px}}
+html{background:var(--sky-deep)}
 /* ---- the two devices this is played on: iPad, and the folding phone (inner about 890x626, outer about 678x466 held sideways; all three are near 1.4:1).
    Held sideways on the folding phone a single row of every switch leaves each one too narrow for a child's finger, so that row keeps only the
    everyday switches at full size and the rest open from the panel switch, the same way the upright layout already works. ---- */
@@ -506,6 +526,7 @@ html[lang=en] .sw{font-size:9.5px;letter-spacing:0}html[lang=en] .sw small{font-
         <div class="drum"><span>高度</span><b id="gAlt">0</b><i>m</i></div>
         <div class="drum sm"><span>升降</span><b id="gVs">0</b><i>m/s</i></div>
         <div class="drum sm"><span>燃料</span><b id="gFuel">100</b><i>%</i></div>
+        <button class="drum" id="insBtn" data-noi18n></button>
       </div>
       <div class="gauges">
         <canvas class="dial" id="dAsi" width="168" height="168" aria-label="空速表"></canvas>
@@ -2722,7 +2743,7 @@ function guideTick(){let id=null,tx='';const s=spec;
   const tip=$('gdTip');if(el!==gdEl){if(gdEl)gdEl.classList.remove('gd');if(el)el.classList.add('gd');gdEl=el}
   if(!el){if(!tip.hidden)tip.hidden=true;gdTx='';return}
   if(tx!==gdTx){gdTx=tx;tip.textContent=tx;/* read the tip aloud for children who cannot read it yet */sayZh(LANG.v==='en'?tx:tx.replace(/[「」]/g,''),1.1,.95)}tip.hidden=false;
-  const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=r.left+r.width/2-tw/2,y=r.top-th-10;if(y<4)y=r.bottom+10;if(r.height>window.innerHeight*.3){y=r.top+r.height/2-th/2;x=r.left>window.innerWidth/2?r.left-tw-10:r.right+10}
+  const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=r.left+r.width/2-tw/2,y=r.top-th-10;if(y<4)y=r.bottom+10;{/* keep the bubble off the row of numbers above the switches */const dr=document.querySelector('.mid.cmp .drums'),d=dr&&el.closest('.panel')?dr.getBoundingClientRect():null;if(d&&d.height&&y+th>d.top&&y<d.bottom&&d.top-th-6>4)y=d.top-th-6}if(r.height>window.innerHeight*.3){y=r.top+r.height/2-th/2;x=r.left>window.innerWidth/2?r.left-tw-10:r.right+10}
   tip.style.left=clamp(x,4,window.innerWidth-tw-4)+'px';tip.style.top=clamp(y,4,window.innerHeight-th-4)+'px'}
 function toggleFlap(){F.flap=(F.flap+1)%3;sfx('servo');syncBtns()}
 function smokeTick(dt){}
@@ -2913,7 +2934,7 @@ function drawMapOn(c,hdg,big){setMV(big);c.imageSmoothingEnabled=true;c.fillStyl
 const tv3=V(0,0,0);let lastHdg=0;
 /* side-view terrain window: the ground along the nose for the next 40 seconds, the plane at its height on the left, and the path it is flying */
 const pctx=$('prof').getContext('2d');
-function drawProf(){const c=pctx,W=400,H=200,en=LANG.v==='en';if(!S.prof||F.walk||F.hg){$('prof').style.visibility='hidden';return}$('prof').style.visibility='';axes();
+function drawProf(){const c=pctx,W=400,H=200,en=LANG.v==='en',mini=INS.mini;if(!S.prof||F.walk||F.hg){$('prof').style.visibility='hidden';return}$('prof').style.visibility='';axes();
   let hx=fwd.x,hz=fwd.z;const hl=Math.hypot(hx,hz);if(hl<.05){hx=-Math.sin(F.hdg||0);hz=-Math.cos(F.hdg||0)}else{hx/=hl;hz/=hl}
   const R_=clamp(F.v*40,3000,9000),N=50,alt=F.p.y-spec.gearH,hs=[];let top=alt;for(let i=0;i<=N;i++){const d=R_*i/N,h=Math.max(0,groundH(F.p.x+hx*d,F.p.z+hz*d),deckH(F.p.x+hx*d,F.p.z+hz*d));hs.push(h);if(h>top)top=h}
   const ymax=Math.max(500,top*1.25+120),X=d=>26+d/R_*(W-36),Y=h=>H-28-h/ymax*(H-72);
@@ -2926,10 +2947,12 @@ function drawProf(){const c=pctx,W=400,H=200,en=LANG.v==='en';if(!S.prof||F.walk
   if(hit>=0){const d=R_*hit/N,x=X(d),y=Y(hs[hit]);c.fillStyle='#ff3b30';c.beginPath();c.moveTo(x,y-16);c.lineTo(x+11,y+3);c.lineTo(x-11,y+3);c.closePath();c.fill();c.fillStyle='#fff';c.font='700 15px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',x,y-4)}
   /* the plane, nose to the right */
   {const x=X(0),y=Y(alt),a=F.onGround?0:-Math.atan2(sl*(H-72)/ymax,(W-36)/R_);c.save();c.translate(x,y);c.rotate(clamp(a,-.6,.6));c.fillStyle='#fff';c.strokeStyle='#0b1622';c.lineWidth=2;c.beginPath();c.moveTo(16,0);c.lineTo(4,-4);c.lineTo(-10,-4);c.lineTo(-16,-13);c.lineTo(-20,-13);c.lineTo(-17,0);c.lineTo(-10,4);c.lineTo(4,4);c.closePath();c.fill();c.stroke();c.restore()}
+  if(mini){/* thumbnail: no lettering, only the picture and a big warning mark */if(hit>=0&&!F.onGround){c.fillStyle='#ff3b30';c.fillRect(W-92,8,84,84);c.fillStyle='#fff';c.font='900 78px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',W-50,52)}return}
   c.font='700 21px sans-serif';c.textBaseline='alphabetic';c.fillStyle='#fff';c.textAlign='left';c.fillText('0',X(0)-4,H-5);c.textAlign='center';c.fillText((R_/2000).toFixed(1),X(R_/2),H-5);c.textAlign='right';c.fillText((R_/1000).toFixed(1)+(en?' km':' 公里'),W-8,H-5);
   c.textAlign='left';c.textBaseline='top';c.font='700 27px sans-serif';c.lineWidth=5;c.strokeStyle='rgba(11,22,34,.85)';
   const msg=F.onGround?(en?'Side view ahead':'側面圖：前方地形'):hit>=0?(en?'Hill in '+(R_*hit/N/1000).toFixed(1)+' km — pull up!':'前方 '+(R_*hit/N/1000).toFixed(1)+' 公里有山，拉高！'):(en?'Clear ahead':'前方安全');
-  c.strokeText(msg,10,8);c.fillStyle=hit>=0&&!F.onGround?'#ffd0cc':'#fff';c.fillText(msg,10,8)}
+  c.strokeText(msg,10,8);c.fillStyle=hit>=0&&!F.onGround?'#ffd0cc':'#fff';c.fillText(msg,10,8);
+  /* corner mark: a tap makes the window small */c.fillStyle='rgba(11,22,34,.7)';c.fillRect(W-44,6,38,38);c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(W-36,25);c.lineTo(W-14,25);c.stroke()}
 function drawMap(hdg){lastHdg=hdg;drawMapOn(mctx,hdg,false)}
 const bmEl=$('bm'),bctx=bmEl.getContext('2d');
 function syncNav(){const on=S.nav>=0;$('navBtn').classList.toggle('on',on);$('navSt').textContent=on?(S.nav>=NE()?(S.nav-NE()>=enemies.length?(__P===1?'2P':'1P'):'敵機'):S.nav<AP.length?NUM[S.nav]:S.nav===AP.length?'加油機':'補給箱'):'關閉';
@@ -2968,7 +2991,7 @@ function buildAsi(){const c=FA.asi.getContext('2d'),vm=spec.vmax*3.6,max=vm<=300
   for(let i=0;i<=4;i++){dTk(c,(-135+i*22.5)*D2R,64,80,i%2?1.5:3);dTk(c,(135-i*22.5)*D2R,64,80,i%2?1.5:3)}
   dTx(c,'E',36,122,13);dTx(c,'F',36,46,13);dTx(c,'FUEL',50,84,9,'#b9b08f');dTx(c,'0',133,122,12);dTx(c,'100',128,46,11);dTx(c,'PWR',118,84,9,'#b9b08f');
   c=FA.card.getContext('2d');for(let d=0;d<360;d+=5){const mj=d%30===0,md=d%10===0;dTk(c,d*D2R,mj?64:md?70:74,80,mj?3:1.5);if(mj){c.save();c.translate(84,84);c.rotate(d*D2R);dTx(c,d===0?'N':d===90?'E':d===180?'S':d===270?'W':d/10,0,-52,d%90===0?16:13,d===0?'#ff8a1f':CR);c.restore()}}})();
-function drawDials(hdg){if(asiFor!==spec.id)buildAsi();let c=DC.asi;c.drawImage(FA.asi,0,0);dNdl(c,(-150+clamp(F.v*3.6/asiMax,0,1.02)*300)*D2R,68,4.5);dHub(c);
+function drawDials(hdg){if(INS.cmp)return;if(asiFor!==spec.id)buildAsi();let c=DC.asi;c.drawImage(FA.asi,0,0);dNdl(c,(-150+clamp(F.v*3.6/asiMax,0,1.02)*300)*D2R,68,4.5);dHub(c);
   const alt=Math.max(0,F.p.y-spec.gearH);c=DC.alt;c.drawImage(FA.alt,0,0);c.fillStyle='#000';c.fillRect(57,95,54,17);c.strokeStyle='#6f6a52';c.lineWidth=1;c.strokeRect(57.5,95.5,53,16);dTx(c,String(Math.round(alt)).padStart(5,'0'),84,104,12);dNdl(c,alt/10000*2*PI,40,6);dNdl(c,(alt%1000)/1000*2*PI,68,3.5);dHub(c);
   c=DC.vsi;c.drawImage(FA.vsi,0,0);dNdl(c,(-90+clamp(F.vsNow/30,-1,1)*150)*D2R,68,4);dHub(c);
   c=DC.hdg;dFace(c);c.save();c.translate(84,84);c.rotate(-hdg*D2R);c.drawImage(FA.card,-84,-84);c.restore();c.fillStyle='#ff8a1f';c.beginPath();c.moveTo(84,6);c.lineTo(77,20);c.lineTo(91,20);c.closePath();c.fill();
@@ -3354,6 +3377,15 @@ function landed(){const t=F.td||{vs:0,rw:onRunway(F.p.x,F.p.z)},v=Math.abs(t.vs)
 
 /* ================= camera & frame ================= */
 const camT=V(0,0,0),look=V(0,0,0),towerPos=V(0,0,0);
+/* ===== instruments: one row by default (numbers + horizon ball); the full dial row and the large side-view window are a tap away. The choice is kept for every mode. ===== */
+var INS=(()=>{const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},p=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const o={cmp:g('skycap:ins')!=='full',mini:g('skycap:profmini')?g('skycap:profmini')==='1':Math.max(innerWidth,innerHeight)<1000};
+  const mid=document.querySelector('.mid'),dr=mid.querySelector('.drums'),ga=mid.querySelector('.gauges'),att=$('att'),b=$('insBtn');
+  function sync(){mid.classList.toggle('cmp',o.cmp);if(o.cmp){if(att.parentNode!==dr)dr.insertBefore(att,dr.children[2])}else if(att.parentNode!==ga)ga.insertBefore(att,ga.children[1]);
+    const en=LANG.v==='en';b.textContent=o.cmp?(en?'Dials ▾':'儀表 ▾'):(en?'Dials ▴':'儀表 ▴');b.setAttribute('aria-label',o.cmp?(en?'Show the round dials':'打開圓形儀表'):(en?'Hide the round dials':'收起圓形儀表'));$('prof').classList.toggle('mini',o.mini)}
+  b.addEventListener('click',()=>{o.cmp=!o.cmp;p('skycap:ins',o.cmp?'cmp':'full');sfx('tick');sync()});
+  $('prof').addEventListener('click',()=>{o.mini=!o.mini;p('skycap:profmini',o.mini?'1':'0');sfx('tick');sync();if(S.state==='fly')drawProf()});
+  $('lgBtn').addEventListener('click',()=>setTimeout(sync,60));sync();o.sync=sync;return o})();
 /* ===== one game, nine modes: picking another mode saves the choice and starts the page again in it; each mode keeps its own settings, the passport is shared ===== */
 if(GAME!=='all'&&!__P){const L=(z,e)=>LANG.v==='en'?e:z,GM={fighter:['戰機','Fighters','噴射戰鬥機、轟炸機和航空母艦，可以彈射起飛。','Jet fighters, bombers and an aircraft carrier with a catapult.'],liner:['客機','Airliners','開客機載旅客，飛到世界各地的機場。','Fly passengers to airports around the world.'],heli:['直升機','Helicopters','垂直起降，可以降在航空母艦上。','Take off straight up, and land on the carrier too.'],cn:['中國艦載機','Chinese carrier jets','殲-15、殲-35 和空警-600，從航空母艦起飛。','J-15, J-35 and KJ-600, flying from the carrier.'],su:['蘇聯艦載機','Soviet carrier jets','蘇-33、米格-29K 和其他蘇聯飛機。','Su-33, MiG-29K and other Soviet aircraft.'],classic:['老戰機','Classic fighters','螺旋槳戰鬥機和老航空母艦。','Propeller fighters and an old aircraft carrier.'],cargo:['貨機','Freighters','開大貨機，把貨物載到世界各地。','Fly big freighters and deliver cargo around the world.'],sea:['水上飛機','Seaplanes','從海面起飛，再降落回海面。','Take off from the sea and land back on it.'],glider:['滑翔機','Gliders','沒有引擎，讓絞盤拉上天，找熱氣流。','No engine: a winch pulls you up, then you look for rising air.']};
   let busy=false;
