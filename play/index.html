@@ -325,6 +325,21 @@ h1,h2,p{margin:0}
   .info p{-webkit-line-clamp:2}.info h2{font-size:21px;margin-top:3px}
   .arms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.arms::-webkit-scrollbar{display:none}.arms>*{flex:none}
 }
+/* ---- the two devices this is played on: iPad, and the folding phone (inner about 890x626, outer about 678x466 held sideways; all three are near 1.4:1).
+   Held sideways on the folding phone a single row of every switch leaves each one too narrow for a child's finger, so that row keeps only the
+   everyday switches at full size and the rest open from the panel switch, the same way the upright layout already works. ---- */
+@media (orientation:landscape) and (max-width:1000px){
+  :root{--ctl:clamp(132px,30vmin,176px)}
+  #moreBtn{display:flex}.panel:not(.open) .sec{display:none}
+  .btns.panel{flex-wrap:wrap}.btns.panel .sw{flex:0 0 auto;width:clamp(46px,7.4vmin,57px);overflow:visible}.btns.panel .lever{flex:0 0 auto}
+  .gauges{flex-wrap:nowrap;gap:5px;max-width:100%;box-sizing:border-box}.dial,#att{width:clamp(40px,8.4vmin,60px);flex:0 1 auto;min-width:0}
+  #wpn{gap:8px}.wb{width:min(calc(100% - 12px),calc((var(--ctl) - 26px)/3))}
+}
+/* the outer screen of the folding phone, sideways: tighter margins so the everyday switches stay in one row, and the dials step aside while the full panel is open */
+@media (orientation:landscape) and (max-width:760px){
+  .bottom{gap:6px;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px))}.panel{padding:4px 6px}
+  .mid:has(.panel.open) .gauges{display:none}
+}
 /* ---- one game, nine modes ---- */
 .brand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.brand p{flex-basis:100%;margin-top:0}
 #gmBtn{width:auto;min-height:0;padding:7px 14px;font-size:clamp(14px,2.4vmin,18px);border-color:var(--hi);white-space:nowrap}#gmBtn b{color:var(--gold);font-weight:900}
