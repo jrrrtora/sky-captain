@@ -712,7 +712,7 @@ const REG=[['tw','台灣'],['ea','東亞'],['se','東南亞'],['sa','南亞與�
 AP.forEach(a=>{if(a.name.indexOf('杜拜')===0)a.main=true;if(a.main||a.big||a.w>=55&&!a.deck)a.r2=-(a.w+152)});
 const CV=AP.find(a=>a.deck),CZ0=-CV.len/2+(SKI?215:135),CZ1=-CV.len/2+28,CVX={wires:[]},ANG=.157,SX=-6,SZ=CV.len/2,DX=-Math.sin(ANG),DZ=-Math.cos(ANG),NX=Math.cos(ANG),NZ=-Math.sin(ANG),LA=600,AW=22,WA=i=>i<4?110+30*i:LA-110-30*(i-4);
 const A2L=(al,ac)=>[SX+DX*al+NX*ac,SZ+DZ*al+NZ*ac];
-AP.forEach(a=>{if(!a.deck&&a.len<=2500&&!a.hard)a.gearAp=true});
+AP.forEach(a=>{if(!a.deck&&a.len<=2500&&!a.hard&&!a.road)a.gearAp=true});
 /* the landing rule: the busiest hubs take large aeroplanes only, the little island strips small ones only, every other airport takes both; helicopters may land anywhere */
 const planeBig=s=>!s.heli&&((s.len||0)>=30||(s.span||0)>=30||(s.snd==='jet'&&(s.len||0)>=22&&(s.span||0)>=20));
 for(const a of AP){if(a.hard)a.sz='s';else if(/^(東京|倫敦|紐約|杜拜)機場$/.test(a.name))a.sz='b'}
@@ -3518,7 +3518,7 @@ function step(dt){
       if(!water&&!flat){const sl=Math.max(Math.abs(groundH(F.p.x+25,F.p.z)-groundH(F.p.x-25,F.p.z)),Math.abs(groundH(F.p.x,F.p.z+25)-groundH(F.p.x,F.p.z-25)))/50;if(sl>.14||F.v>s.vs*1.7)return crash('hill')}
       const ez=S.assist;if(!S.safe){if(fwd.y<(ez?-.5:-.22))return crash('nose');if(F.vsNow<(ez?-22:-10))return crash('hard');if(Math.abs(rgt.y)>(ez?.92:.5))return crash('wing')}
       if(s.gear.retract&&F.gd<.85&&!water){if(S.safe){F.gearDown=true;F.gd=1;syncBtns()}else return crash('gear')}
-      const rw=onRunway(F.p.x,F.p.z);F.td={vs:F.vsNow,rw,water};sfx('chirp');if(rw&&rw.a.beach&&!water){toast('落地了！按住「煞車」，踩到底！',4.5);sayZh('落地了！按住煞車，踩到底！',1.1,1.05)}if(dk>0)toast(SKI?(F.hk>.8?'落在甲板上了，尾鉤去勾攔截索！':'尾鉤沒放下，快踩煞車！'):OLD?'降落在甲板上了，快踩煞車！':'勾住攔截索了！',2.5);F.onGround=true;F.hdg=Math.atan2(-fwd.x,-fwd.z);F.pitchG=clamp(Math.asin(clamp(fwd.y,-1,1)),0,.25);if(F.xwOn&&dk<=0&&!water){F.crabV=F.v;if(F.auto)F.crabG=F.crabT||0;else{/* the wheels follow the path over the ground, the nose stays where the pilot held it */const tx=fwd.x*F.v+F.xwW[0],tz=fwd.z*F.v+F.xwW[1];let d=F.hdg-Math.atan2(-tx,-tz);while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;d=clamp(d,-.5,.5);F.hdg-=d;F.q.premultiply(qAA(AY,-d));F.crabG=d;F.crab=d}if(Math.abs(F.crabG)>.03)toast('斜著落地了！輪子斜斜地摩擦跑道，幫忙減速',3.5)}
+      const rw=onRunway(F.p.x,F.p.z);F.td={vs:F.vsNow,rw,water};sfx('chirp');if(rw&&rw.a.road&&!water){toast('落地了！按住「煞車」，踩到底！',4.5);sayZh('落地了！按住煞車，踩到底！',1.1,1.05)}if(dk>0)toast(SKI?(F.hk>.8?'落在甲板上了，尾鉤去勾攔截索！':'尾鉤沒放下，快踩煞車！'):OLD?'降落在甲板上了，快踩煞車！':'勾住攔截索了！',2.5);F.onGround=true;F.hdg=Math.atan2(-fwd.x,-fwd.z);F.pitchG=clamp(Math.asin(clamp(fwd.y,-1,1)),0,.25);if(F.xwOn&&dk<=0&&!water){F.crabV=F.v;if(F.auto)F.crabG=F.crabT||0;else{/* the wheels follow the path over the ground, the nose stays where the pilot held it */const tx=fwd.x*F.v+F.xwW[0],tz=fwd.z*F.v+F.xwW[1];let d=F.hdg-Math.atan2(-tx,-tz);while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;d=clamp(d,-.5,.5);F.hdg-=d;F.q.premultiply(qAA(AY,-d));F.crabG=d;F.crab=d}if(Math.abs(F.crabG)>.03)toast('斜著落地了！輪子斜斜地摩擦跑道，幫忙減速',3.5)}
     }
   }
   // missions
