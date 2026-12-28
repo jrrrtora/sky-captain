@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>晴空機長</title>
+<meta name="claude:search" content="晴空機長 (Sky Captain) is the same game as 晴空小機長 under a second name: a children's 3D flight game. One game with nine modes (fighters, airliners, helicopters, two carrier-jet modes, old warbirds, freighters, seaplanes and gliders) picked from the Mode button on its menu; a captain's passport collects stamps for what the player has done. It opens straight into the game, full screen. Also called Sky Captain, a kids' flight simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2f8fd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="晴空機長">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:#1d6fb3}
+html,body{height:100%;min-height:100vh;min-height:100dvh}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#f3f6f8;background:linear-gradient(#58b2ee,#2f8fd6 55%,#1d6fb3);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* iOS home-screen apps report a short 100%: size the game by the real screen so no strip is left under it */
+#game{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100lvh;border:0;background:#2f8fd6}
+#tip{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:5;max-width:min(92vw,440px);border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(18,26,34,.94);font-size:14px;line-height:1.6;color:#dbe4ea;text-align:left}
+#tip button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;font-weight:700}
+#tipOpen{padding:7px 14px;white-space:nowrap}#tipBody{padding:10px 14px}#tipBody b{color:#ffd88a}#tipX{display:block;margin:8px 0 0 auto;padding:6px 14px;border-radius:10px;background:#ff8a1f!important;color:#2a1600!important}
+@media (max-width:560px){#tip{top:calc(env(safe-area-inset-top,0px) + 100px)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<iframe id="game" title="晴空機長" allow="fullscreen; autoplay"></iframe>
+<div id="tip" hidden><button id="tipOpen">＋ 加到手機桌面</button><div id="tipBody" hidden><span id="tipTx"></span><button id="tipX">知道了</button></div></div>
+<script>
+/* The game itself is one page with nine modes; this page only gives it the whole screen, keeps a copy for flying without a network, and explains how to put it on the home screen. */
+const $=id=>document.getElementById(id),game=$('game');
+let m='';try{m=new URLSearchParams(location.search).get('m')||''}catch(e){}
+game.src='../play/index.html'+(/^[a-z]+$/.test(m)?'?m='+m:'');
+const web=(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
+if(web&&'serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let seen=9;try{seen=+localStorage.getItem('skycap:app:tipc')||0}catch(e){}
+if(web&&!standalone&&seen<3){try{localStorage.setItem('skycap:app:tipc',seen+1)}catch(e){}
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('tipTx').innerHTML=ios?'想把它變成桌面上的 App：按 Safari 下面的<b>分享</b>按鈕，再選<b>加入主畫面</b>。':'想把它變成桌面上的 App：打開瀏覽器右上角的選單，選<b>安裝應用程式</b>或<b>加到主畫面</b>。';
+  $('tipOpen').addEventListener('click',()=>{$('tipOpen').hidden=true;$('tipBody').hidden=false});
+  $('tipX').addEventListener('click',()=>{$('tip').hidden=true;clearInterval(poll);try{localStorage.setItem('skycap:app:tipc',9)}catch(e){}});
+  /* offered only on the game's own menu, never over the cockpit */
+  var poll=setInterval(()=>{let st='';try{const k=game.contentWindow&&game.contentWindow.__sky;if(k&&k.S)st=k.S.state}catch(e){}$('tip').hidden=st!=='menu'},500)}
+</script>
+</body>
+</html>
