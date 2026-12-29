@@ -366,6 +366,12 @@ html{background:var(--sky-deep)}
 #gmBtn{width:auto;min-height:0;padding:7px 14px;font-size:clamp(14px,2.4vmin,18px);border-color:var(--hi);white-space:nowrap}#gmBtn b{color:var(--gold);font-weight:900}
 /* narrow upright phones: the title row drops below the two corner buttons instead of hiding under them */
 @media (max-width:560px){.brand{margin-top:46px}}
+#tfSheet .sheet{width:min(100%,760px);max-height:100%;overflow:hidden;padding:16px;gap:8px;display:flex;flex-direction:column}#tfSheet h2{margin:0}#tfSub{margin:0;color:var(--dim);font-size:14px;line-height:1.45}
+#tfGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:7px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;padding:2px}
+#tfGrid .rg{grid-column:1/-1;font-size:13px;font-weight:900;color:var(--gold);margin-top:6px}
+#tfGrid button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}
+#tfGrid button b{font-size:15.5px;font-weight:900}#tfGrid button small{font-size:11.5px;color:var(--dim)}#tfGrid button.on{border-color:var(--hi);background:rgba(255,138,31,.14)}
+.tfRow{display:flex;gap:8px}.tfRow>*{flex:1 1 0}
 #gmSheet .sheet{width:min(100%,760px);max-height:100%;overflow:hidden;padding:16px;gap:10px;display:flex;flex-direction:column}
 #gmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;padding:2px}
 #gmGrid button{display:flex;flex-direction:column;gap:3px;text-align:left;min-height:74px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}
@@ -451,8 +457,16 @@ html[lang=en] .sw{font-size:9.5px;letter-spacing:0}html[lang=en] .sw small{font-
 <div id="setSheet" class="layer over" hidden>
   <div class="sheet">
     <h2>設定</h2>
-    <div class="opts"><button class="btn" id="plBtn" style="grid-column:1/-1"></button><button class="btn" id="rgBtn"></button><button class="btn" id="apBtn"></button><button class="btn" id="rwBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="toBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="seaBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="livBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="coBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="t2Btn" style="grid-column:1/-1" hidden></button><button class="btn" id="tnBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="todBtn"></button><button class="btn" id="asBtn"></button><button class="btn" id="xwBtn" style="grid-column:1/-1"></button><button class="btn" id="alBtn"></button><button class="btn" id="tkBtn"></button><button class="btn" id="gdBtn" style="grid-column:1/-1"></button><button class="btn" id="miBtn" style="grid-column:1/-1" data-noi18n hidden></button><button class="btn" id="rsBtn" style="grid-column:1/-1" data-noi18n></button></div>
+    <div class="opts"><button class="btn" id="plBtn" style="grid-column:1/-1"></button><button class="btn" id="rgBtn"></button><button class="btn" id="apBtn"></button><button class="btn" id="rwBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="tfBtn" style="grid-column:1/-1" data-noi18n hidden></button><button class="btn" id="toBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="seaBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="livBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="coBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="t2Btn" style="grid-column:1/-1" hidden></button><button class="btn" id="tnBtn" style="grid-column:1/-1" hidden></button><button class="btn" id="todBtn"></button><button class="btn" id="asBtn"></button><button class="btn" id="xwBtn" style="grid-column:1/-1"></button><button class="btn" id="alBtn"></button><button class="btn" id="tkBtn"></button><button class="btn" id="gdBtn" style="grid-column:1/-1"></button><button class="btn" id="miBtn" style="grid-column:1/-1" data-noi18n hidden></button><button class="btn" id="rsBtn" style="grid-column:1/-1" data-noi18n></button></div>
     <button class="primary" id="setDone">好了</button>
+  </div>
+</div>
+<div id="tfSheet" class="layer over" hidden>
+  <div class="sheet" data-noi18n>
+    <h2 id="tfH"></h2>
+    <p id="tfSub"></p>
+    <div id="tfGrid"></div>
+    <div class="tfRow"><button class="btn" id="tfOff"></button><button class="primary" id="tfBack"></button></div>
   </div>
 </div>
 <div id="gmSheet" class="layer over" hidden>
@@ -664,6 +678,8 @@ const REAL=REALW&&(()=>{try{localStorage.setItem('skycap:t','1');LOOK.keep=local
   return on})();
 const HEL=GAME==='heli',HELP=['z9','z20','z8','z18','z10','z19','z11','z15','z6','z5','apache'],CARGO=GAME==='cargo',LNR=GAME==='liner'||CARGO,CARGOP=['an225','an124','beluga','b748','a306','c5','c17','c130'],SEA=GAME==='sea',GLD=GAME==='glider',GLDP=['ask21','ls8','ash25','sg38','dimona'],NOCV=LNR||SEA||GLD,SEAP=['beaver','otter','zerof','pby','hu16','cl415','us2','emily'],CNE=GAME==='cn',TOED=CNE||GAME==='su'||GAME==='fighter'||GAME==='all',TOM=(()=>{let v='';const m=String(window.name||'').match(/skyto=(\w+)/);if(m)v=m[1];else try{v=localStorage.getItem('skycap:to:'+GAME)||''}catch(e){}return ['ski','roll','steam','em'].includes(v)?v:(GAME==='cn'||GAME==='su'?'ski':'em')})(),DKG=GAME!=='fighter',CNEP=['j15','j35','kj600'],SUE=GAME==='su',SUP=['su33','mig29k','mig29','su27','su35','su57','mig27','mig15','mig17','mig25','su17'],SKI=TOED&&TOM==='ski',SKL=70,SKH=7,OLD=GAME==='classic'||SEA||GLD,W3=['mustang','spit','zero'],OLDP=['mustang','spit','zero','p40','corsair','hellcat','dauntless','b25','b36','b17','lanc','b52'];/* classic: propeller fighters and a carrier from before arresting wires and catapults *//* the airliner game has no aircraft carrier */
 const AX=V(1,0,0),AY=V(0,1,0),AZ=V(0,0,1), G=9.81, WORLD=OLD?15000:72000, PI=Math.PI;
+/* the world is round from west to east: fly off the west edge and you come in over the east edge. WD turns a west-east distance into the short way round. */
+const WRAP=!OLD,WP=2*WORLD,WD=d=>WRAP?(d>WORLD?d-WP:d<-WORLD?d+WP:d):d;var WSEA=null;
 const qAA=(ax,ang)=>new THREE.Quaternion().setFromAxisAngle(ax,ang);
 
 /* ================= world shape ================= */
@@ -907,13 +923,13 @@ const RL=REAL?(()=>{
    for(const Q of ISL){const i0=Math.ceil((Q.a.x-ISR+WORLD)/st),i1=Math.floor((Q.a.x+ISR+WORLD)/st),j0=Math.ceil((Q.a.z-ISR+WORLD)/st),j1=Math.floor((Q.a.z+ISR+WORLD)/st);for(let j=Math.max(0,j0);j<Math.min(MN,j1);j++)for(let i=Math.max(0,i0);i<Math.min(MN,i1);i++)MD[(j*MN+i)*4+1]=clamp((groundH(-WORLD+(i+.5)*st,-WORLD+(j+.5)*st)+40)/60,0,1)*255}
    for(const a of AP){if(a.deck)continue;const pad=60+(a.flat||200),R=a.len/2+pad+900,i0=Math.floor((a.x-R+WORLD)/st),i1=Math.ceil((a.x+R+WORLD)/st),j0=Math.floor((a.z-R+WORLD)/st),j1=Math.ceil((a.z+R+WORLD)/st);
      for(let j=Math.max(0,j0);j<=Math.min(MN-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(MN-1,i1);i++){const k=(j*MN+i)*4,X=-WORLD+(i+.5)*st,Z=-WORLD+(j+.5)*st;let d=apDist(a,X,Z)-pad;if(a===AP[0]){const l=apLocal(a,X,Z);d=Math.min(d,Math.max(Math.abs(l[0])-1130,Math.abs(l[1])-1000))}MD[k]=Math.min(MD[k],clamp(d/200,0,1)*255);if((a.hard||a.beach)&&d<900)MD[k+2]=0}}}
-  const mT=tex(MD,MN,MN);mT.wrapS=mT.wrapT=THREE.ClampToEdgeWrapping;const free=(x,z)=>MD[(clamp((z+WORLD)/(2*WORLD)*MN|0,0,MN-1)*MN+clamp((x+WORLD)/(2*WORLD)*MN|0,0,MN-1))*4]/255;
+  const mT=tex(MD,MN,MN);mT.wrapT=THREE.ClampToEdgeWrapping;mT.wrapS=WRAP?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;const free=(x,z)=>MD[(clamp((z+WORLD)/(2*WORLD)*MN|0,0,MN-1)*MN+clamp((x+WORLD)/(2*WORLD)*MN|0,0,MN-1))*4]/255;
   _t('map');
   const HF={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:THREE.HalfFloatType,depthBuffer:false},skyRT=new THREE.WebGLRenderTarget(256,128,Object.assign({},HF,{wrapS:THREE.RepeatWrapping}));
   const v3=(a,b,c)=>({value:new THREE.Vector3(a,b,c)}),U={nT:{value:nT},wT:{value:wT},n3:{value:n3},mT:{value:mT},sL:{value:skyRT.texture},sunD:{value:SUND},sunC:v3(2,2,2),amb:v3(.3,.4,.6),time:{value:0},ov:{value:0},night:{value:0},iS:{value:6.5},hz:{value:1},gain:{value:1}};
   const LUT=`uniform sampler2D sL;vec2 d2l(vec3 d){float v=asin(clamp(d.y,-1.,1.))/1.5708;return vec2(atan(d.z,d.x)*.1591549+.5,.5+.5*sign(v)*sqrt(abs(v)));}vec3 skyL(vec3 d){return texture2D(sL,d2l(d)).rgb;}`;
   const COV=`uniform sampler2D nT;uniform float time,ov;
-float cov(vec2 p){p+=vec2(time*9.,time*4.);return texture2D(nT,p/31000.).r*.55+texture2D(nT,p/14500.+.31).g*.45;}
+float cov(vec2 p){p+=vec2(time*9.,time*4.);return texture2D(nT,p/28800.).r*.55+texture2D(nT,p/14400.+.31).g*.45;}
 float covT(vec2 p){float th=mix(.575,.24,ov);return smoothstep(th,th+.16,cov(p));}
 uniform vec3 sunD;float cloudSh(vec3 p){vec2 q=p.xz+sunD.xz/max(sunD.y,.12)*max(1500.-p.y,0.);return 1.-mix(.15,.68,smoothstep(.08,.35,sunD.y))*covT(q)*step(p.y,1500.);}`;
   const VSQ=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qs=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);quad.frustumCulled=false;qs.add(quad);
@@ -934,16 +950,16 @@ void main(){float v=(vUv.y-.5)*2.,el=sign(v)*v*v*1.5708,az=(vUv.x-.5)*6.2831853;
   const waterMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`varying vec3 vWp;void main(){vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader:`varying vec3 vWp;uniform sampler2D wT,mT;uniform vec3 sunC,amb;`+LUT+COV+`
 void main(){vec3 Vv=cameraPosition-vWp;float dist=length(Vv);Vv/=dist;vec2 p=vWp.xz;
-  vec3 a=texture2D(wT,p/19.+time*vec2(.035,.022)).rgb-.502,b=texture2D(wT,p.yx/67.-time*vec2(.016,.021)).rgb-.502,c1=texture2D(wT,p/310.+time*vec2(.0052,.0041)).rgb-.502,e=texture2D(wT,p.yx/1730.+time*.0013).rgb-.502;
-  float gust=.55+.9*texture2D(nT,p/5200.+time*.0006).r;vec2 sl=(a.xy*.34+b.yx*.36+c1.xy*.30+e.yx*.16)*gust;
+  vec3 a=texture2D(wT,p/19.2+time*vec2(.035,.022)).rgb-.502,b=texture2D(wT,p.yx/64.-time*vec2(.016,.021)).rgb-.502,c1=texture2D(wT,p/320.+time*vec2(.0052,.0041)).rgb-.502,e=texture2D(wT,p.yx/1800.+time*.0013).rgb-.502;
+  float gust=.55+.9*texture2D(nT,p/4800.+time*.0006).r;vec2 sl=(a.xy*.34+b.yx*.36+c1.xy*.30+e.yx*.16)*gust;
   float graz=clamp(Vv.y*5.,.18,1.);vec3 N=normalize(vec3(-sl.x*graz,1.,-sl.y*graz));vec3 R=reflect(-Vv,N);R.y=abs(R.y)+.015;R=normalize(R);
   float fr=.02+.98*pow(1.-max(dot(N,Vv),0.),5.);fr=mix(fr,min(fr,.62),smoothstep(300.,6000.,dist));
   float sh=cloudSh(vWp);vec2 mu=(p+${WORLD}.)/${2*WORLD}.;float dep=texture2D(mT,mu).g*60.-40.;dep=max(-dep,0.)+(texture2D(nT,p/900.).r-.5)*7.;
   float lit=max(sunD.y,.05);vec3 E=sunC*lit*sh+amb;vec3 deep=vec3(.0035,.020,.036),shal=vec3(.030,.135,.135);float sm=exp(-max(dep,0.)*.13);
   vec3 body=(mix(deep,shal,sm)+vec3(.0,.018,.017)*clamp(c1.b*2.+b.b,0.,1.))*E;
   vec3 c=mix(body,skyL(R),fr);vec3 H=normalize(Vv+sunD);float sp=mix(900.,130.,smoothstep(20.,3500.,dist));float nh=max(dot(N,H),0.);c+=sunC*sh*pow(nh,sp)*(sp+8.)*.0398*(.02+.98*pow(1.-max(dot(H,Vv),0.),5.))*1.6;
-  float cap=smoothstep(.30,.42,b.b*.6+c1.b*.75)*smoothstep(.45,.8,texture2D(nT,p/14.+time*.01).b)*smoothstep(.62,.95,gust)*(1.-smoothstep(900.,5000.,dist));
-  float br=smoothstep(3.2,0.,dep+sin(time*.7+texture2D(nT,p/160.).r*16.)*1.1)*smoothstep(.38,.62,texture2D(nT,p/33.+time*.004).b);c=mix(c,vec3(.75)*E,clamp(cap*.6+br*.5,0.,.85));gl_FragColor=vec4(c,1.);}`});
+  float cap=smoothstep(.30,.42,b.b*.6+c1.b*.75)*smoothstep(.45,.8,texture2D(nT,p/14.4+time*.01).b)*smoothstep(.62,.95,gust)*(1.-smoothstep(900.,5000.,dist));
+  float br=smoothstep(3.2,0.,dep+sin(time*.7+texture2D(nT,p/160.).r*16.)*1.1)*smoothstep(.38,.62,texture2D(nT,p/32.+time*.004).b);c=mix(c,vec3(.75)*E,clamp(cap*.6+br*.5,0.,.85));gl_FragColor=vec4(c,1.);}`});
   const HOOK=(s,vs,fsTop,after)=>{s.uniforms.nT=U.nT;s.uniforms.mT=U.mT;s.uniforms.time=U.time;s.uniforms.ov=U.ov;s.uniforms.sunD=U.sunD;s.vertexShader=vs[0]+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vs[1]);let f=s.fragmentShader.replace('#include <common>','#include <common>\n'+fsTop);for(const k in after)f=f.replace('#include <'+k+'>','#include <'+k+'>\n'+after[k]);s.fragmentShader=f};
   /* clouds dim the sunlight that reaches the ground */
   const CSH='{float cs=cloudSh(vWp);reflectedLight.directDiffuse*=cs;reflectedLight.directSpecular*=cs;}';
@@ -1041,7 +1057,7 @@ vWp=(modelMatrix*ip).xyz;vFp=position*vFs;vFn=normal;`],'varying vec3 vFp;varyin
     const DEP=`precision highp sampler2D;uniform highp sampler2D tD;uniform float nr,fr;uniform mat4 iP,cW;uniform vec3 cP;uniform vec2 px;varying vec2 vUv;float lin(vec2 uv){float z=2.*texture2D(tD,uv).x-1.;return 2.*nr*fr/((fr+nr)-z*(fr-nr));}vec3 vray(vec2 uv){vec4 q=iP*vec4(uv*2.-1.,1.,1.);return q.xyz/-q.z;}`;
     const mCl=QM(Object.assign({tH:{value:null},pV:{value:new THREE.Matrix4()},kp:{value:0},fj:{value:0},jt:{value:new THREE.Vector2()},n3:U.n3,sunC:U.sunC,amb:U.amb,sL:U.sL,nT:U.nT,time:U.time,ov:U.ov,sunD:U.sunD,hz:U.hz},D),`precision highp sampler3D;uniform sampler3D n3;uniform vec3 sunC,amb;uniform float hz,kp,fj;uniform vec2 jt;uniform sampler2D tH;uniform mat4 pV;`+DEP+LUT+COV+`
 const float B=1280.,T=2550.;
-float dens(vec3 p,bool fine){float h=(p.y-B)/(T-B);if(h<0.||h>1.)return 0.;float c=covT(p.xz);if(c<.01)return 0.;vec3 q=p+vec3(time*9.,0.,time*4.);float pr=smoothstep(0.,.03,h)*(1.-smoothstep(.25+.65*c,.45+.65*c,h));float s=texture(n3,q/3900.).r*.72+texture(n3,q/1500.+.37).r*.28;float d=c*pr-(1.-s)*mix(.12,.66,smoothstep(0.,.30,h));if(d<=0.)return 0.;if(fine)d-=(1.-texture(n3,q/610.).g)*.17*(1.-d);return clamp(d*2.6,0.,1.);}
+float dens(vec3 p,bool fine){float h=(p.y-B)/(T-B);if(h<0.||h>1.)return 0.;float c=covT(p.xz);if(c<.01)return 0.;vec3 q=p+vec3(time*9.,0.,time*4.);float pr=smoothstep(0.,.03,h)*(1.-smoothstep(.25+.65*c,.45+.65*c,h));float s=texture(n3,q/4000.).r*.72+texture(n3,q/1500.+.37).r*.28;float d=c*pr-(1.-s)*mix(.12,.66,smoothstep(0.,.30,h));if(d<=0.)return 0.;if(fine)d-=(1.-texture(n3,q/600.).g)*.17*(1.-d);return clamp(d*2.6,0.,1.);}
 vec4 pile(vec4 c,vec3 d,float t){if(kp<.5)return c;vec4 q=pV*vec4(d*clamp(t,600.,40000.),1.);if(q.w<=0.)return c;vec2 u=q.xy/q.w*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return c;vec4 h=texture2D(tH,u);return mix(h,c,.09+.5*smoothstep(.35,.9,abs(h.a-c.a)));}
 void main(){vec3 r=vray(vUv+jt);float k=length(r);vec3 d=(cW*vec4(r/k,0.)).xyz;float dz=texture2D(tD,vUv).x;float far=dz>=.9999999?60000.:lin(vUv)*k;if(far<700.)far=60000.;
   float t0,t1;if(abs(d.y)<1e-4){t0=cP.y>B&&cP.y<T?0.:1e6;t1=30000.;}else{float a=(B-cP.y)/d.y,b=(T-cP.y)/d.y;t0=max(min(a,b),0.);t1=max(a,b);}t1=min(min(t1,far),36000.);if(t1<=t0){gl_FragColor=pile(vec4(0.,0.,0.,1.),d,20000.);return;}
@@ -1085,7 +1101,7 @@ void main(){vec3 m=texture2D(t,vUv).rgb,n=texture2D(t,vUv+vec2(0.,px.y)).rgb,s=t
         /* positions are kept relative to the camera so nothing shivers far from the middle of the map */
         const cp=camera.position,cv=mT.uniforms.cV.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(m4.makeTranslation(cp.x,cp.y,cp.z)),pv_=mT.uniforms.pV.value.multiplyMatrices(oP,oV).multiply(m4),pr=plane&&plane.root;mCl.uniforms.pV.value.copy(pv_);oP.copy(camera.projectionMatrix);oV.copy(camera.matrixWorldInverse);lp.copy(cp);
         const e8=E[8],e9=E[9];E[8]+=2*jx*D.px.value.x;E[9]+=2*jy*D.px.value.y;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-        renderer.setRenderTarget(rt);renderer.render(scene,camera);PF.d=renderer.info.render.calls;D.nr.value=camera.near;D.fr.value=camera.far;D.iP.value.copy(camera.projectionMatrixInverse);D.cW.value.copy(camera.matrixWorld);D.cP.value.copy(cp);
+        renderer.setRenderTarget(rt);renderer.render(scene,camera);PF.d=renderer.info.render.calls;ghostPass();D.nr.value=camera.near;D.fr.value=camera.far;D.iP.value.copy(camera.projectionMatrixInverse);D.cW.value.copy(camera.matrixWorld);D.cP.value.copy(cp);
         if(pr){const A=mT.uniforms.aM.value;A.copy(m4).invert().multiply(pl).multiply(oV2.copy(pr.matrixWorld).invert()).multiply(m4);pl.copy(pr.matrixWorld);mT.uniforms.aP.value.set(pr.position.x-cp.x,pr.position.y-cp.y,pr.position.z-cp.z,pr.visible?Math.max(spec.len||12,spec.span||12)*.62:0)}
         mCl.uniforms.fj.value=(fr*.618034)%1;mCl.uniforms.kp.value=P_.keep;mCl.uniforms.tH.value=cH.texture;mCl.uniforms.jt.value.set((HL[(fr+3)%8][0]-.5)/cR.width,(HL[(fr+3)%8][1]-.5)/cR.height);pass(mCl,cR);mC.uniforms.tC.value=cR.texture;pass(mA,aR);mB.uniforms.t.value=rt.texture;pass(mB,b1);const bw=b1.width,bh=b1.height;for(let i=0;i<2;i++){const k=1+i*1.7;mG.uniforms.t.value=b1.texture;mG.uniforms.d.value.set(k/bw,0);pass(mG,b2);mG.uniforms.t.value=b2.texture;mG.uniforms.d.value.set(0,k/bh);pass(mG,b1)}
         const u=mC.uniforms;pv.copy(camera.position).addScaledVector(SUND,5000).project(camera);u.sunUV.value.set(pv.x*.5+.5,pv.y*.5+.5);u.sunVis.value=fw.dot(SUND)>0?clamp(1.25-Math.max(Math.abs(pv.x),Math.abs(pv.y)),0,1)*(1-W.ov):0;pass(mC,fin);mT.uniforms.kp.value=P_.keep;mT.uniforms.tH.value=h2.texture;pass(mT,h1);mF.uniforms.t.value=h1.texture;pass(mF,null);{const a=h1;h1=h2;h2=a;const b=cR;cR=cH;cH=b}P_.keep=1;E[8]=e8;E[9]=e9;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()}};P_.size();return P_})();
@@ -1157,7 +1173,7 @@ function setTod(i){S.tod=i;W.acc=9;if(cityMat&&cloudMat)envTick(0)}
   /* the sea is one flat sheet that follows the camera; its grid is fine near the camera so the depth of the water surface stays exact next to a floating plane */
   const wg=new THREE.PlaneGeometry(2,2,16,16).rotateX(-PI/2),wp=wg.attributes.position,WT=[0,40,120,350,1000,3000,9000,30000,115000];
   for(let i=0;i<wp.count;i++){const f=v=>{const k=Math.round(Math.abs(v)*8);return Math.sign(v)*WT[k]};wp.setX(i,f(wp.getX(i)));wp.setZ(i,f(wp.getZ(i)))}wg.computeBoundingSphere();
-  const w=new THREE.Mesh(wg,REAL?RL.waterMat:new THREE.MeshPhongMaterial({color:0x2f7fb8,shininess:70,specular:0x99ccee}));w.frustumCulled=false;if(REAL)RL.water=w;
+  const w=new THREE.Mesh(wg,REAL?RL.waterMat:new THREE.MeshPhongMaterial({color:0x2f7fb8,shininess:70,specular:0x99ccee}));w.frustumCulled=false;if(REAL)RL.water=w;WSEA=w;
   w.updateMatrixWorld=function(f){this.position.x=camera.position.x;this.position.z=camera.position.z;THREE.Mesh.prototype.updateMatrixWorld.call(this,f)};
   scene.add(w);
 })();
@@ -1336,7 +1352,7 @@ function roadTick(dt){if(!ROADS.length)return;dt=Math.min(dt,.05);const T=perfor
         R.lmp.setColorAt(i*2+1,c.setHex(q.br?0xff2416:0x8a1810))}}
     for(const m of [R.body,R.cab,R.axl,R.lmp])m.instanceMatrix.needsUpdate=true;R.lmp.instanceColor.needsUpdate=true}}
 function iceTick(){if(!ICEL.length)return;const T=performance.now()/1000,c=new THREE.Color();
-  for(const q of ICEL){const a=q.a;if(Math.hypot(F.p.x-a.x,F.p.z-a.z)>9000)continue;const l=apLocal(a,F.p.x,F.p.z);axes();const vz=(fwd.x*Math.sin(a.rot)+fwd.z*Math.cos(a.rot))*F.v,gd=Math.abs(vz)>3?Math.sign(vz):l[1]<0?1:-1,arr=F.flew?1:-1;
+  for(const q of ICEL){const a=q.a;if(Math.hypot(WD(F.p.x-a.x),F.p.z-a.z)>9000)continue;const l=apLocal(a,F.p.x,F.p.z);axes();const vz=(fwd.x*Math.sin(a.rot)+fwd.z*Math.cos(a.rot))*F.v,gd=Math.abs(vz)>3?Math.sign(vz):l[1]<0?1:-1,arr=F.flew?1:-1;
     const sb=q.gl.geometry.attributes.sb;q.L.forEach((p,i)=>{let b=1,nr=1;if(p.k===1||p.k===3)nr=clamp((Math.hypot(p.x-l[0],p.z-l[1])-16)/22,0,1);if(p.k===1){const u=((gd*p.z/30-T*9)%9+9)%9;b=u<1.4?1:.5}else if(p.k===2){const u=((p.s/30+T*13)%17+17)%17;b=u<1.2?1:.55}else if(p.k===3){const u=((p.s/15+arr*T*6)%7+7)%7;b=u<1.3?1:.5}q.m.setColorAt(i,c.copy(p.col).multiplyScalar(b));sb.array[i*2]=p.gs*(.5+.65*b);sb.array[i*2+1]=(p.k?.72+.28*b:.95)*nr});q.m.instanceColor.needsUpdate=true;sb.needsUpdate=true}}
 function buildAirport(a){
   const g=new THREE.Group();g.position.set(a.x,a.elev,a.z);g.rotation.y=a.rot;scene.add(g);
@@ -2363,8 +2379,8 @@ const GATES=[],GC={};
     GATES.push({a,ai,g,figs,rng:Math.min(78,zq[1]*.85),N,A,E,X,zg,br,tube,stripe,head,leg,whl,T0,cur:T0.slice(),conn:false,dep,arr,ph:0,tm:0,k:0});gateSet(GATES[GATES.length-1])}})})();
 function gateSet(G){const dx=G.cur[0]-G.A[0],dy=G.cur[1]-G.A[1],dz=G.cur[2]-G.A[2],hl=Math.hypot(dx,dz),L=Math.hypot(hl,dy);G.br.rotation.y=Math.atan2(-dz,dx);G.br.rotation.z=Math.atan2(dy,hl);G.tube.scale.x=G.stripe.scale.x=Math.max(1,L-1.2);G.head.position.x=L;G.leg.position.set(L-3.5,-1.3,0);G.leg.scale.y=Math.max(.5,G.cur[1]-1.9);G.whl.position.set(L-3.5,-(G.cur[1]-.55),0)}
 function gateReset(G){G.ph=0;G.tm=0;G.k=0;for(const f of G.dep){f.st=0;f.p=[f.q[0],f.q[1]];f.m.visible=true;f.m.position.set(f.q[0],.35,f.q[1])}for(const f of G.arr){f.st=0;f.m.visible=false}}
-function gateTick(dt){if(!dt)return;const liner=LINERS.includes(spec.id);/* with many gates side by side, only the one nearest the plane's door swings its bridge out */let NG=null,nd=1e9;if(liner&&F.onGround&&!F.walk){axes();for(const G of GATES){const a=G.a;if(Math.abs(F.p.x-a.x)+Math.abs(F.p.z-a.z)>a.len+1200)continue;const l=apLocal(a,F.p.x+fwd.x*spec.len*.3,F.p.z+fwd.z*spec.len*.3),d=Math.hypot(l[0]-G.A[0],l[1]-G.A[2]);if(d<nd){nd=d;NG=G}}}
-  for(const G of GATES){const a=G.a,near=Math.hypot(F.p.x-a.x,F.p.z-a.z)<a.len/2+500;if(!near&&!G.conn&&G.ph===0&&G.cur[0]===G.T0[0])continue;if(G.figs){G.figs();G.figs=null}
+function gateTick(dt){if(!dt)return;const liner=LINERS.includes(spec.id)&&!(TF.on&&TF.st<3);/* with many gates side by side, only the one nearest the plane's door swings its bridge out */let NG=null,nd=1e9;if(liner&&F.onGround&&!F.walk){axes();for(const G of GATES){const a=G.a;if(Math.abs(F.p.x-a.x)+Math.abs(F.p.z-a.z)>a.len+1200)continue;const l=apLocal(a,F.p.x+fwd.x*spec.len*.3,F.p.z+fwd.z*spec.len*.3),d=Math.hypot(l[0]-G.A[0],l[1]-G.A[2]);if(d<nd){nd=d;NG=G}}}
+  for(const G of GATES){const a=G.a,near=Math.hypot(WD(F.p.x-a.x),F.p.z-a.z)<a.len/2+500;if(!near&&!G.conn&&G.ph===0&&G.cur[0]===G.T0[0])continue;if(G.figs){G.figs();G.figs=null}
     let tg=G.T0,ok=false;if(G===NG&&near){axes();let best=null,bd=1e9;for(const sd of [-1,1]){const dxw=F.p.x+fwd.x*spec.len*.3+sd*rgt.x*(spec.r+1.3),dzw=F.p.z+fwd.z*spec.len*.3+sd*rgt.z*(spec.r+1.3),dl=apLocal(a,dxw,dzw),d=Math.hypot(dl[0]-G.A[0],dl[1]-G.A[2]);if(d<bd){bd=d;best=dl}}
       if(bd<78&&bd>5){if(Math.abs(F.v)<2.2){ok=true;tg=[best[0],F.p.y-a.elev+(spec.id==='a380'?.4:0)-.3,best[1]]}else{const nw=performance.now();if(!G.hint||nw-G.hint>6000){G.hint=nw;toast('到登機門了，按住煞車停下來，空橋就會自動接上',3.5)}}}}
     let mv=0;for(let i=0;i<3;i++){const d=tg[i]-G.cur[i],st=clamp(d,-dt*7,dt*7);G.cur[i]+=st;mv+=Math.abs(d)}gateSet(G);const was=G.conn;G.conn=ok&&mv<.25;
@@ -2375,6 +2391,7 @@ function gateTick(dt){if(!dt)return;const liner=LINERS.includes(spec.id);/* with
     else if(G.ph===2){G.tm-=dt;if(G.tm<=0&&G.k<G.arr.length){const f=G.arr[G.k++];f.st=1;f.p=[G.E[0],G.E[1]];f.m.visible=true;G.tm=.42}let done=G.k>=G.arr.length;for(const f of G.arr){if(f.st===1){const dx=G.X[0]-f.p[0],dz=G.X[1]-f.p[1],d=Math.hypot(dx,dz);if(d<.4){f.st=2;f.m.visible=false}else{f.p[0]+=dx/d*4.2*dt;f.p[1]+=dz/d*4.2*dt;f.m.position.set(f.p[0],.35+Math.abs(Math.sin(performance.now()*.012+f.p[1]))*.12,f.p[1])}done=false}}
       if(done){const n=F.pax;F.pax=0;F.trips=(F.trips||0)+1;ding(990,3);toast(n+' 位旅客平安抵達'+a.name+'！這是你載的第 '+F.trips+' 趟。新的旅客要上飛機了',6);jobDone(G.ai,'40 箱貨物');for(const f of G.arr)f.st=0;G.ph=1;G.k=0;G.tm=1.5}}
     if(G.ph===3&&!near)gateReset(G)}}
+
 /* Hualien base lies inside the mountain: the whole runway and its taxiway run through one long cavern, open at both ends and with a wide door to the apron */
 const CAV={ai:AP.findIndex(a=>a.name.indexOf('花蓮')===0),XL:-60,XR:92,xc:16,rx:76,wall:26,ry:26,zh:0,roof(x){const t=(x-this.xc)/this.rx;return Math.abs(t)>=1?this.wall:this.wall+this.ry*Math.sqrt(1-t*t)}};
 (()=>{if(CAV.ai<0)return;const a=AP[CAV.ai],g=apGroups[CAV.ai],ZH=a.len/2+40;CAV.zh=ZH;const rock=P(0x5c6b57,{flatShading:true,shininess:2,side:THREE.DoubleSide}),bm=c=>new THREE.MeshBasicMaterial({color:c});
@@ -2403,7 +2420,7 @@ function caveCeil(){if(CAV.ai<0||S.state==='menu')return;const a=AP[CAV.ai],l=ap
 (()=>{const LN=[['桃園','a350',0],['東京','b767',0],['北京','a330',0],['香港','b777',0],['新加坡','a380',0],['德里','b737',0],['杜拜','a380',0],['莫斯科','b757',0],['倫敦','a340',0],['巴黎','a350',0],['開羅','b737',0],['約翰','a330',0],['雪梨','b767',0],['檀香山','b757',0],['洛杉磯','b777',0],['紐約','a340',0],['里約','b737',0]],FT=[['桃園','mustang',0],['東京','zero',0],['北京','bolt',0],['香港','falcon',0],['新加坡','hog',0],['德里','eagle',0],['杜拜','blackbird',0],['杜拜','spirit',1.4],['莫斯科','raptor',0],['倫敦','spit',0],['巴黎','mustang',0],['開羅','bolt',0],['約翰','hog',0],['雪梨','spit',0],['檀香山','hornet',0],['洛杉磯','tomcat',0],['紐約','eagle',0],['里約','zero',0],['台東','f16v',0],['台東','eagle',1],['新竹','mirage',0],['新竹','mirage',1],['新竹','idf',2],['懷特曼','spirit',0],['懷特曼','spirit',1.4],['內利斯','falcon',0],['內利斯','raptor',1],['埃爾斯沃思','hog',0],['蘭利','raptor',0],['埃格林','lightning2',0],['希爾','lightning2',0],['艾門朵夫','raptor',0],['希卡姆','eagle',0],['安德森','spirit',0],['迪亞哥','spirit',0]],CVF=[['花蓮','raptor',0,[-44,-420]],['花蓮','falcon',0,[-44,-365]],['花蓮','eagle',0,[-44,365]],['花蓮','tomcat',0,[-44,420]]],L=OLD?[['桃園',0],['桃園',1],['桃園',2],['台北',0],['新竹',0],['新竹',1],['台中',0],['台中',1],['高雄',0],['高雄',1],['花蓮',0],['花蓮',1],['台東',0],['台東',1]].map((q,i)=>[q[0],(SEA?SEAP:GLD?GLDP:CNE?CNEP:OLDP)[i%(SEA?SEAP:GLD?GLDP:CNE?CNEP:OLDP).length],q[1]]):GAME==='fighter'?FT.concat(CVF):CARGO?LN.map((q,i)=>[q[0],CARGOP[(i*3)%CARGOP.length],q[2]]):GAME==='liner'?LN:LN.concat(CVF);
   for(const q of L){const a=AP.find(v=>v.name.indexOf(q[0])===0),sp=ALLP.find(p=>p.id===q[1]);if(SEA||!a||a.deck||!sp)continue;const m=buildPlane(sp),al=a.main?720:260,lx=q[3]?q[3][0]:a.apronX+(a.main?28:10),lz=q[3]?q[3][1]:-al/2+46+q[2]*(a.main?48:52),w=apWorld(a,lx,lz),h=q[3]?a.rot-PI/2:a.rot+PI/2;
     m.root.position.set(w[0],surfaceH(w[0],w[1])+sp.gearH+.3,w[1]);m.root.rotation.y=h;for(const bn of m.burners)bn.visible=false;for(const pr of m.props)pr.d.visible=false;scene.add(m.root);parked.push({m,spec:sp,ap:a})}})();
-function cullTick(){const c=camera.position;AP.forEach((a,i)=>{if(!a.deck)apGroups[i].visible=!SEA&&Math.hypot(c.x-a.x,c.z-a.z)<(REAL&&!a.main?15000:26000)});for(const pk of parked)if(pk.ap)pk.m.root.visible=Math.hypot(c.x-pk.ap.x,c.z-pk.ap.z)<12000}
+function cullTick(){const c=camera.position;AP.forEach((a,i)=>{if(!a.deck)apGroups[i].visible=!SEA&&Math.hypot(WD(c.x-a.x),c.z-a.z)<(REAL&&!a.main?15000:26000)});for(const pk of parked)if(pk.ap)pk.m.root.visible=Math.hypot(WD(c.x-pk.ap.x),c.z-pk.ap.z)<12000}
 function tankerTick(dt){TK.a+=TK.v/TK.R*dt;const x=TK.cx+Math.sin(TK.a)*TK.R,z=TK.cz+Math.cos(TK.a)*TK.R;TK.pos.set(x,TK.y,z);TK.m.root.position.copy(TK.pos);TK.m.root.rotation.set(0,TK.a-PI/2,0);
   TK.fx=Math.cos(TK.a);TK.fz=-Math.sin(TK.a);TK.drogue.set(x-TK.fx*63,TK.y-14.5,z-TK.fz*63);const bm=BOOM.includes(spec.id);TK.boom.visible=bm;TK.hose[0].visible=TK.hose[1].visible=!bm;if(bm){TK.ext+=clamp(((F.tkOk&&F.p.distanceTo(TK.drogue)<150?1:0)-TK.ext)*dt*1.6,-1,1);TK.bin.position.z=-5+TK.ext*18}}
 const crates=[];let crateSeed=0;
@@ -2430,7 +2447,7 @@ function oppTick(dt){if(F.onGround||F.st)return;
   if(was>0&&OPP.s<=0){sfx('msl');ding(990,3)}
   if(OPP.s<-500){oppHide();F.acN++;OPP.wait=4;if(F.acN>=2){F.acS=3;ding(880,3);toast(ACROT[3],8)}else toast('咻——差點相撞！好驚險！再來一次',4)}}
 const emis=[],STEALTH={spirit:1,lightning2:1,j20:1,j35:1,su57:1},RDR=6500,RDRS=1500;
-function bombTgt(){let b=null,bd=1e9;for(const t of targets){if(t.down||!t.g.visible)continue;const d=Math.hypot(t.g.position.x-F.p.x,t.g.position.z-F.p.z);if(d<bd){bd=d;b=t}}return b}
+function bombTgt(){let b=null,bd=1e9;for(const t of targets){if(t.down||!t.g.visible)continue;const d=Math.hypot(WD(t.g.position.x-F.p.x),t.g.position.z-F.p.z);if(d<bd){bd=d;b=t}}return b}
 function enemyAtk(dt){const st=!!STEALTH[spec.id],can=st&&plane.armed&&!F.onGround&&!F.walk&&F.agl>25&&(S.mode==='free'||S.mode==='bomb');let near=null,nd=1e9;
   if(can)for(const e of enemies){if(e.down||!e.m.root.visible)continue;const d=e.m.root.position.distanceTo(F.p);if(d<nd){nd=d;near=e}}
   const seen=can&&nd<(st?RDRS:RDR);F.radar=seen?1:can&&st&&nd<RDR?2:0;F.eCd=Math.max(0,(F.eCd||0)-dt);
@@ -2517,7 +2534,8 @@ function rearm(){F.hp=3;F.mav=MAV[spec.id]||0;F.msl=plane.armed?(spec.msl!=null?
 const NUM=AP.map((a,i)=>(i+1)+' 號'),EN=AP.map(a=>a.deck||a.mil?a.en:a.en+' Airport');
 const NE=()=>AP.length+1+crates.length;
 function navGuard(){if(S.nav<NE())return;const j=S.nav-NE();if(j>=enemies.length?!(typeof GH!=='undefined'&&GH.on):(!enemies[j].m.root.visible||enemies[j].down)){S.nav=-1;syncNav()}}
-function navPos(i,out){if(i>=NE()){const j=i-NE();return j>=enemies.length?out.copy(GH.p):out.copy(enemies[j].m.root.position)}if(i<AP.length){const a=AP[i];return out.set(a.x,a.elev,a.z)}return i===AP.length?out.copy(TK.drogue):out.copy(crates[i-AP.length-1].position)}
+function navPos(i,out){const o=navPos0(i,out);o.x=F.p.x+WD(o.x-F.p.x);return o}
+function navPos0(i,out){if(i>=NE()){const j=i-NE();return j>=enemies.length?out.copy(GH.p):out.copy(enemies[j].m.root.position)}if(i<AP.length){const a=AP[i];return out.set(a.x,a.elev,a.z)}return i===AP.length?out.copy(TK.drogue):out.copy(crates[i-AP.length-1].position)}
 const navName=i=>i>=NE()?(i-NE()>=enemies.length?(__P===1?'2P':'1P')+' 玩家':'敵機'):i<AP.length?NUM[i]+' '+AP[i].name:i===AP.length?'加油機':'補給箱';
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,20).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
 scene.add(shadow);
@@ -2567,7 +2585,7 @@ function coachTick(dt){if(!CO.on||S.state!=='fly')return;for(const k in CO.cd)CO
   if(air&&F.agl>1500)coachSay('high','飛得好高，風景真漂亮！');
   if(air&&F.smoke)coachSay('smk','彩色煙霧出來了，真漂亮！');
   if(air&&F.fuel<25)coachSay('fuel','燃料快沒了，找最近的機場降落吧。',60);
-  if(air&&!F.gearDown&&F.agl<260&&F.vsNow<-2&&F.maxAGL>300&&Math.hypot(F.p.x-a.x,F.p.z-a.z)<6000)coachSay('gdn','要降落了，記得放下輪子，速度慢一點。',20);
+  if(air&&!F.gearDown&&F.agl<260&&F.vsNow<-2&&F.maxAGL>300&&Math.hypot(WD(F.p.x-a.x),F.p.z-a.z)<6000)coachSay('gdn','要降落了，記得放下輪子，速度慢一點。',20);
   if(!air&&CO.t.wasAir&&F.v<3){CO.t.wasAir=0;coachSay('land','安全落地！你飛得很棒，教練給你一百分！',15)}
   if(air&&F.agl>60)CO.t.wasAir=1}
 /* 2P team member: one tap flies the plane back to its slot beside the leader */
@@ -2630,6 +2648,14 @@ function teamCmd(c,rem){$('teamMenu').hidden=true;if(c==='x'||!TEAM.on)return;if
     else if(hi)teamSay(i,'現在太低了，先飛高一點再表演！','Too low, lead. Climb first.')
     else if(TEAM.stunt)teamSay(i,'我們還在表演，等一下喔！','Still busy, stand by.')
     else{TEAM.stunt=c==='loop'?1:2;TEAM.st=0;teamSay(i,c==='loop'?'收到，翻跟斗開始！':'收到，滾一圈！',c==='loop'?'Roger, loop, now!':'Roger, rolling, now!')}},1300)}
+/* crossing the seam: the aeroplane, the camera and everything that travels with it hop one whole world sideways in the same instant, so the picture does not change */
+function wrapX(){if(!WRAP||Math.abs(F.p.x)<=WORLD)return;const d=F.p.x>0?-WP:WP;F.p.x+=d;camera.position.x+=d;towerPos.x+=d;VL.p.x+=d;
+  for(const o of shots)o.m.position.x+=d;for(const o of emis)o.m.position.x+=d;for(const m of puffs)m.position.x+=d;for(const f of fxs)f.m.position.x+=d;
+  for(const t of trails)for(let i=0;i<t.pos.length;i+=3)t.pos[i]+=d;for(const w of TEAM.w)w.p.x+=d;for(const h of TEAM.H)h.p.x+=d;F.seam=(F.seam||0)+1}
+/* near the seam the far side of the world is drawn too: the same scene once more, seen from one world away */
+function ghostPass(){if(!WRAP)return;const x=camera.position.x;if(WORLD-Math.abs(x)>(REAL?34000:22000))return;/* looking away from the seam: nothing of the far side can be in view */camera.getWorldDirection(tgW);if(tgW.x*(x>0?1:-1)<-.86)return;const d=x>0?-WP:WP,ac=renderer.autoClear,su=renderer.shadowMap.autoUpdate,wv=WSEA?WSEA.visible:false;
+  renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;if(WSEA)WSEA.visible=false;camera.position.x+=d;
+  try{renderer.render(scene,camera)}finally{camera.position.x-=d;camera.updateMatrixWorld();if(WSEA)WSEA.visible=wv;renderer.autoClear=ac;renderer.shadowMap.autoUpdate=su}}
 function clearTrails(){for(const t of trails){scene.remove(t.m);t.m.geometry.dispose()}trails=[]}
 function mkTrails(){clearTrails();if(spec.snd!=='jet')return;const w=spec.wings[0],hx=w.half+(w.x0||0),tz=w.z+w.sweep+w.tip*.5,offs=[[hx,w.y,tz,0],[-hx,w.y,tz,0]];
   for(const bn of plane.burners)offs.push([bn.position.x,bn.position.y,bn.position.z+3,1]);
@@ -2649,7 +2675,7 @@ function trailTick(dt){if(!trails.length)return;axes();const air=!F.onGround,tip
     for(let i=0;i<N;i++){const a=A[i]*(1-i/N);t.al[i*2]=t.al[i*2+1]=t.al[N*2+i*2]=t.al[N*2+i*2+1]=a}
     t.m.geometry.attributes.position.needsUpdate=true;t.m.geometry.attributes.alpha.needsUpdate=true}}
 /* slanted (crosswind) landings, when chosen in the menu: near any land airport a steady wind blows straight across the runway, so the plane drifts sideways unless its nose is held a little into the wind all the way down */
-function xwind(dt){if(spec.heli){F.crabT=0;F.crabG=0;F.xwOn=0;return}F.crabT=0;F.xwOn=0;if(F.onGround)F.xwArm=0;/* after a crosswind touchdown the plane keeps rolling down the runway slanted; the tyres scrub sideways, which slows it, and the nose comes straight as the speed runs out */if(!F.onGround||F.v<1)F.crabG=0;else if(F.crabG){const c=Math.abs(F.crabG)*sstep(4,Math.max(12,F.crabV*.6),F.v);F.v=Math.max(0,F.v-dt*c*6)}/* no wind on the take-off and climb-out: it only starts once the plane has climbed away (above 500 m or 7 km out) and comes back to land */if(!S.xw||F.vtol||F.onGround)return;let a=null,bd=7000,bi=0;AP.forEach((q,i)=>{if(q.deck)return;const d=Math.hypot(F.p.x-q.x,F.p.z-q.z);if(d<bd){bd=d;a=q;bi=i}});const k=a?(1-sstep(3500,5000,bd))*(1-sstep(300,450,F.agl||0)):0;if(k<=0){F.xwT=0;F.xwArm=1;return}if(!F.xwArm)return;
+function xwind(dt){if(spec.heli){F.crabT=0;F.crabG=0;F.xwOn=0;return}F.crabT=0;F.xwOn=0;if(F.onGround)F.xwArm=0;/* after a crosswind touchdown the plane keeps rolling down the runway slanted; the tyres scrub sideways, which slows it, and the nose comes straight as the speed runs out */if(!F.onGround||F.v<1)F.crabG=0;else if(F.crabG){const c=Math.abs(F.crabG)*sstep(4,Math.max(12,F.crabV*.6),F.v);F.v=Math.max(0,F.v-dt*c*6)}/* no wind on the take-off and climb-out: it only starts once the plane has climbed away (above 500 m or 7 km out) and comes back to land */if(!S.xw||F.vtol||F.onGround)return;let a=null,bd=7000,bi=0;AP.forEach((q,i)=>{if(q.deck)return;const d=Math.hypot(WD(F.p.x-q.x),F.p.z-q.z);if(d<bd){bd=d;a=q;bi=i}});const k=a?(1-sstep(3500,5000,bd))*(1-sstep(300,450,F.agl||0)):0;if(k<=0){F.xwT=0;F.xwArm=1;return}if(!F.xwArm)return;
   const xs=[0,.2,.3,.42][S.xw]||.3,w=clamp(spec.vs*xs,xs*24,xs*55)*k*(bi%2?1:-1),wx=Math.cos(a.rot)*w,wz=-Math.sin(a.rot)*w;F.xwOn=1;F.xwW=[wx,wz];if(F.auto){/* the autopilot holds the centreline by pointing the nose into the wind: the plane flies down slanted and straightens as it touches down */F.crabT=Math.atan(Math.abs(w)/Math.max(F.v,20))*(wx*rgt.x+wz*rgt.z>0?1:-1);if(!F.xwT&&k>.6&&F.flew){F.xwT=1;toast('有側風：自動駕駛把機頭歪向風吹來的那一邊，斜斜地飛下去',5)}return}F.p.x+=wx*dt;F.p.z+=wz*dt;
   if(!F.xwT&&k>.6&&F.flew){F.xwT=1;const left=wx*rgt.x+wz*rgt.z>0;toast(left?'有側風，從左邊吹過來！機頭往左歪一點，才不會被吹離跑道':'有側風，從右邊吹過來！機頭往右歪一點，才不會被吹離跑道',5)}}
 /* landing guidance: the carrier's ball, and the same glide-slope ball for whichever land runway the plane is lined up with and flying towards; lat says which way to steer back to the centreline */
@@ -2937,7 +2963,7 @@ function guideTick(){let id=null,tx='';const s=spec;
       if(F.agl<400&&F.vsNow<-2&&F.time>40)F.gdAp=true;if(F.agl>650||(F.vsNow>6&&F.agl>120))F.gdAp=false;
       if(F.gdAp){if(retr&&!F.gearDown){id='gearBtn';tx='按「輪子」放下來，準備降落'}
         else if(F.flap<2&&F.v<s.vs*2.4&&!s.glider){id='flapBtn';tx='按「襟翼」放到二段，慢慢飛也不會掉下去'}
-        else if(!plane.noHook&&!plane.eh&&!s.heli&&!F.hook&&(!OLD||SKI)&&!NOCV&&Math.hypot(F.p.x-CV.x,F.p.z-CV.z)<6000){id='hookBtn';tx='按「尾鉤」放下來，準備勾攔截索'}}
+        else if(!plane.noHook&&!plane.eh&&!s.heli&&!F.hook&&(!OLD||SKI)&&!NOCV&&Math.hypot(WD(F.p.x-CV.x),F.p.z-CV.z)<6000){id='hookBtn';tx='按「尾鉤」放下來，準備勾攔截索'}}
       else{if(retr&&F.gearDown&&F.agl>30){id='gearBtn';tx='飛起來了，按「輪子」收起來'}
         else if(F.flap>0&&F.agl>120){id='flapBtn';tx='按「襟翼」收起來，才飛得快'}}}
   }else F.gdAp=false;
@@ -2965,8 +2991,8 @@ const THERM=[];
 function thermInit(){const cm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false}),rm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}),cg=new THREE.CylinderGeometry(190,150,1,20,1,true),tg=new THREE.TorusGeometry(1,.035,6,28).rotateX(PI/2);
   for(const a of AP){if(a.deck)continue;for(const o of [[0,-(a.len/2+1500)],[1900,-300],[-1900,300],[0,a.len/2+2300]]){const w=apWorld(a,o[0],o[1]),gh=Math.max(0,groundH(w[0],w[1]));if(THERM.some(t=>Math.hypot(t.x-w[0],t.z-w[1])<900))continue;
     const g=new THREE.Group(),H=1700;g.position.set(w[0],gh,w[1]);const c=new THREE.Mesh(cg,cm);c.scale.y=H;c.position.y=H/2;g.add(c);const rs=[];for(let i=0;i<5;i++){const r=new THREE.Mesh(tg,rm);g.add(r);rs.push(r)}scene.add(g);THERM.push({x:w[0],z:w[1],h:gh,H,r:230,g,rs,t:Math.random()*9})}}}
-function thermTick(dt){for(const t of THERM){const d=Math.hypot(t.x-F.p.x,t.z-F.p.z);t.g.visible=d<14000;if(!t.g.visible)continue;t.t+=dt;for(let i=0;i<t.rs.length;i++){const u=(t.t*.09+i/t.rs.length)%1,r=t.rs[i];r.position.y=u*t.H;r.scale.setScalar(150+40*u);r.rotation.y=t.t*.4+i;r.material.opacity=.5}}if(F.thT>0)F.thT-=dt}
-function thermLift(){let lf=0;for(const t of THERM){const d=Math.hypot(t.x-F.p.x,t.z-F.p.z);if(d<t.r&&F.p.y<t.h+t.H+150)lf=Math.max(lf,6*(1-Math.pow(d/t.r,2)*.6))}if(lf>0&&!(F.thT>0)){ding(990,2);toast('進到熱氣流裡了，飛機正在往上升！繞圈圈留在裡面',4)}if(lf>0)F.thT=12;return lf}
+function thermTick(dt){for(const t of THERM){const d=Math.hypot(WD(t.x-F.p.x),t.z-F.p.z);t.g.visible=d<14000;if(!t.g.visible)continue;t.t+=dt;for(let i=0;i<t.rs.length;i++){const u=(t.t*.09+i/t.rs.length)%1,r=t.rs[i];r.position.y=u*t.H;r.scale.setScalar(150+40*u);r.rotation.y=t.t*.4+i;r.material.opacity=.5}}if(F.thT>0)F.thT-=dt}
+function thermLift(){let lf=0;for(const t of THERM){const d=Math.hypot(WD(t.x-F.p.x),t.z-F.p.z);if(d<t.r&&F.p.y<t.h+t.H+150)lf=Math.max(lf,6*(1-Math.pow(d/t.r,2)*.6))}if(lf>0&&!(F.thT>0)){ding(990,2);toast('進到熱氣流裡了，飛機正在往上升！繞圈圈留在裡面',4)}if(lf>0)F.thT=12;return lf}
 const PAXN={beaver:6,otter:10,pby:8,hu16:12,us2:11},paxB=[];
 function mkPaxBoat(j){const g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c}),b=new THREE.Mesh(new THREE.BoxGeometry(1.5,.5,3.2),L(0xff8a1f));g.add(b);const bd=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,1.1,8),L([0x2d6da3,0xd8402f,0x2f9e5a,0xffc93c,0x8e44ad,0xf4f4f0][j%6]));bd.position.y=.8;g.add(bd);const hd=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),L(0xf0c8a0));hd.position.y=1.6;g.add(hd);g.visible=false;scene.add(g);return g}
 function seaPaxTick(dt){const cap=PAXN[spec.id];if(!cap||S.mode==='rings'){return}if(F.paxCd>0)F.paxCd-=dt;
@@ -2991,8 +3017,8 @@ function fireInit(){const fm=[new THREE.MeshBasicMaterial({color:0xff5a1f}),new 
     for(let i=0;i<9;i++){const c=new THREE.Mesh(cone,fm[i%2]),r=10+hash(sd,i)*13;c.scale.set(r,r*2.6,r);c.position.set((hash(sd,i+20)-.5)*100,r*1.3,(hash(sd,i+40)-.5)*100);g.add(c);fl.push(c)}
     for(let i=0;i<10;i++){const m=new THREE.Mesh(sg,new THREE.MeshLambertMaterial({color:0x3a3a3a,transparent:true,opacity:.75}));g.add(m);sm.push(m)}
     scene.add(g);FIRES.push({x,z,h,g,fl,sm,on:true,t:hash(sd,9)*10,cool:0})}}
-function fireNear(){let b=null,bd=1e9;for(const f of FIRES)if(f.on){const d=Math.hypot(f.x-F.p.x,f.z-F.p.z);if(d<bd){bd=d;b=f}}return b?{f:b,d:bd}:null}
-function fireHint(pre){const n=fireNear();if(!n)return;axes();const br=Math.atan2(n.f.x-F.p.x,-(n.f.z-F.p.z)),hd=Math.atan2(fwd.x,-fwd.z);let d=br-hd;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;
+function fireNear(){let b=null,bd=1e9;for(const f of FIRES)if(f.on){const d=Math.hypot(WD(f.x-F.p.x),f.z-F.p.z);if(d<bd){bd=d;b=f}}return b?{f:b,d:bd}:null}
+function fireHint(pre){const n=fireNear();if(!n)return;axes();const br=Math.atan2(WD(n.f.x-F.p.x),-(n.f.z-F.p.z)),hd=Math.atan2(fwd.x,-fwd.z);let d=br-hd;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;
   const dir=Math.abs(d)<.4?'正前方':Math.abs(d)>2.7?'正後方':d>0?(Math.abs(d)<1.2?'右前方':Math.abs(d)<1.9?'右邊':'右後方'):(Math.abs(d)<1.2?'左前方':Math.abs(d)<1.9?'左邊':'左後方');
   toast((pre||'')+'最近的火場在你的'+dir+'，距離 '+(n.d/1000).toFixed(1)+' 公里，找冒黑煙的地方',5)}
 function fireTick(dt){for(const f of FIRES){f.t+=dt;if(f.on){for(let i=0;i<f.fl.length;i++){const c=f.fl[i],k=1+.25*Math.sin(f.t*7+i*2.1);c.scale.y=c.scale.x*2.6*k;c.position.y=c.scale.y*.5}
@@ -3011,7 +3037,7 @@ $('fireBtn').addEventListener('click',()=>{if(!(SEA&&spec.id==='cl415')||S.state
   else if(hit)toast('水太少了，火沒有滅。水箱要裝到一半以上再來',4);else{const n=fireNear();toast(n&&n.d<900?'差一點！水灑偏了，要飛到火的正上方再按「灑水」':'水灑出去了，但是這裡沒有火',4)}});
 function paraClear(){for(const q of paras)scene.remove(q.g);paras.length=0}
 $('autoBtn').addEventListener('click',()=>{if(S.state!=='fly'||F.walk)return;if(spec.heli){toast('直升機要自己開，沒有自動駕駛',3);return}if(F.auto){autoOff('自動駕駛關閉，換你開飛機');return}if(S.nav<0){toast('先按「導航」在地圖上選一個要去的地方，再開自動駕駛',4);ding(440);return}F.auto=true;F.al=0;F.alNav=-2;syncBtns();ding(880,2);toast(F.onGround?'自動駕駛準備好了：你先起飛，飛到空中後我就幫你開到 '+navName(S.nav):'自動駕駛開啟，幫你飛到 '+navName(S.nav)+(S.nav<AP.length?'，還會幫你自動降落':'')+'。動一下操縱桿就會關掉',4.5)});
-$('askBtn').addEventListener('click',()=>{if(S.state!=='fly')return;const s=spec,d=Math.hypot(TK.drogue.x-F.p.x,TK.drogue.y-F.p.y,TK.drogue.z-F.p.z);let no=null,en='';
+$('askBtn').addEventListener('click',()=>{if(S.state!=='fly')return;const s=spec,d=Math.hypot(WD(TK.drogue.x-F.p.x),TK.drogue.y-F.p.y,TK.drogue.z-F.p.z);let no=null,en='';
   if(F.onGround){no='你還在地上，飛起來再問我';en='you are still on the ground.'}
   else if(F.fuel>=99){no='你的燃料是滿的，不用加';en='your tanks are full.'}
   else if(d>3000){no='你離我太遠了（'+(d/1000).toFixed(1)+' 公里），先飛近一點。導航幫你打開了';en='you are too far away. Come closer.';S.nav=AP.length;syncNav()}
@@ -3028,7 +3054,7 @@ function radio(t,me,en){const el=$('radioTx');el.textContent=LANG.v==='en'&&en?e
 const DG=['zero','one','two','three','four','five','six','seven','eight','niner'],spell=n=>String(n).split('').map(d=>d==='L'?'left':d==='R'?'right':DG[+d]).join(' '),CS='Captain one six';
 const rwZh=n=>/L$/.test(n)?'左跑道 '+n:/R$/.test(n)?'右跑道 '+n:'跑道 '+n;
 function rwNum(a,h,r2){let d=((-a.rot*180/PI)%360+360)%360,df=Math.abs(((h-d)%360+540)%360-180);const fl=df>90;if(fl)d=(d+180)%360;return String(Math.round(d/10)%36||36).padStart(2,'0')+(a.r2?((!!r2!==fl)?'L':'R'):'')}
-function towerCall(){axes();const hd=((Math.atan2(fwd.x,-fwd.z)*180/PI)%360+360)%360;let a=AP[0],best=1e9;for(const p of AP){if(NOCV&&p.deck)continue;const d=Math.hypot(p.x-F.p.x,p.z-F.p.z);if(d<best){best=d;a=p}}
+function towerCall(){axes();const hd=((Math.atan2(fwd.x,-fwd.z)*180/PI)%360+360)%360;let a=AP[0],best=1e9;for(const p of AP){if(NOCV&&p.deck)continue;const d=Math.hypot(WD(p.x-F.p.x),p.z-F.p.z);if(d<best){best=d;a=p}}
   let me,re,em,er;const ai=AP.indexOf(a);
   if(F.onGround){if(apDist(a,F.p.x,F.p.z)<a.flat){const n=rwNum(a,hd,a.r2&&apLocal(a,F.p.x,F.p.z)[0]<a.r2/2),now=performance.now();me=`${a.name}塔台，${spec.name}請求起飛。`;em=`Tower, ${CS}, ready for departure.`;
       if(F.holdT>0&&now<F.holdT){re=`塔台：${spec.name}，還不行，請繼續原地等待。`;er=`${CS}, continue holding.`}
@@ -3037,7 +3063,7 @@ function towerCall(){axes();const hd=((Math.atan2(fwd.x,-fwd.z)*180/PI)%360+360)
       else{F.holdT=-1;F.clr='takeoff';re=`塔台：${spec.name}，${rwZh(n)}，風很小，可以起飛。`;er=`${CS}, runway ${spell(n)}, wind calm, cleared for takeoff.`}}
     else{me=`塔台，${spec.name}呼叫。`;em=`Tower, ${CS}.`;re='塔台：你不在機場裡，收不到起飛許可喔。';er=`${CS}, you are not on the airfield.`}}
   else if(best<9000){F.clr='land';F.clrAp=a;const n=rwNum(a,hd,a.r2&&apLocal(a,F.p.x,F.p.z)[0]<a.r2/2);me=`${a.name}塔台，${spec.name}請求降落。`;em=`Tower, ${CS}, inbound for landing.`;re=`塔台：${spec.name}，可以降落，請降落在${rwZh(n)}。`;er=`${CS}, runway ${spell(n)}, cleared to land.`}
-  else{const rel=((Math.atan2(a.x-F.p.x,-(a.z-F.p.z))*180/PI-hd)%360+360)%360,ck=Math.round(rel/30)%12||12,km=(best/1000).toFixed(0);me=`塔台，${spec.name}請求引導。`;em=`Tower, ${CS}, request vectors.`;
+  else{const rel=((Math.atan2(WD(a.x-F.p.x),-(a.z-F.p.z))*180/PI-hd)%360+360)%360,ck=Math.round(rel/30)%12||12,km=(best/1000).toFixed(0);me=`塔台，${spec.name}請求引導。`;em=`Tower, ${CS}, request vectors.`;
     re=`塔台：最近的是 ${NUM[ai]} ${a.name}，在你的 ${ck} 點鐘方向，距離 ${km} 公里。`;er=`${CS}, ${EN[ai]} is at your ${ck} o'clock, ${km} kilometers.`}
   radio(spec.name+'：'+me,true,em);setTimeout(()=>{if(S.state==='fly'||S.state==='pause'||S.state==='map')radio(re,false,er)},1700)}
 $('engBtn').addEventListener('click',toggleEng);$('flapBtn').addEventListener('click',toggleFlap);$('sbBtn').addEventListener('click',toggleSb);$('hoseBtn').addEventListener('click',toggleHose);$('swBtn').addEventListener('click',fireAim);$('mvBtn').addEventListener('click',fireMav);$('lightBtn').addEventListener('click',toggleLight);$('towerBtn').addEventListener('click',towerCall);
@@ -3110,8 +3136,8 @@ const mapEl=$('map'),mctx=mapEl.getContext('2d'),mapBg=document.createElement('c
   for(let j=0;j<660;j++)for(let i=0;i<660;i++){const wx=-WORLD+(i+.5)/660*2*WORLD,wz=-WORLD+(j+.5)/660*2*WORLD,h=groundH(wx,wz),k=(j*660+i)*4;
     if(h<0)c.setHex(0x2f7fb8);else terrCol(h,wx,wz,c);im.data[k]=c.r*255;im.data[k+1]=c.g*255;im.data[k+2]=c.b*255;im.data[k+3]=255}
   x.putImageData(im,0,0)})();
-let BMZ=0;const setMV=big=>{if(big&&!BMZ){MV.z=1;MV.cx=MV.cz=0}else{MV.z=big?5.2:6;MV.cx=F.p.x;MV.cz=F.p.z}},MV={z:1,cx:0,cz:0},mX=v=>(v-MV.cx)/(2*WORLD)*220*MV.z+110,mZ=v=>(v-MV.cz)/(2*WORLD)*220*MV.z+110;
-function drawMapOn(c,hdg,big){setMV(big);c.imageSmoothingEnabled=true;c.fillStyle='#2f7fb8';c.fillRect(0,0,220,220);c.drawImage(mapBg,mX(-WORLD),mZ(-WORLD),220*MV.z,220*MV.z);
+let BMZ=0;const setMV=big=>{if(big&&!BMZ){MV.z=1;MV.cx=MV.cz=0}else{MV.z=big?5.2:6;MV.cx=F.p.x;MV.cz=F.p.z}},MV={z:1,cx:0,cz:0},mX=v=>(MV.z>1?WD(v-MV.cx):v-MV.cx)/(2*WORLD)*220*MV.z+110,mZ=v=>(v-MV.cz)/(2*WORLD)*220*MV.z+110;
+function drawMapOn(c,hdg,big){setMV(big);c.imageSmoothingEnabled=true;c.fillStyle='#2f7fb8';c.fillRect(0,0,220,220);{const bx=(-WORLD-MV.cx)/(2*WORLD)*220*MV.z+110,bw=220*MV.z,bz=mZ(-WORLD);c.drawImage(mapBg,bx,bz,bw,bw);if(WRAP&&MV.z>1){if(bx>0)c.drawImage(mapBg,bx-bw,bz,bw,bw);if(bx+bw<220)c.drawImage(mapBg,bx+bw,bz,bw,bw)}}
   if(S.mode==='rings')rings.forEach((r,i)=>{if(i<F.ring)return;c.fillStyle=i===F.ring?'#ff8a1f':'rgba(255,255,255,.75)';c.beginPath();c.arc(mX(r.position.x),mZ(r.position.z),i===F.ring?6:3.5,0,7);c.fill()});
   if(S.mode==='free'){c.fillStyle='#ffc93c';stars.forEach(s=>{if(!s.visible)return;c.beginPath();c.arc(mX(s.position.x),mZ(s.position.z),big?1.8:2.8,0,7);c.fill()})}
   if(S.mode!=='rings'){c.strokeStyle='#d8402f';c.lineWidth=big?1.4:2;for(const t of targets)if(t.g.visible){c.fillStyle='#fff';c.beginPath();c.arc(mX(t.g.position.x),mZ(t.g.position.z),big?2.6:3.6,0,7);c.fill();c.stroke()}
@@ -3132,7 +3158,7 @@ function drawMapOn(c,hdg,big){setMV(big);c.imageSmoothingEnabled=true;c.fillStyl
     const mx=mX(F.p.x),my=mZ(F.p.z);if(GH.on&&GH.cur){const o=__P===1?2:1,gx=clamp(mX(GH.p.x),4,216),gy=clamp(mZ(GH.p.z),4,216),f=tmp.set(0,0,-1).applyQuaternion(GH.q);
       c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=big?1:1.6;c.setLineDash([3,3]);c.beginPath();c.moveTo(mx,my);c.lineTo(gx,gy);c.stroke();c.setLineDash([]);
       c.save();c.translate(gx,gy);c.rotate(Math.atan2(f.x,-f.z));c.scale(k,k);c.fillStyle=PC[o];c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(0,-13);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath();c.fill();c.stroke();c.restore();tag(gx,gy,o,false);
-      if(big){const d=Math.hypot(GH.p.x-F.p.x,GH.p.z-F.p.z),t=(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km');c.font='900 7px Arial,sans-serif';c.textAlign='center';c.lineWidth=2.5;c.strokeStyle='#0b1622';c.strokeText(t,(mx+gx)/2,(my+gy)/2);c.fillStyle='#fff';c.fillText(t,(mx+gx)/2,(my+gy)/2);c.textAlign='left'}}
+      if(big){const d=Math.hypot(WD(GH.p.x-F.p.x),GH.p.z-F.p.z),t=(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km');c.font='900 7px Arial,sans-serif';c.textAlign='center';c.lineWidth=2.5;c.strokeStyle='#0b1622';c.strokeText(t,(mx+gx)/2,(my+gy)/2);c.fillStyle='#fff';c.fillText(t,(mx+gx)/2,(my+gy)/2);c.textAlign='left'}}
     tag(mx,my,__P,true)}}
 const tv3=V(0,0,0);let lastHdg=0;
 /* side-view terrain window: the ground along the nose for the next 40 seconds, the plane at its height on the left, and the path it is flying */
@@ -3170,7 +3196,7 @@ bmEl.addEventListener('click',e=>{const r=bmEl.getBoundingClientRect(),x=(e.clie
   if(__P&&GH.on){const d=Math.hypot(mX(GH.p.x)-x,mZ(GH.p.z)-y);if(d<Math.min(bd+4,14)){bd=d;bi=NE()+enemies.length}}
   if(bi>=0){S.nav=bi;ding(880);syncNav()}});
 $('navOff').addEventListener('click',()=>{S.nav=-1;syncNav()});
-$('navFuel').addEventListener('click',()=>{let bi=0,bd=1e9;AP.forEach((a,i)=>{if(NOCV&&a.deck)return;const d=Math.hypot(a.x-F.p.x,a.z-F.p.z);if(d<bd){bd=d;bi=i}});if(S.mode!=='rings'){const d=Math.hypot(TK.pos.x-F.p.x,TK.pos.z-F.p.z);if(d<bd)bi=AP.length}S.nav=bi;ding(880);syncNav()});$('bmClose').addEventListener('click',closeMap);
+$('navFuel').addEventListener('click',()=>{let bi=0,bd=1e9;AP.forEach((a,i)=>{if(NOCV&&a.deck)return;const d=Math.hypot(WD(a.x-F.p.x),a.z-F.p.z);if(d<bd){bd=d;bi=i}});if(S.mode!=='rings'){const d=Math.hypot(WD(TK.pos.x-F.p.x),TK.pos.z-F.p.z);if(d<bd)bi=AP.length}S.nav=bi;ding(880);syncNav()});$('bmClose').addEventListener('click',closeMap);
 mapEl.addEventListener('click',openMap);$('navBtn').addEventListener('click',openMap);$('navChip').addEventListener('click',openMap);
 $('moreBtn').addEventListener('click',()=>document.querySelector('.panel').classList.toggle('open'));
 const actx=$('att').getContext('2d');
@@ -3215,7 +3241,7 @@ function drawRadar(){const el=$('radar'),on=(spec.id==='hawkeye'||spec.id==='kj6
   for(const q of RD.cl){const ang=(q[0]-hd+4*PI)%(2*PI),al=Math.max(0,1-since(ang)/1.8)*.5*q[2];if(al<.03)continue;c.fillStyle=`rgba(${G},${al})`;c.fillRect(100+Math.sin(ang)*q[1]*Rr-1,100-Math.cos(ang)*q[1]*Rr-1,2,2)}
   const list=[];for(const e of enemies)if(e.m.root.visible&&!e.down)list.push([e,e.m.root.position,'E']);if(TK.m&&TK.m.root.visible)list.push([TK,TK.m.root.position,'T']);for(const b of balloons)if(b.g.visible)list.push([b,b.g.position,'B']);if(__P&&GH.on&&GH.cur)list.push([GH,GH.p,'F']);
   const toS=(wx,wz,edge)=>{const dx=wx-F.p.x,dz=wz-F.p.z,d=Math.hypot(dx,dz);if(d>RD.R&&!edge)return null;const ks=d>RD.R?RD.R*.95/d:1;return [100+(dx*(-fz)+dz*fx)*ks/RD.R*Rr,100-(dx*fx+dz*fz)*ks/RD.R*Rr]};let n=0;const live=new Set();
-  for(const q of list){live.add(q[0]);const dx=q[1].x-F.p.x,dz=q[1].z-F.p.z,ang=(Math.atan2(dx*(-fz)+dz*fx,dx*fx+dz*fz)+2*PI)%(2*PI);let tk=RD.trk.get(q[0]);if(swept(ang)||!tk){if(!tk){tk={pts:[],t:0};RD.trk.set(q[0],tk)}if(swept(ang)){tk.pts.push([q[1].x,q[1].z]);if(tk.pts.length>4)tk.pts.shift();tk.t=nowR}}
+  for(const q of list){live.add(q[0]);const dx=WD(q[1].x-F.p.x),dz=q[1].z-F.p.z,ang=(Math.atan2(dx*(-fz)+dz*fx,dx*fx+dz*fz)+2*PI)%(2*PI);let tk=RD.trk.get(q[0]);if(swept(ang)||!tk){if(!tk){tk={pts:[],t:0};RD.trk.set(q[0],tk)}if(swept(ang)){tk.pts.push([q[1].x,q[1].z]);if(tk.pts.length>4)tk.pts.shift();tk.t=nowR}}
     if(!tk.pts.length)continue;const age=(nowR-tk.t)/1000;if(age>4.5)continue;const L=tk.pts[tk.pts.length-1],sp=toS(L[0],L[1],q[2]==='F');if(!sp)continue;const al=clamp(1-age/3.4,q[2]==='E'||q[2]==='F'?.6:.25,1),col=q[2]==='E'?'#ff5a4a':q[2]==='F'?(__P===1?'#e23b2e':'#2f7fd6'):q[2]==='T'?'#6fd0ff':'#ffd24a';
     if(q[2]==='E'||q[2]==='F'){c.fillStyle=col;for(let i=0;i<tk.pts.length-1;i++){const h=toS(tk.pts[i][0],tk.pts[i][1],false);if(h){c.globalAlpha=.18+.14*i;c.fillRect(h[0]-1.5,h[1]-1.5,3,3)}}}
     c.globalAlpha=al;c.shadowColor=col;c.shadowBlur=age<.5?9:4;c.fillStyle=col;c.strokeStyle='#fff';c.lineWidth=1.6;const bx=sp[0],by=sp[1];
@@ -3232,7 +3258,8 @@ function drawAtt(pitch,roll){const c=actx,R=70;c.save();c.clearRect(0,0,140,140)
   for(const d of [-20,-10,10,20]){const y=off-d/90*R*1.6;c.moveTo(-14,y);c.lineTo(14,y)}c.stroke();c.restore();
   c.strokeStyle='#ffc93c';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(28,R);c.lineTo(54,R);c.moveTo(86,R);c.lineTo(112,R);c.stroke();c.fillStyle='#ffc93c';c.beginPath();c.arc(R,R,4,0,7);c.fill()}
 const tv=V(0,0,0);
-function showTarget(pos,hint){const el=$('tgt');if(!pos){el.hidden=true;return}el.hidden=false;
+const tgW=new THREE.Vector3();
+function showTarget(pos,hint){const el=$('tgt');if(!pos){el.hidden=true;return}el.hidden=false;if(WRAP){tgW.copy(pos);tgW.x=F.p.x+WD(pos.x-F.p.x);pos=tgW}
   tv.copy(pos).applyMatrix4(camera.matrixWorldInverse);const behind=tv.z>0;tv.applyMatrix4(camera.projectionMatrix);let x=tv.x,y=tv.y;if(behind){x=-x;y=-y}
   const on=!behind&&Math.abs(x)<.88&&y<.76&&y>-.3;
   if(!on){const m=Math.max(Math.abs(x)/.86,y>0?y/.72:-y/.28)||1;x/=m;y/=m;el.style.setProperty('--rot',Math.atan2(x,y)*180/PI+'deg')}
@@ -3241,7 +3268,7 @@ function showTarget(pos,hint){const el=$('tgt');if(!pos){el.hidden=true;return}e
 
 /* ================= menu ================= */
 function bestKey(m){return spec.id+':'+m}
-function renderMenu(){{const tb=$('t2Btn'),nb0=$('tnBtn');tb.hidden=!(__P&&spec.smoke);if(__P)tb.style.gridColumn=nb0.style.gridColumn='auto';tb.textContent='雙人機隊：'+(S.team2.v?'組隊':'不組隊')}{const nb=$('tnBtn');nb.hidden=!spec.smoke;nb.textContent=teamN()<2?(__P?'機隊數量：沒有僚機':'機隊數量：沒有僚機（自己一架飛）'):__P?'機隊數量：'+teamN()+' 架':'機隊數量：'+teamN()+' 架（你加 '+(teamN()-1)+' 架僚機）'}{const cb=$('coBtn');cb.hidden=!spec.txt;cb.textContent='後座教練：'+(S.coach?'有教練（會用語音教你）':'沒有教練（自己飛）')}$('pTag').textContent=spec.tag;{let e=$('pCv');if(!e){e=document.createElement('span');e.id='pCv';e.className='tag';e.style.marginLeft='6px';$('pTag').after(e)}const cv=!NOCV&&(OLD?!spec.land:!plane.noHook);e.textContent=cv?'艦載機（可以上航空母艦）':'不是艦載機';e.style.background=cv?'#1f5fa8':'#5a5f66';e.style.color='#fff'}$('pName').textContent=spec.name;$('pDesc').textContent=spec.desc;{const A=!!plane.armed,g=!!GUNA[spec.id],nm=A?(spec.msl!=null?spec.msl:8)*(__P?2:1):0,nb=A?(spec.bombs!=null?spec.bombs:8):0,na=A&&spec.aim!==0?(spec.aim!=null?spec.aim:4)*(__P?2:1):0,it=[['m','飛彈',nm?'×'+nm:'無',nm>0],['m','響尾蛇',na?'×'+na:'無',na>0],['m','小牛',MAV[spec.id]?'×'+MAV[spec.id]:'無',!!MAV[spec.id]],['b','炸彈',nb?'×'+nb:'無',nb>0],['g',spec.id==='zero'?'機砲 ×4':'機槍',g?'×'+GUNA[spec.id]+' 發':'無',g],(SEA?['h','水上起降','沒有輪子，從海面起飛、降落在海面',true]:OLD?(spec.land?['h','陸基起降','只能從陸地機場',false]:['h','甲板起降','滑跑起飛、煞車降落',true]):['h',plane.noHook||plane.eh?'陸基起降':'艦載起降',spec.heli?'垂直起降，不用尾鉤':plane.eh?'緊急捕捉鉤':plane.noHook?'無尾鉤':SKI?'尾鉤＋滑躍起飛':'尾鉤＋彈射桿',!plane.noHook])];$('pArms').innerHTML='<b>武器配備</b>'+it.map(q=>`<span class="arm ${q[0]}${q[3]?'':' off'}"><i></i>${q[1]}<em>${q[2]}</em></span>`).join('')}
+function renderMenu(){try{tfSync()}catch(e){}{const tb=$('t2Btn'),nb0=$('tnBtn');tb.hidden=!(__P&&spec.smoke);if(__P)tb.style.gridColumn=nb0.style.gridColumn='auto';tb.textContent='雙人機隊：'+(S.team2.v?'組隊':'不組隊')}{const nb=$('tnBtn');nb.hidden=!spec.smoke;nb.textContent=teamN()<2?(__P?'機隊數量：沒有僚機':'機隊數量：沒有僚機（自己一架飛）'):__P?'機隊數量：'+teamN()+' 架':'機隊數量：'+teamN()+' 架（你加 '+(teamN()-1)+' 架僚機）'}{const cb=$('coBtn');cb.hidden=!spec.txt;cb.textContent='後座教練：'+(S.coach?'有教練（會用語音教你）':'沒有教練（自己飛）')}$('pTag').textContent=spec.tag;{let e=$('pCv');if(!e){e=document.createElement('span');e.id='pCv';e.className='tag';e.style.marginLeft='6px';$('pTag').after(e)}const cv=!NOCV&&(OLD?!spec.land:!plane.noHook);e.textContent=cv?'艦載機（可以上航空母艦）':'不是艦載機';e.style.background=cv?'#1f5fa8':'#5a5f66';e.style.color='#fff'}$('pName').textContent=spec.name;$('pDesc').textContent=spec.desc;{const A=!!plane.armed,g=!!GUNA[spec.id],nm=A?(spec.msl!=null?spec.msl:8)*(__P?2:1):0,nb=A?(spec.bombs!=null?spec.bombs:8):0,na=A&&spec.aim!==0?(spec.aim!=null?spec.aim:4)*(__P?2:1):0,it=[['m','飛彈',nm?'×'+nm:'無',nm>0],['m','響尾蛇',na?'×'+na:'無',na>0],['m','小牛',MAV[spec.id]?'×'+MAV[spec.id]:'無',!!MAV[spec.id]],['b','炸彈',nb?'×'+nb:'無',nb>0],['g',spec.id==='zero'?'機砲 ×4':'機槍',g?'×'+GUNA[spec.id]+' 發':'無',g],(SEA?['h','水上起降','沒有輪子，從海面起飛、降落在海面',true]:OLD?(spec.land?['h','陸基起降','只能從陸地機場',false]:['h','甲板起降','滑跑起飛、煞車降落',true]):['h',plane.noHook||plane.eh?'陸基起降':'艦載起降',spec.heli?'垂直起降，不用尾鉤':plane.eh?'緊急捕捉鉤':plane.noHook?'無尾鉤':SKI?'尾鉤＋滑躍起飛':'尾鉤＋彈射桿',!plane.noHook])];$('pArms').innerHTML='<b>武器配備</b>'+it.map(q=>`<span class="arm ${q[0]}${q[3]?'':' off'}"><i></i>${q[1]}<em>${q[2]}</em></span>`).join('')}
   $('sSpd').style.width=clamp(Math.sqrt(spec.vmax/600),.1,1)*100+'%';$('sAgi').style.width=clamp(spec.rr/3.6,.1,1)*100+'%';$('sSize').style.width=clamp(spec.len/68,.1,1)*100+'%';
   $('dots').innerHTML=PLANES.map((p,i)=>`<i class="${i===S.idx?'on':''}"></i>`).join('');
   $('modes').classList.toggle('many',MODES.filter(m=>(!m.smk||(spec.smoke&&!spec.noSmk))&&(!m.only||m.only.includes(spec.id))).length>=5);$('modes').innerHTML=MODES.filter(m=>(!m.smk||(spec.smoke&&!spec.noSmk))&&(!m.only||m.only.includes(spec.id))).map(m=>{const b=S.best[bestKey(m.id)]||0,bs=m.id==='free'?(b?`★ ${b}/${stars.length}`:''):(b?'★'.repeat(b):'');
@@ -3261,7 +3288,56 @@ function applyLiv(i,quiet){S.liv=i;store.set('liv',i);for(const p of PLANES){if(
 function livPick(){if(document.getElementById('livEl'))return;const el=document.createElement('div');el.id='livEl';el.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(8,10,12,.82);display:flex;align-items:center;justify-content:center;pointer-events:auto';
   el.innerHTML='<div style="width:min(94vw,720px);max-height:88vh;overflow:auto;padding:14px;border-radius:14px;border:3px solid #6f6a52;background:#14150f;color:#f4eedc"><div style="font:900 20px var(--f-text);margin-bottom:10px;text-align:center">選一家航空公司（每一架飛機都會換上它的顏色）</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px"><button class="btn" data-l="-1" style="padding:10px 6px">原本的塗裝</button>'+LIV.map((L,i)=>'<button class="btn" data-l="'+i+'" style="padding:8px 6px;display:flex;align-items:center;gap:8px;text-align:left"><span style="flex:none;width:34px;height:22px;border-radius:4px;border:2px solid #fff;background:linear-gradient('+L[2]+' 0 45%,'+L[4]+' 45% 62%,'+L[3]+' 62%)"></span><span><b style="display:block;font-size:14px">'+L[0]+'</b><small style="opacity:.75">'+L[1]+'</small></span></button>').join('')+'</div><button class="btn" data-l="x" style="margin-top:10px;padding:8px 18px;width:100%">關閉</button></div>';
   document.body.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===el)el.remove();return}const k=b.getAttribute('data-l');el.remove();if(k==='x')return;applyLiv(+k);ding(880)})}
-function syncOpts(){{const lb=$('livBtn');lb.hidden=!LIVON;if(LIVON)lb.textContent='航空公司：'+(LIV[S.liv]?LIV[S.liv][1]+'・'+LIV[S.liv][0]:'原本的塗裝')+'（按一下選）'}{const sb=$('seaBtn');sb.hidden=true;if(SEA)S.sea=true}{const tb=$('toBtn');tb.hidden=!TOED;tb.textContent=SKI?'起飛方式：滑躍起飛':S.to==='roll'?'起飛方式：滑跑起飛':S.to==='steam'?'起飛方式：蒸汽彈射':'起飛方式：電磁彈射'}{const rb=$('rwBtn'),a=AP[S.ap];rb.hidden=!(a.r2||(!OLD&&!NOCV&&a.deck));if(a.deck){rb.textContent='起飛跑道：'+(S.rwy?'左':'右')+'跑道（按一下換）'}else rb.textContent='起飛跑道：'+(S.rwy?'左跑道 '+rwNum(a,((-a.rot*180/PI)%360+360)%360,true):'右跑道 '+rwNum(a,((-a.rot*180/PI)%360+360)%360,false))+'（按一下換）'}$('safeBtn').textContent='不會墜毀：'+(S.safe?'開':'關');$('rgBtn').textContent='地區：'+REG.find(q=>q[0]===AP[S.ap].rg)[1];$('apBtn').textContent=SEA?'起飛地點：'+AP[S.ap].name:'機場：'+AP[S.ap].name.replace('機場','')+(AP[S.ap].mil?'（軍機）':'')+(AP[S.ap].sz&&!SEA?'（'+szTxt(AP[S.ap])+'）':'');$('todBtn').textContent='時間天氣：'+TOD[S.tod].n;$('plBtn').textContent=__P?'玩家人數：2 人（按一下回到 1 人）':'玩家人數：1 人（按一下變 2 人）';$('asBtn').textContent=$('asBtn2').textContent='輔助駕駛：'+(S.assist?'開':'關');$('xwBtn').textContent=['降落方式：正常降落（沒有側風）','降落方式：斜式降落（側風：弱）','降落方式：斜式降落（側風：中）','降落方式：斜式降落（側風：強）'][S.xw];$('alBtn').textContent='自動降落：'+(S.aLand?'開':'關');$('tkBtn').textContent='自動起飛：'+(S.aTko?'開':'關');$('gdBtn').textContent=S.guide?'按鈕引導：開（會告訴你下一步按哪一顆）':'按鈕引導：關'}
+/* ===== connecting flight: the captain picks where to change planes and where the trip ends. At the transfer airport one apron pad is marked out as the transfer apron;
+   park inside it, the passengers change over, then the flight carries on. Nothing is timed and nothing can fail. ===== */
+const TFL=(z,e)=>LANG.v==='en'?e:z,tfNm=a=>LANG.v==='en'?(a.en?a.en.replace(/^the /,''):TR(a.name)):a.name.replace('機場','');
+const TF={on:false,st:0,via:-1,to:-1,t:0,mk:null,hint:0,msg:0,pad:null,figs:null,pick:null,c:(v=>v&&typeof v==='object'?v:{on:false,via:'',to:''})(store.get('tf',null))};
+const tfCan=()=>!SEA&&!OLD&&!GLD&&!__P,tfIdx=k=>AP.findIndex(a=>a.name===k),tfApOk=(a,i)=>!!a&&!a.deck&&!a.fuel&&!apBad(a)&&i!==S.ap;
+function tfOk(){if(!tfCan()||!TF.c.on||!plane)return false;const v=tfIdx(TF.c.via),t=tfIdx(TF.c.to);return v>=0&&t>=0&&v!==t&&tfApOk(AP[v],v)&&tfApOk(AP[t],t)}
+function tfSync(){const b=$('tfBtn');if(!b)return;b.hidden=!tfCan();if(b.hidden)return;b.textContent=tfOk()?TFL('轉機航班：','Connecting flight: ')+tfNm(AP[S.ap])+' → '+tfNm(AP[tfIdx(TF.c.via)])+TFL('（轉機）',' (change)')+' → '+tfNm(AP[tfIdx(TF.c.to)])+TFL('　按一下改','　tap to change'):TFL('轉機航班：關（按一下選去哪裡轉機）','Connecting flight: off (tap to pick where to change planes)')}
+function tfKm(a,b){return Math.round(Math.hypot(WD(a.x-b.x),a.z-b.z)/1000)}
+function tfSheet(step){if(!plane)return;TF.pick=step;const from=step===1?AP[S.ap]:AP[tfIdx(TF.c.via)],g=$('tfGrid');
+  $('tfH').textContent=step===1?TFL('轉機航班　第 1 步：去哪裡轉機？','Connecting flight · Step 1: where do you change planes?'):TFL('轉機航班　第 2 步：最後飛到哪裡？','Connecting flight · Step 2: where does the trip end?');
+  $('tfSub').textContent=step===1?TFL('從「'+tfNm(AP[S.ap])+'」出發。選一個機場當轉機站，那裡會有一塊藍色框框的「轉機停機坪」。','You leave from '+tfNm(AP[S.ap])+'. Pick the airport where you change planes; it gets a blue-framed transfer apron.'):TFL('在「'+tfNm(from)+'」轉機以後，要飛到哪裡？地球是圓的，往西飛也會繞到東邊。','After changing at '+tfNm(from)+', where to? The world is round: fly west and you come round to the east.');
+  $('tfOff').textContent=TFL('不要轉機','No connecting flight');$('tfBack').textContent=step===1?TFL('先不選','Not now'):TFL('回上一步','Back');g.innerHTML='';
+  for(const r of REG){const L_=[];AP.forEach((a,i)=>{if(a.rg!==r[0]||!tfApOk(a,i)||(step===2&&a.name===TF.c.via))return;L_.push([a,i])});if(!L_.length)continue;const h=document.createElement('div');h.className='rg';h.textContent=LANG.v==='en'?TR(r[1]):r[1];g.appendChild(h);
+    for(const q of L_){const c=document.createElement('button'),t=document.createElement('b'),d=document.createElement('small');t.textContent=tfNm(q[0]);d.textContent=tfKm(q[0],from)+TFL(' 公里',' km');c.append(t,d);if(q[0].name===(step===1?TF.c.via:TF.c.to)&&TF.c.on)c.className='on';
+      c.addEventListener('click',()=>{ding(760);if(step===1){TF.c.via=q[0].name;if(TF.c.to===TF.c.via)TF.c.to='';tfSheet(2)}else{TF.c.to=q[0].name;TF.c.on=true;store.set('tf',TF.c);if(S.mode!=='free'){S.mode='free';store.set('mode','free');renderMenu()}show('tfSheet',false);tfSync();toast(TFL('轉機航班排好了：','Connecting flight set: ')+tfNm(AP[S.ap])+' → '+tfNm(AP[tfIdx(TF.c.via)])+TFL('（轉機）',' (change)')+' → '+tfNm(q[0]),5)}});g.appendChild(c)}}
+  g.scrollTop=0;show('tfSheet',true)}
+$('tfBtn').addEventListener('click',()=>tfSheet(1));$('tfOff').addEventListener('click',()=>{TF.c.on=false;store.set('tf',TF.c);show('tfSheet',false);tfSync()});
+$('tfBack').addEventListener('click',()=>{if(TF.pick===2)tfSheet(1);else show('tfSheet',false)});$('tfSheet').addEventListener('click',e=>{if(e.target===e.currentTarget)show('tfSheet',false)});
+/* the transfer apron: one ordinary apron pad of that airport, framed in blue, with 轉機 painted on the ground, a stop bar, corner lamps and a sign board */
+function tfBuild(ai){const a=AP[ai];if(a.tfS)return a.tfS;const g=apGroups[ai],aw=a.main?170:90,ax=a.apronX,pk=parked.filter(q=>q.ap===a).map(q=>apLocal(a,q.m.root.position.x,q.m.root.position.z));let best=null,bs=-1;
+  for(const q of a.zones||[['B',0,260,[0],260]])for(const pz of q[3]){const sx=Math.min(aw/2-10,34),sz=Math.min(q[4]/2-4,40),cx=ax-aw/2+sx+8;let d=400;for(const l of pk)d=Math.min(d,Math.hypot(l[0]-cx,l[1]-pz));const sc=d+(q[0]==='B'?0:60);if(sc>bs){bs=sc;best={cx,cz:pz,sx,sz}}}
+  const P_=best,G=new THREE.Group(),fm=c=>{const k=document.createElement('canvas');k.width=k.height=4;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,4,4);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k),transparent:true,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7})},bl=fm('#39b0ff'),yl=fm('#ffc93c'),bx=(w,d,x,z,m)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-PI/2),m);o.position.set(x,.46,z);G.add(o);return o};
+  bx(P_.sx*2+2,2,P_.cx,P_.cz-P_.sz,bl);bx(P_.sx*2+2,2,P_.cx,P_.cz+P_.sz,bl);bx(2,P_.sz*2,P_.cx-P_.sx,P_.cz,bl);bx(2,P_.sz*2,P_.cx+P_.sx,P_.cz,bl);bx(P_.sx*1.5,.5,P_.cx,P_.cz,yl);bx(.7,12,P_.cx+P_.sx*.55,P_.cz,yl);
+  for(const ex of [-1,1])for(const ez of [-1,1]){const lp=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),bl);lp.position.set(P_.cx+ex*P_.sx,1,P_.cz+ez*P_.sz);G.add(lp)}
+  const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return new THREE.CanvasTexture(c)},
+    gt=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(30,P_.sz*.9)*2,Math.min(30,P_.sz*.9)).rotateX(-PI/2),new THREE.MeshBasicMaterial({transparent:true,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7,map:cv(256,128,x=>{x.fillStyle='#39b0ff';x.font='900 104px "Noto Sans TC",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('轉機',128,70)})}));
+  gt.position.set(P_.cx-P_.sx*.42,.47,P_.cz);gt.rotation.y=-PI/2;G.add(gt);
+  const po=new THREE.Mesh(new THREE.BoxGeometry(.8,11,.8),P(0x55606a));po.position.set(P_.cx+P_.sx+4,5.5,P_.cz-P_.sz-3);G.add(po);
+  const bd=new THREE.Mesh(new THREE.PlaneGeometry(17,7.6),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:cv(448,200,x=>{x.fillStyle='#0f3f73';x.fillRect(0,0,448,200);x.strokeStyle='#7fd0ff';x.lineWidth=10;x.strokeRect(8,8,432,184);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 84px "Noto Sans TC",Arial,sans-serif';x.fillText('轉機停機坪',224,82);x.font='900 40px Arial,sans-serif';x.fillStyle='#7fd0ff';x.fillText('TRANSFER',224,156)})}));
+  bd.position.set(P_.cx+P_.sx+3.5,11.5,P_.cz-P_.sz-3);bd.rotation.y=-PI/2;G.add(bd);
+  const fg=CARGO?new THREE.BoxGeometry(1,1,1).translate(0,.5,0):new THREE.CylinderGeometry(.24,.3,1.7,8).translate(0,.85,0),cols=CARGO?[0xb98a4e,0xa87840,0xc89a5c,0x2d6da3]:[0xd8402f,0x2d6da3,0xffc93c,0x63d99a,0xff8a1f,0x7b2d8e,0xf4f4f0,0x16a085],figs=[];
+  for(let i=0;i<12;i++){const m=new THREE.Mesh(fg,P(cols[i%cols.length]));m.visible=false;m.scale.setScalar(1.25);G.add(m);figs.push(m)}
+  g.add(G);const w=apWorld(a,P_.cx,P_.cz);return a.tfS={P:P_,figs,wp:V(w[0],a.elev+14,w[1]),term:[ax+aw/2+12,P_.cz]}}
+function tfStart(){TF.mk=null;TF.st=0;TF.msg=0;TF.hint=0;if(TF.figs)for(const m of TF.figs)m.visible=false;TF.on=S.mode==='free'&&tfOk();if(!TF.on)return;TF.via=tfIdx(TF.c.via);TF.to=tfIdx(TF.c.to);TF.st=1;TF.msg=5.5;const s_=tfBuild(TF.via);TF.pad=s_;TF.figs=s_.figs;S.nav=TF.via;syncNav()}
+function tfSay(t,sec){toast(t,sec||6);sayZh(t,1.1,1.05)}
+function tfTick(dt){TF.mk=null;if(!TF.on||!dt||S.state!=='fly')return;
+  if(TF.msg>0){TF.msg-=dt;if(TF.msg<=0)tfSay(TFL('轉機航班：先飛到「'+tfNm(AP[TF.via])+'」轉機，再飛到「'+tfNm(AP[TF.to])+'」。導航已經打開，跟著箭頭飛。','Connecting flight: fly to '+tfNm(AP[TF.via])+' to change planes, then on to '+tfNm(AP[TF.to])+'. Navigation is on: follow the arrow.'),8)}
+  if(TF.st!==1&&TF.st!==2)return;const a=AP[TF.via],s_=TF.pad,P_=s_.P;if(!F.onGround||Math.hypot(WD(F.p.x-a.x),F.p.z-a.z)>a.len/2+900){if(TF.st===2){TF.st=1;for(const m of s_.figs)m.visible=false}return}
+  const l=apLocal(a,a.x+WD(F.p.x-a.x),F.p.z),inb=Math.abs(l[0]-P_.cx)<P_.sx+5&&Math.abs(l[1]-P_.cz)<P_.sz+5;
+  if(TF.st===1){TF.mk=s_.wp;TF.hint-=dt;if(inb&&Math.abs(F.v)<1.5){TF.st=2;TF.t=0;TF.L=[l[0],l[1]];sfx('clunk');tfSay(CARGO?TFL('停好了！這裡是轉機停機坪，貨物開始轉運…','Parked on the transfer apron. The cargo is being moved across…'):TFL('停好了！這裡是轉機停機坪，旅客開始轉機…','Parked on the transfer apron. Passengers are changing planes…'),5)}
+    else if(TF.hint<=0&&Math.abs(F.v)<45){TF.hint=14;tfSay(inb?TFL('到轉機停機坪了，按住煞車停下來','You are on the transfer apron. Hold the brake to stop'):TFL('歡迎來到'+tfNm(a)+'。請滑行到藍色框框的「轉機停機坪」，在裡面停下來','Welcome to '+tfNm(a)+'. Taxi to the blue-framed transfer apron and stop inside it'),6)}return}
+  /* twelve figures: six walk from the aeroplane to the terminal, six come the other way */
+  if(!inb||Math.abs(F.v)>4){TF.st=1;TF.hint=0;for(const m of s_.figs)m.visible=false;toast(TFL('還沒轉完喔，回到藍色框框裡再停一次就可以','Not finished yet. Stop inside the blue frame once more'),4);return}
+  TF.t+=dt;const D=9,A=TF.L,B=s_.term;s_.figs.forEach((m,i)=>{const out=i<6,k=clamp((TF.t-.4-(i%6)*.55)/4.6,0,1),u=out?k:1-k,off=((i%6)-2.5)*1.2;m.visible=k>0&&k<1;m.position.set(A[0]+(B[0]-A[0])*u+(out?2:-2),.35+Math.abs(Math.sin(TF.t*7+i))*.12,A[1]+(B[1]-A[1])*u+off)});
+  if(TF.t>=D){TF.st=3;for(const m of s_.figs)m.visible=false;S.nav=TF.to;syncNav();ding(990,3);const km=tfKm(AP[TF.to],a);tfSay(TFL('轉機完成！下一站：「'+tfNm(AP[TF.to])+'」，距離 '+km+' 公里。準備好就起飛，跟著箭頭飛。','All changed! Next stop: '+tfNm(AP[TF.to])+', '+km+' km away. Take off when you are ready and follow the arrow.'),8)}}
+function tfLand(t){if(!TF.on||!t.rw)return '';const i=AP.indexOf(t.rw.a);
+  if(TF.st===3&&i===TF.to){TF.st=4;if(S.nav===TF.to){S.nav=-1;syncNav()}if(PASS)PASS._award('ex:tf');ding(1180,4);return TFL('　★ 轉機航班完成：','　★ Connecting flight complete: ')+tfNm(AP[S.ap])+' → '+tfNm(AP[TF.via])+TFL('（轉機）',' (change)')+' → '+tfNm(AP[TF.to])+TFL('！','!')}
+  if(TF.st===1&&i===TF.via){TF.hint=5;return TFL('　接下來滑行到藍色框框的「轉機停機坪」。','　Now taxi to the blue-framed transfer apron.')}
+  if(TF.st===1&&i===TF.to)return TFL('　這裡是終點站。想轉機的話，可以再飛去「'+tfNm(AP[TF.via])+'」。','　This is the last stop. To change planes you can still fly to '+tfNm(AP[TF.via])+'.');return ''}
+function syncOpts(){tfSync();{const lb=$('livBtn');lb.hidden=!LIVON;if(LIVON)lb.textContent='航空公司：'+(LIV[S.liv]?LIV[S.liv][1]+'・'+LIV[S.liv][0]:'原本的塗裝')+'（按一下選）'}{const sb=$('seaBtn');sb.hidden=true;if(SEA)S.sea=true}{const tb=$('toBtn');tb.hidden=!TOED;tb.textContent=SKI?'起飛方式：滑躍起飛':S.to==='roll'?'起飛方式：滑跑起飛':S.to==='steam'?'起飛方式：蒸汽彈射':'起飛方式：電磁彈射'}{const rb=$('rwBtn'),a=AP[S.ap];rb.hidden=!(a.r2||(!OLD&&!NOCV&&a.deck));if(a.deck){rb.textContent='起飛跑道：'+(S.rwy?'左':'右')+'跑道（按一下換）'}else rb.textContent='起飛跑道：'+(S.rwy?'左跑道 '+rwNum(a,((-a.rot*180/PI)%360+360)%360,true):'右跑道 '+rwNum(a,((-a.rot*180/PI)%360+360)%360,false))+'（按一下換）'}$('safeBtn').textContent='不會墜毀：'+(S.safe?'開':'關');$('rgBtn').textContent='地區：'+REG.find(q=>q[0]===AP[S.ap].rg)[1];$('apBtn').textContent=SEA?'起飛地點：'+AP[S.ap].name:'機場：'+AP[S.ap].name.replace('機場','')+(AP[S.ap].mil?'（軍機）':'')+(AP[S.ap].sz&&!SEA?'（'+szTxt(AP[S.ap])+'）':'');$('todBtn').textContent='時間天氣：'+TOD[S.tod].n;$('plBtn').textContent=__P?'玩家人數：2 人（按一下回到 1 人）':'玩家人數：1 人（按一下變 2 人）';$('asBtn').textContent=$('asBtn2').textContent='輔助駕駛：'+(S.assist?'開':'關');$('xwBtn').textContent=['降落方式：正常降落（沒有側風）','降落方式：斜式降落（側風：弱）','降落方式：斜式降落（側風：中）','降落方式：斜式降落（側風：強）'][S.xw];$('alBtn').textContent='自動降落：'+(S.aLand?'開':'關');$('tkBtn').textContent='自動起飛：'+(S.aTko?'開':'關');$('gdBtn').textContent=S.guide?'按鈕引導：開（會告訴你下一步按哪一顆）':'按鈕引導：關'}
 let splitEl=null;
 function enterSplit(){if(!SRC0){toast('這個裝置開不了雙人模式',3);return}if(splitEl)return;window.__split=true;try{AC&&AC.suspend()}catch(e){}
   const d=document.createElement('div');d.id='split';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;gap:3px';const dir=()=>{d.style.flexDirection=innerWidth>=innerHeight?'row':'column'};dir();addEventListener('resize',dir);
@@ -3337,7 +3413,7 @@ $('go').addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspended')
 function buildDetents(){$('dts').innerHTML=[[.5,'巡航'],[.8,plane.burners.length?'軍推':'爬升'],[1,plane.burners.length?'後燃':'起飛']].map(d=>`<i class="dt" style="bottom:${d[0]*100}%"><span>${d[1]}</span></i>`).join('');}
 function startFlight(){
   S.state='fly';S.snap=true;S.cam=0;F.tko=0;F.twd=null;F.ski=0;$('camSt').textContent=CAMS[0];show('menu',false);show('hud',true);show('pause',false);show('result',false);show('warn',false);show('toast',false);
-  Object.assign(F,{sink:0,vsNow:0,maxAGL:0,flew:false,td:null,time:0,ring:0,got:0,brake:false,flap:0,lights:false,smoke:false,st:null,sb:false,sbd:0,hose:false,hsd:0,sbT:0,rej:false,rejHold:false,show:0,acS:0,acN:0,acD:{},bm:0,bmN:0,seen:false,radar:0,eCd:0,showA:0,showH:null,clr:null,dep:false,holdT:0,lkE:null,lkT:0,locked:false,vtol:false,vz:0,catI:0,cat:0,bar:false,wire:0,bolt:false,hook:false,hk:0,lzPrev:null,arrDec:0,wing:0,sw:0,fold:0,fd:0,agl:999,sonic:false,eng:true,fuel:100,n:0,fl:0,crates:0,refuel:false});show('radio',false);
+  Object.assign(F,{sink:0,vsNow:0,maxAGL:0,flew:false,td:null,time:0,ring:0,got:0,brake:false,flap:0,lights:false,smoke:false,st:null,sb:false,sbd:0,hose:false,hsd:0,sbT:0,rej:false,rejHold:false,show:0,acS:0,acN:0,acD:{},bm:0,bmN:0,seen:false,radar:0,eCd:0,showA:0,showH:null,clr:null,dep:false,holdT:0,lkE:null,lkT:0,locked:false,vtol:false,vz:0,catI:0,cat:0,bar:false,wire:0,bolt:false,hook:false,hk:0,lzPrev:null,arrDec:0,wing:0,sw:0,fold:0,fd:0,agl:999,sonic:false,eng:true,fuel:100,n:0,fl:0,crates:0,refuel:false});show('radio',false);tfStart();
   rings.forEach(r=>r.visible=false);stars.forEach(s=>s.visible=false);plane.root.visible=true;
   const a=AP[S.mode==='rings'?0:S.ap];
   if(S.mode==='land'){const lz=a.len/2+4800,w=apWorld(a,0,lz);let alt=a.elev+400;for(let d=0;d<4800;d+=200){const q=apWorld(a,0,a.len/2+d);alt=Math.max(alt,groundH(q[0],q[1])+220)}
@@ -3402,7 +3478,7 @@ function noseCars(n){if(n.cars)return;n.cars=[];const cols=[0xd8402f,0x2d6da3,0x
 function nosePos(n,sv,g){const P_=n.path;let acc=0;if(sv<=0){g.position.set(0,P_[0][1],P_[0][0]+sv);g.rotation.x=0;return 0}for(let i=0;i<P_.length-1;i++){const dz=P_[i+1][0]-P_[i][0],dy=P_[i+1][1]-P_[i][1],L=Math.hypot(dz,dy);if(sv<=acc+L||i===P_.length-2){const u=Math.min(1,(sv-acc)/L);g.position.set(0,P_[i][1]+dy*u,P_[i][0]+dz*u);g.rotation.x=dz>.01?-Math.atan2(dy,dz):0;return i}acc+=L}return 0}
 function noseLen(n){let L=0;const P_=n.path;for(let i=0;i<P_.length-1;i++)L+=Math.hypot(P_[i+1][0]-P_[i][0],P_[i+1][1]-P_[i][1]);return L}
 function noseHide(n){n.ld.ph=0;if(n.cars)for(const c of n.cars)c.g.visible=false;if(n.pf)n.pf.visible=false}
-function noseAp(){let bi=0,bd=1e9;AP.forEach((a,i)=>{if(a.deck)return;const d=Math.hypot(a.x-F.p.x,a.z-F.p.z);if(d<bd){bd=d;bi=i}});return bi}
+function noseAp(){let bi=0,bd=1e9;AP.forEach((a,i)=>{if(a.deck)return;const d=Math.hypot(WD(a.x-F.p.x),a.z-F.p.z);if(d<bd){bd=d;bi=i}});return bi}
 function noseTick(n,dt){const ld=n.ld;if(!(F.nose&&n.o>.98&&F.onGround)){return}
   if(ld.ph===0){noseCars(n);const ai=noseAp(),L=noseLen(n);ld.ai=ai;if(F.pax>0&&F.paxFrom===ai){ld.ph=4;toast(n.nm+'已經在飛機裡了，關上機頭，飛去別的機場再打開',4);return}
     if(F.pax>0){ld.ph=2;n.cars.forEach((c,i)=>{c.s=L+2+i*n.sp;c.g.rotation.y=PI});toast(AP[ai].name+'到了，'+n.out,4)}else{ld.ph=1;n.cars.forEach((c,i)=>{c.s=-4-i*n.sp;c.g.rotation.y=0});toast(n.inn,4)}}
@@ -3442,7 +3518,7 @@ function step(dt){
     if(!F.vtol){if(!F.onGround)F.vtol=true;else{/* ground taxi: stick forward rolls it along on its wheels, stick left and right steers, brake or letting go stops it */F.hlV=F.hg||F.lift?0:Math.max(0,(F.hlV||0)+((brake||!F.eng||F.fuel<=0?0:clamp(-iy,0,1)*9)-(F.hlV||0))*Math.min(1,dt*(brake?4:1.2)));if(F.hlV<.05)F.hlV=0;F.v=F.hlV;if(F.hlV>1&&!F.hlTx){F.hlTx=1;toast('直升機用輪子滑行中。放開操縱桿或按煞車就會停，油門推過一半就起飛',5)}if(F.eng&&F.fuel>0&&F.thr>.56&&!F.hg&&!F.lift){F.vtol=true;F.onGround=false;F.p.y+=.3;F.vz=0;F.dep=true;F.td=null;F.gearDown=true;F.hdg=Math.atan2(-fwd.x,-fwd.z)}}}}
   if(F.vtol){vtolStep(dt,ix,iy)}else if(F.onGround){
     const dk=deckH(F.p.x,F.p.z)>0,water=groundH(F.p.x,F.p.z)<0&&!dk,flat=inFlat(F.p.x,F.p.z);
-    if(F.auto&&F.al>=1&&F.td)F.al=2;if(F.auto&&F.al===2){if(Math.max(Math.abs(ix),Math.abs(iy))>.3||S.nav<0||S.nav>=AP.length)autoOff('你動了操縱桿，自動駕駛關閉，換你開飛機');else{setThr(0);F.pitchG=Math.min(F.pitchG,.04);const ld=autoLand(S.nav);if(!ld.deck){const inb=Math.atan2(-ld.ux,-ld.uz),lt=(F.p.x-ld.x)*ld.uz-(F.p.z-ld.z)*ld.ux;let d=F.hdg-(inb-Math.atan(lt/250)*.6);while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;ix=clamp(d*3,-1,1)}if(F.v<.6)autoOff('自動降落完成，飛機停好了')}}
+    if(F.auto&&F.al>=1&&F.td)F.al=2;if(F.auto&&F.al===2){if(Math.max(Math.abs(ix),Math.abs(iy))>.3||S.nav<0||S.nav>=AP.length)autoOff('你動了操縱桿，自動駕駛關閉，換你開飛機');else{setThr(0);F.pitchG=Math.min(F.pitchG,.04);const ld=autoLand(S.nav);if(!ld.deck){const inb=Math.atan2(-ld.ux,-ld.uz),lt=WD(F.p.x-ld.x)*ld.uz-(F.p.z-ld.z)*ld.ux;let d=F.hdg-(inb-Math.atan(lt/250)*.6);while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;ix=clamp(d*3,-1,1)}if(F.v<.6)autoOff('自動降落完成，飛機停好了')}}
     let a=(brake&&F.thr<.6?0:TH)-drag-(F.v>0?(water?1.6:flat?.35:2.4):0)-(brake&&F.v>0?(hardRw()?(s.snd==='jet'?(LNR?1:4.5):2.4):iceRw()?(s.snd==='jet'?11:9):s.snd==='jet'?24:18):0);if(brake&&F.thr<.6&&F.v>0&&F.v<1.2)F.v=0;
     if(F.v<1&&((flat&&!water)||(SEA&&water&&seaBase(F.p.x,F.p.z)))&&sup&&plane.armed&&(F.bombs<(spec.bombs!=null?spec.bombs:8)||(F.msl||0)<Math.min(4,spec.msl!=null?spec.msl:8)||(F.aim||0)<(spec.aim!==0?(spec.aim!=null?spec.aim:4):0)||(F.mav||0)<(MAV[spec.id]||0)||F.ammo<(GUNA[spec.id]||0))){rearm();syncBtns();sfx('clunk');toast('地勤補給完成：'+(F.bombs?'炸彈 '+F.bombs+' 顆、':'')+(F.msl?'飛彈 '+F.msl+' 枚':'')+(F.aim?'、響尾蛇 '+F.aim+' 枚':'')+(F.mav?'、小牛 '+F.mav+' 枚':''),3)}
     if(F.v<1&&((flat&&!water)||(SEA&&water&&seaBase(F.p.x,F.p.z)))&&sup&&F.fuel<100){F.fuel=Math.min(100,F.fuel+14*dt);if(F.fuel<99.5)toast('加油中　'+Math.round(F.fuel)+'%',1)}
@@ -3477,8 +3553,8 @@ function step(dt){
       if(F.alNav!==S.nav){F.alNav=S.nav;F.al=0;F.alN=-1}
       const np=navPos(S.nav,tv3),isAp=S.nav<AP.length,ld=isAp?autoLand(S.nav):null,cur=Math.atan2(-fwd.x,-fwd.z),W=d=>{while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;return d};
       let dx=np.x-F.p.x,dz=np.z-F.p.z,sA=0,lat=0,inb=0;
-      if(ld){const rx=F.p.x-ld.x,rz=F.p.z-ld.z;sA=-(rx*ld.ux+rz*ld.uz);lat=rx*ld.uz-rz*ld.ux;inb=Math.atan2(-ld.ux,-ld.uz);
-        if(!F.al){dx=ld.x-ld.ux*ld.fd-F.p.x;dz=ld.z-ld.uz*ld.fd-F.p.z;if(Math.hypot(dx,dz)<1200||(sA>Math.min(3500,ld.fd-500)&&Math.abs(lat)<1500&&Math.abs(W(inb-cur))<1)){F.al=1;ding(880,2);toast('對準 '+navName(S.nav)+' 的跑道了，開始自動降落',4)}}
+      if(ld){const rx=WD(F.p.x-ld.x),rz=F.p.z-ld.z;sA=-(rx*ld.ux+rz*ld.uz);lat=rx*ld.uz-rz*ld.ux;inb=Math.atan2(-ld.ux,-ld.uz);
+        if(!F.al){dx=WD(ld.x-ld.ux*ld.fd-F.p.x);dz=ld.z-ld.uz*ld.fd-F.p.z;if(Math.hypot(dx,dz)<1200||(sA>Math.min(3500,ld.fd-500)&&Math.abs(lat)<1500&&Math.abs(W(inb-cur))<1)){F.al=1;ding(880,2);toast('對準 '+navName(S.nav)+' 的跑道了，開始自動降落',4)}}
         else if(sA<-250&&F.agl>25){F.al=0;toast('這次沒降下去，繞一圈再來一次',3.5)}}
       const dist=Math.hypot(dx,dz),arr=S.nav===AP.length?350:S.nav>=NE()?600:40;
       if(!ld&&dist<arr){F.autoOn=false;autoOff('到 '+navName(S.nav)+' 旁邊了，自動駕駛關閉，換你開飛機')}
@@ -3514,14 +3590,14 @@ function step(dt){
     F.q.premultiply(qAA(AY,-tr*L*dt));
     const drop=(1-L)*(S.assist?.4:.8)+(F.p.y>4000?.6:0);
     if(drop>0){tmp.set(-fwd.z,0,fwd.x);if(tmp.lengthSq()>1e-4&&fwd.y>-.97)F.q.premultiply(qAA(tmp.normalize(),-drop*dt))}
-    const r=Math.max(Math.abs(F.p.x),EZ(F.p.z));if(r>WORLD-700){const want=Math.atan2(F.p.x,F.p.z),cur=Math.atan2(-fwd.x,-fwd.z);let d=want-cur;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;F.q.premultiply(qAA(AY,clamp(d,-1,1)*.8*dt))}
+    const r=Math.max(WRAP?0:Math.abs(F.p.x),EZ(F.p.z));if(r>WORLD-700){const want=Math.atan2(WRAP?0:F.p.x,F.p.z),cur=Math.atan2(-fwd.x,-fwd.z);let d=want-cur;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;F.q.premultiply(qAA(AY,clamp(d,-1,1)*.8*dt))}
     F.q.normalize();axes();
     if(F.ski>0)F.ski-=dt;F.sink+=((1-(F.ski>0?Math.max(L,.93):L))*(S.assist?22:40)-F.sink)*clamp(dt*1.5,0,1);
     F.p.addScaledVector(fwd,F.v*dt);F.p.y-=F.sink*dt;xwind(dt);F.vsNow=fwd.y*F.v-F.sink;if(GLD){const lf=thermLift();if(lf>0){F.p.y+=lf*dt;F.vsNow+=lf}}
     const gh=groundH(F.p.x,F.p.z),dk=deckH(F.p.x,F.p.z),sh=Math.max(0,gh,dk),agl=F.p.y-s.gearH-sh;
     if(agl>F.maxAGL)F.maxAGL=agl;if(agl>30)F.flew=true;F.agl=agl;
     
-    if(plane.sb&&!F.sb&&!plane.noHook&&!plane.eh&&agl<320&&F.vsNow<-1&&F.flew&&SITES.some(q=>Math.hypot(F.p.x-q.a.x,F.p.z-q.a.z)<3200)){const nw=performance.now();if(nw-(F.sbT||0)>25000){F.sbT=nw;toast('要降落航空母艦了，記得打開「減速板」幫忙減速！',4);ding(700)}}
+    if(plane.sb&&!F.sb&&!plane.noHook&&!plane.eh&&agl<320&&F.vsNow<-1&&F.flew&&SITES.some(q=>Math.hypot(WD(F.p.x-q.a.x),F.p.z-q.a.z)<3200)){const nw=performance.now();if(nw-(F.sbT||0)>25000){F.sbT=nw;toast('要降落航空母艦了，記得打開「減速板」幫忙減速！',4);ding(700)}}
     if(F.hose&&agl<60&&F.vsNow<-1&&F.flew){F.hose=false;syncBtns();sfx('servo');toast('快降落了，已經自動幫你收起加油管',3)}
     if(s.gear.retract&&F.gearDown&&F.gUp&&agl>40&&F.vsNow>1&&F.v>s.vs){F.gUp=false;F.gearDown=false;syncBtns();sfx('clunk');sfx('servo');toast('起飛了，已經自動幫你把輪子收起來',3)}
     /* the pilot lowers the wheels and the hook: near the ground the game only reminds, once per approach */if(agl>220)F.gWarn=0;if(s.gear.retract&&!F.gearDown&&!F.gWarn&&!F.auto&&agl<150&&F.vsNow<-1&&F.flew&&F.v<s.vs*2.6){F.gWarn=1;ding(520,2);toast('靠近地面了，記得自己放下輪子！',3.5)}
@@ -3544,7 +3620,7 @@ function step(dt){
   if(S.mode==='bomb'&&F.bm<2){if(F.v>1)F.time+=dt;if(F.bm===0){if(!F.onGround&&F.agl>60){F.bm=1;ding(880,2);toast(BOMBT[1],8)}}else if(F.bmN>=3){F.bm=2;ding(880,3);toast(BOMBT[2],8)}}
   if(S.mode==='show'&&F.show<5){const a=AP[S.ap],st=F.show,air=!F.onGround,sm=F.smoke&&air,hy=F.p.y-s.gearH-a.elev;let ok=false;if(F.v>1)F.time+=dt;
     if(st===0)ok=air&&F.agl>60;else if(st===1)ok=sm;
-    else if(st===2)ok=sm&&hy<150&&Math.hypot(F.p.x-a.x,F.p.z-a.z)<Math.max(260,a.len*.25);
+    else if(st===2)ok=sm&&hy<150&&Math.hypot(WD(F.p.x-a.x),F.p.z-a.z)<Math.max(260,a.len*.25);
     else if(st===3){axes();const h=Math.atan2(-fwd.x,-fwd.z);if(sm&&F.showH!=null){let d=h-F.showH;d=Math.atan2(Math.sin(d),Math.cos(d));F.showA+=d}F.showH=sm?h:null;ok=Math.abs(F.showA)>6.1}
     else ok=sm&&hy>700;
     if(ok){F.show++;F.showA=0;F.showH=null;ding(880,F.show>=5?3:2);toast(SHOWT[F.show],7)}}
@@ -3571,7 +3647,7 @@ function landed(){const t=F.td||{vs:0,rw:onRunway(F.p.x,F.p.z)},v=Math.abs(t.vs)
   F.wire=0;F.bolt=false;
   if(t.rw){
     radio(`塔台：${spec.name}，歡迎降落${t.rw.a.name}。`,false,`${CS}, welcome. Nice landing.`)}
-  F.clr=null;if(PASS)PASS.land(t,n);
+  F.clr=null;if(PASS)PASS.land(t,n);msg+=tfLand(t);
   if(S.mode==='land')finish(t.rw?'降落成功':'停下來了',n,msg);
   else if(S.mode==='acro'&&F.acS>=3)finish('特技表演大成功！',n,`翻跟斗、滾一圈、倒著飛，還有兩次驚險的對衝都完成了，用時 ${fmtTime(F.time)}。`+msg);
   else if(S.mode==='bomb'&&F.bm>=2)finish('轟炸任務成功！',n,`隱身飛過敵機，炸掉 3 個目標，平安回來，用時 ${fmtTime(F.time)}。`+msg);
@@ -3612,7 +3688,7 @@ var PASS=(()=>{
     CV=[['#1f4f8a','藍天','Blue sky'],['#1f6b4a','草原','Meadow'],['#9a4a1c','夕陽','Sunset'],['#4b3a8a','星空','Starry night'],['#8a6a10','金色','Gold']];
   const count=()=>Object.keys(D.s).length,rankOf=n=>{let r=0;RK.forEach((q,i)=>{if(n>=q[2])r=i});return r},rkName=r=>L(RK[r][0],RK[r][1]);
   const SK={first:['第一次起飛','First take-off'],land:['平安降落','Safe landing'],soft:['又輕又準的降落','Feather-soft landing'],deck:['降落在航空母艦','Carrier landing'],cat:['彈射起飛','Catapult launch'],water:['水上降落','Water landing'],night:['夜間飛行','Night flight'],rain:['雨中飛行','Flying in the rain'],xw:['側風降落','Crosswind landing'],high:['飛得比聖母峰高','Above Mount Everest'],sonic:['突破音速','Faster than sound'],inv:['倒著飛','Upside down'],loop:['翻跟斗','Loop'],vtol:['垂直起降','Vertical flight'],hover:['停在空中','Hovering'],walk:['下飛機走一走','A walk outside'],twr:['登上塔台','Up the tower'],fuel:['空中加油','Air refuelling'],two:['兩個人一起飛','Flying together'],pax:['載旅客','Carrying passengers'],job:['運送貨物','Cargo delivered'],fire:['撲滅火災','Fire put out'],para:['空投傘兵','Paratroopers away'],long:['長途飛行','Long flight']},
-    EX={star1:['第一顆星星','First star'],star10:['十顆星星','Ten stars'],starA:['星星全部收集','Every star'],crate:['找到補給箱','Supply box found'],rings:['穿過全部光圈','Every ring'],landc:['完成降落挑戰','Landing challenge'],show:['完成表演任務','Air show'],acro:['完成特技表演','Aerobatics'],bomb:['完成轟炸任務','Bombing run']},
+    EX={tf:['轉機航班','Connecting flight'],star1:['第一顆星星','First star'],star10:['十顆星星','Ten stars'],starA:['星星全部收集','Every star'],crate:['找到補給箱','Supply box found'],rings:['穿過全部光圈','Every ring'],landc:['完成降落挑戰','Landing challenge'],show:['完成表演任務','Air show'],acro:['完成特技表演','Aerobatics'],bomb:['完成轟炸任務','Bombing run']},
     MI={m1:['接朋友','A friend picked up'],m2:['送禮物','Present delivered'],m3:['空中巡邏','Sky patrol'],m4:['看風景','Sightseeing'],m5:['救援任務','Rescue'],m6:['向航空母艦問好','Hello, carrier']};
   const apBy=en=>AP.find(a=>a.en===en),plBy=id=>PLANES.find(q=>q.id===id)||(typeof ALLP!=='undefined'&&ALLP.find(q=>q.id===id));
   function nm(id){const k=id.slice(0,2),v=id.slice(3);
@@ -3650,7 +3726,7 @@ var PASS=(()=>{
   function land(t,n){let ai=-1;T.gcat=false;
     if(t.rw){const a=t.rw.a;ai=AP.indexOf(a);award('sk:land');if(n===3)award('sk:soft');if(a.deck)award('sk:deck');else if(S.xw>0)award('sk:xw')}
     else if(t.water){award('sk:water');const sb=SEA&&seaBase(F.p.x,F.p.z);if(sb)ai=SEAB.indexOf(sb.q)}
-    else{const i=near(F.p.x,F.p.z),a=AP[i];if(Math.hypot(a.x-F.p.x,a.z-F.p.z)<a.len*.5+500){ai=i;if(spec.heli)award('sk:land')}}
+    else{const i=near(F.p.x,F.p.z),a=AP[i];if(Math.hypot(WD(a.x-F.p.x),a.z-F.p.z)<a.len*.5+500){ai=i;if(spec.heli)award('sk:land')}}
     if(ai>=0){const a=AP[ai];if(a.en)award('ap:'+a.en);if(a.rg)award('rg:'+a.rg)}
     misLand();if(restDue()){PLAY=0;toast(restTx(),7);sayZh(restTx())}}
   function fin(n){if(n>0){const m={rings:'rings',land:'landc',show:'show',acro:'acro',bomb:'bomb'}[S.mode];if(m)award('ex:'+m)}misClear();
@@ -3678,7 +3754,7 @@ var PASS=(()=>{
   /* ---- tower invitations: little optional stories; saying no, or not finishing, costs nothing ---- */
   const MOKB=!CARGO&&!__P,misOn=()=>MOKB&&store.get('mis',true)!==false;
   const A=i=>({z:AP[i].name,e:AP[i].en.replace(/^the /,'')});
-  function cand(deck){const o=[];AP.forEach((a,i)=>{const d=Math.hypot(a.x-F.p.x,a.z-F.p.z);if(d<a.len*.5+900||d>42000||a.fuel||i===T.home)return;if(deck){if(a.deck)o.push([d,i]);return}if(a.deck||(LNR&&a.mil)||(SEA&&!SEAB[i])||szBad(a))return;o.push([d,i])});o.sort((p,q)=>p[0]-q[0]);return o.slice(0,4).map(q=>q[1])}
+  function cand(deck){const o=[];AP.forEach((a,i)=>{const d=Math.hypot(WD(a.x-F.p.x),a.z-F.p.z);if(d<a.len*.5+900||d>42000||a.fuel||i===T.home)return;if(deck){if(a.deck)o.push([d,i]);return}if(a.deck||(LNR&&a.mil)||(SEA&&!SEAB[i])||szBad(a))return;o.push([d,i])});o.sort((p,q)=>p[0]-q[0]);return o.slice(0,4).map(q=>q[1])}
   function offer(){const c=cand(false),h=T.home,hOk=!AP[h].deck&&!(SEA&&!SEAB[h])&&!(LNR&&AP[h].mil),X=GLD?500:spec.heli?600:1500,opts=[];
     const pick=()=>c[Math.floor(Math.random()*Math.min(3,c.length))];
     if(!GLD&&c.length){const b=pick();opts.push({id:'m2',steps:[{k:'land',i:b}],q:[`塔台：可以幫忙送一份生日禮物嗎？目的地是${A(b).z}。`,`Tower: could you deliver a birthday present? It goes to ${A(b).e}.`],done:['禮物送到了，壽星好開心！','Present delivered. The birthday kid is thrilled!']});
@@ -3697,9 +3773,9 @@ var PASS=(()=>{
     if(m.i>=m.steps.length){M.cur=null;$('misChip').hidden=true;load();D.mi=(D.mi|0)+1;save();award('mi:'+m.id);ding(1180,4);radio('塔台：'+m.done[0],true,'Tower: '+m.done[1]);sayZh(L(m.done[0],m.done[1]));M.next=T.now+90;return}
     ding(990,3);if(m.mid){radio('塔台：'+m.mid[0],true,'Tower: '+m.mid[1]);sayZh(L(m.mid[0],m.mid[1]))}setStep()}
   function misTick(d,air){if(M.card){M.cardT-=d;if(M.cardT<=0){if(M.card==='offer')M.next=1e12;cardOff()}}
-    if(M.cur){const st=M.cur.steps[M.cur.i];if(st.k==='over'){const a=SEA&&SEAB[st.i]?SEAB[st.i]:AP[st.i];if(air&&Math.hypot(a.x-F.p.x,a.z-F.p.z)<1800)adv()}else if(st.k==='alt'){if(F.p.y>=st.y)adv()}return}
-    if(misOn()&&S.mode==='free'&&S.state==='fly'&&!M.card&&air&&T.air>20&&T.now>=M.next&&!F.auto&&!F.autoOn){const o=offer();if(o){M.offer=o;ding(1150,2);sayZh(L(o.q[0],o.q[1]));card('offer',L(o.q[0],o.q[1]),L('好啊','Sure!'),L('下次','Next time'))}}}
-  function misLand(){if(!M.cur)return;const st=M.cur.steps[M.cur.i];if(st.k!=='land')return;const a=AP[st.i],q=SEA&&SEAB[st.i]?SEAB[st.i]:a;if(Math.hypot(q.x-F.p.x,q.z-F.p.z)<a.len*.5+(SEA?2200:600))adv()}
+    if(M.cur){const st=M.cur.steps[M.cur.i];if(st.k==='over'){const a=SEA&&SEAB[st.i]?SEAB[st.i]:AP[st.i];if(air&&Math.hypot(WD(a.x-F.p.x),a.z-F.p.z)<1800)adv()}else if(st.k==='alt'){if(F.p.y>=st.y)adv()}return}
+    if(misOn()&&S.mode==='free'&&!(typeof TF!=='undefined'&&TF.on&&TF.st<4)&&S.state==='fly'&&!M.card&&air&&T.air>20&&T.now>=M.next&&!F.auto&&!F.autoOn){const o=offer();if(o){M.offer=o;ding(1150,2);sayZh(L(o.q[0],o.q[1]));card('offer',L(o.q[0],o.q[1]),L('好啊','Sure!'),L('下次','Next time'))}}}
+  function misLand(){if(!M.cur)return;const st=M.cur.steps[M.cur.i];if(st.k!=='land')return;const a=AP[st.i],q=SEA&&SEAB[st.i]?SEAB[st.i]:a;if(Math.hypot(WD(q.x-F.p.x),q.z-F.p.z)<a.len*.5+(SEA?2200:600))adv()}
   /* ---- buttons ---- */
   $('passBtn').addEventListener('click',()=>{render();show('passSheet',true)});$('passDone').addEventListener('click',()=>show('passSheet',false));$('logDone').addEventListener('click',()=>show('logSheet',false));
   for(const id of ['passSheet','logSheet'])$(id).addEventListener('click',e=>{if(e.target===e.currentTarget)show(id,false)});
@@ -3775,18 +3851,18 @@ function hudTick(dt){
   let h=Math.atan2(fwd.x,-fwd.z);const deg=((Math.round(h*180/PI)%360)+360)%360;$('hdg').textContent=String(deg).padStart(3,'0');
   drawAtt(Math.asin(clamp(fwd.y,-1,1)),Math.atan2(-rgt.y,up.y));drawDials(deg);drawRadar();if((S.t&7)===0)guideTick();if((S.t++&3)===0){drawMap(h);drawProf()}
   $('gFuel').textContent=Math.round(F.fuel);if(GUNA[spec.id])$('gunSt').textContent=F.ammo||0;$('thrOut').textContent=Math.round(F.n*100)+'%';
-  if(S.nav>=0){const np=navPos(S.nav,tv3),d=Math.hypot(np.x-F.p.x,np.z-F.p.z);$('navChip').hidden=false;$('navArrow').style.transform=`rotate(${Math.atan2(np.x-F.p.x,-(np.z-F.p.z))-h}rad)`;$('navTx').textContent=navName(S.nav)+'　'+(d/1000).toFixed(1)+' km'}
+  if(S.nav>=0){const np=navPos(S.nav,tv3),d=Math.hypot(WD(np.x-F.p.x),np.z-F.p.z);$('navChip').hidden=false;$('navArrow').style.transform=`rotate(${Math.atan2(WD(np.x-F.p.x),-(np.z-F.p.z))-h}rad)`;$('navTx').textContent=navName(S.nav)+'　'+(d/1000).toFixed(1)+' km'}
   $('info').textContent=S.mode==='free'?`星星 ${F.got}/${stars.length}　補給箱 ${F.crates}`+(plane.armed?`　戰果 ${(F.kills||0)+(F.hits||0)}`:''):S.mode==='rings'?`光圈 ${F.ring}/${rings.length}　${fmtTime(F.time)}`:S.mode==='show'?`表演 ${Math.min(F.show,4)}/4　${SHOW[F.show]}`+(F.show===3?'　'+Math.min(100,Math.round(Math.abs(F.showA)/6.1*100))+'%':''):S.mode==='acro'?(F.acS===0?'特技表演　先起飛到 220 公尺':F.acS===1?`特技 ${Object.keys(F.acD).length}/3　還沒做：`+Object.keys(STN).filter(c=>!F.acD[c]).map(c=>STN[c]).join('、'):F.acS===2?`對衝 ${F.acN}/2　保持直直飛`:'特技表演完成　回去降落'):S.mode==='bomb'?`轟炸 ${Math.min(F.bmN,3)}/3　${BOMB[F.bm]}`:'降落挑戰';
   if(F.radar&&(S.mode==='free'||S.mode==='bomb'))$('info').textContent+=F.radar===2?'　隱身中':'　被雷達發現';
   let w='';if(emis.length)w='飛彈來襲！急轉彎';
   if(radioT>0){radioT-=dt;if(radioT<=0)$('radio').hidden=true}
   if(S.mode!=='rings'&&F.fuel<15)w=F.fuel<=0?'沒有燃料了':'燃料不足';if(!F.eng&&F.thr>.1&&F.onGround)w='引擎沒有發動';if(F.fd>.5&&F.v>15)w='機翼折著，不能起飛';
-  if(!F.onGround&&!F.vtol){if(agl<70&&F.vsNow<-9)w='拉高！';else if(F.v<s.vs*(1-.2*F.fl)*(1+.22*F.sw)*1.12)w=spec.glider?'速度太慢，機頭壓低':'速度太慢，推油門';else if(Math.max(Math.abs(F.p.x),EZ(F.p.z))>WORLD-1800)w='地圖邊界，請掉頭';else if(F.p.y>3700)w='飛太高了';}
+  if(!F.onGround&&!F.vtol){if(agl<70&&F.vsNow<-9)w='拉高！';else if(F.v<s.vs*(1-.2*F.fl)*(1+.22*F.sw)*1.12)w=spec.glider?'速度太慢，機頭壓低':'速度太慢，推油門';else if(Math.max(WRAP?0:Math.abs(F.p.x),EZ(F.p.z))>WORLD-1800)w='地圖邊界，請掉頭';else if(F.p.y>3700)w='飛太高了';}
   {let cb='';if(false&&F.onGround&&deckH(F.p.x,F.p.z)>0){if(F.cat===1)cb=!F.bar?'裝上彈射桿':F.n>.8?'彈射！':'先把油門推到底';else if(F.cat!==2&&F.v<1&&!F.td&&!F.flew)cb='移到彈射器'}
    if(cb!==catLast){catLast=cb;const el=$('catBtn');el.hidden=!cb;const mp={'彈射！':['LAUNCH','彈射'],'先把油門推到底':['STBY','推滿油門'],'移到彈射器':['CAT','就位'],'裝上彈射桿':['BAR','裝上彈射桿']}[cb]||['',''];$('catTx').textContent=mp[0];$('catSub').textContent=mp[1];el.classList.toggle('arm',cb==='彈射！');el.disabled=cb==='先把油門推到底'}}
   if(F.bar!==barLast){barLast=F.bar;$('barBtn').classList.toggle('on',!!F.bar);$('barSt').textContent=F.bar?'已扣上':'收起'}
   {const hn=(!OLD||SKI)&&spec.id!=='blackbird'&&spec.id!=='raptor';if(hn!==hookShown){hookShown=hn;$('hookBtn').hidden=!hn}}
-  {const o=olsDev();/* automatic landing chosen in the menu: once the plane is lined up with a runway and flying towards it, the autopilot takes over and lands there; moving the stick cancels it until the plane has left that airport */if(F.alCd!=null&&(F.onGround||Math.hypot(F.p.x-AP[F.alCd].x,F.p.z-AP[F.alCd].z)>8000))F.alCd=null;{const ok=!spec.heli&&S.aLand&&o.show&&o.ai>=0&&!F.auto&&!F.atk&&!F.walk&&F.flew&&F.alCd!==o.ai&&S.mode!=='rings'&&!GLD&&!__P,nw=performance.now();if(!ok||F.alQ!==o.ai){F.alQ=ok?o.ai:null;F.alQt=nw}}if(F.alQ!=null&&performance.now()-F.alQt>1200){F.alQ=null;S.nav=o.ai;syncNav();F.auto=true;F.al=0;F.alNav=-2;F.alCd=o.ai;syncBtns();ding(880,2);toast('自動降落開始：幫你降落在 '+AP[o.ai].name+'。動一下操縱桿就換你自己降落',5)}if(o.show!==olsLast){olsLast=o.show;$('ols').hidden=!o.show}if(o.show){const bl=$('olsBall');bl.style.setProperty('--y',(-o.dev*44)+'px');bl.classList.toggle('low',o.dev<-.6);$('olsTx').textContent=o.dev>.35?'太高':o.dev<-.35?'太低':o.lat<0?'往左一點':o.lat>0?'往右一點':'剛好'}}
+  {const o=olsDev();/* automatic landing chosen in the menu: once the plane is lined up with a runway and flying towards it, the autopilot takes over and lands there; moving the stick cancels it until the plane has left that airport */if(F.alCd!=null&&(F.onGround||Math.hypot(WD(F.p.x-AP[F.alCd].x),F.p.z-AP[F.alCd].z)>8000))F.alCd=null;{const ok=!spec.heli&&S.aLand&&o.show&&o.ai>=0&&!F.auto&&!F.atk&&!F.walk&&F.flew&&F.alCd!==o.ai&&S.mode!=='rings'&&!GLD&&!__P,nw=performance.now();if(!ok||F.alQ!==o.ai){F.alQ=ok?o.ai:null;F.alQt=nw}}if(F.alQ!=null&&performance.now()-F.alQt>1200){F.alQ=null;S.nav=o.ai;syncNav();F.auto=true;F.al=0;F.alNav=-2;F.alCd=o.ai;syncBtns();ding(880,2);toast('自動降落開始：幫你降落在 '+AP[o.ai].name+'。動一下操縱桿就換你自己降落',5)}if(o.show!==olsLast){olsLast=o.show;$('ols').hidden=!o.show}if(o.show){const bl=$('olsBall');bl.style.setProperty('--y',(-o.dev*44)+'px');bl.classList.toggle('low',o.dev<-.6);$('olsTx').textContent=o.dev>.35?'太高':o.dev<-.35?'太低':o.lat<0?'往左一點':o.lat>0?'往右一點':'剛好'}}
   {const g=MAV[spec.id]&&(F.mav||0)>0&&!F.onGround&&S.state==='fly'?mavSeek():null,ge=$('glock');let gv=false;if(g){tp2.copy(g.pos);tp2.y+=g.air?0:4;tp2.project(camera);if(tp2.z<1&&Math.abs(tp2.x)<1&&Math.abs(tp2.y)<1){gv=true;ge.style.transform=`translate(${((tp2.x+1)/2*innerWidth).toFixed(0)}px,${((1-tp2.y)/2*innerHeight).toFixed(0)}px)`;$('glockTx').textContent='小牛鎖定 '+(g.d/1000).toFixed(1)+'km'}}if(ge.hidden===gv)ge.hidden=!gv}
   {const sk=plane.armed&&((F.msl||0)>0||(F.aim||0)>0)&&!F.onGround?seekTarget():null,el=$('lock'),zn=$('zone');let vis=false;
     if(sk){const inz=sk.dot>.9877&&sk.d<10000;if(F.lkE!==sk.e){F.lkE=sk.e;F.lkT=0;F.locked=false}
@@ -3803,14 +3879,15 @@ function hudTick(dt){
   {let wl='';if(F.walk){const np=nearPlane();wl=np?'上機：'+np.spec.name:'走路中'}else if(F.onGround&&F.v<1&&F.cat!==2)wl='下機走路';if(F.v>8)F.wkMv=true;if(wl!==walkLast){if(wl==='下機走路'&&F.wkMv&&!F.wkHint){F.wkHint=true;setTimeout(()=>{if(S.state==='fly'&&!F.walk&&F.onGround&&F.v<1)toast(SEA?'飛機停好了！按上面橘色的「下機走路」，可以坐橡皮艇到碼頭走路':'飛機停好了！按上面橘色的「下機走路」，就可以下飛機到處走',5)},4500)}walkLast=wl;const el=$('walkBtn');el.hidden=!wl;el.textContent=wl;el.disabled=wl==='走路中'}}
   {const pe=$('pip'),sh=!!GUNA[spec.id]&&!F.onGround;let pv=false;if(sh){tv.copy(F.p).addScaledVector(fwd,900);tv.y-=5;tv.project(camera);if(tv.z<1){pv=true;pe.style.transform=`translate(${(tv.x*.5+.5)*window.innerWidth}px,${(-tv.y*.5+.5)*window.innerHeight}px)`}}pe.hidden=!pv}
   {const be=$('bpip');let bv=false;if(ccip.visible){tv.copy(ccip.position).project(camera);if(tv.z<1){bv=true;const ox=clamp(tv.x,-.9,.9),oy=clamp(tv.y,-.42,.8),off=ox!==tv.x||oy!==tv.y;be.style.transform=`translate(${(ox*.5+.5)*window.innerWidth}px,${(-oy*.5+.5)*window.innerHeight}px)`;
-      if(be.className!==(off?'off':''))be.className=off?'off':'';$('bpipTx').textContent=Math.round(Math.hypot(ccip.position.x-F.p.x,ccip.position.z-F.p.z))+' m'}}be.hidden=!bv}
+      if(be.className!==(off?'off':''))be.className=off?'off':'';$('bpipTx').textContent=Math.round(Math.hypot(WD(ccip.position.x-F.p.x),ccip.position.z-F.p.z))+' m'}}be.hidden=!bv}
   if(w!==warnLast){warnLast=w;const el=$('warn');el.hidden=!w;if(w){el.textContent='';const b=document.createElement('b');b.textContent=WCODE[w]||'CAUTION';el.appendChild(b);el.appendChild(document.createTextNode(w))}}
   {const hv=S.cam===2||S.hud;hc.hidden=!hv;if(hv)drawHud(Math.asin(clamp(fwd.y,-1,1)),Math.atan2(-rgt.y,up.y),h*180/PI)}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').hidden=true}
-  if(S.mode==='rings'&&rings[F.ring])showTarget(rings[F.ring].position);
+  if(TF.mk)showTarget(TF.mk,TFL('轉機停機坪','Transfer apron'));
+  else if(S.mode==='rings'&&rings[F.ring])showTarget(rings[F.ring].position);
   else if(S.mode==='show'&&F.show===2&&!F.onGround){const a=AP[S.ap];showTarget(tv2.set(a.x,a.elev+60,a.z),'從這裡低低飛過')}
   else if(S.mode==='acro'&&F.acS===2&&OPP.on&&OPP.s>0)showTarget(OPP.m.root.position,'隊友對衝 '+(OPP.s/1000).toFixed(1)+' 公里');
-  else if(S.mode==='bomb'&&F.bm===1&&!F.onGround&&bombTgt()){const g=bombTgt().g.position;showTarget(tv2.set(g.x,g.y+12,g.z),'轟炸目標 '+(Math.hypot(g.x-F.p.x,g.z-F.p.z)/1000).toFixed(1)+' 公里')}
+  else if(S.mode==='bomb'&&F.bm===1&&!F.onGround&&bombTgt()){const g=bombTgt().g.position;showTarget(tv2.set(g.x,g.y+12,g.z),'轟炸目標 '+(Math.hypot(WD(g.x-F.p.x),g.z-F.p.z)/1000).toFixed(1)+' 公里')}
   else{const la=S.mode==='land'||(S.mode==='show'&&F.show>=5)||(S.mode==='bomb'&&F.bm>=2)||(S.mode==='acro'&&F.acS>=3)?AP[S.ap]:F.clr==='land'?F.clrAp:null;
     if(la&&!F.onGround){const off=la.len/2-Math.min(250,la.len*.3),dq=A2L(WA(2)-12,0),p1=la.deck?apWorld(la,dq[0],dq[1]):apWorld(la,0,off),p2=apWorld(la,0,-off),p=la.deck||Math.hypot(p1[0]-F.p.x,p1[1]-F.p.z)<Math.hypot(p2[0]-F.p.x,p2[1]-F.p.z)?p1:p2,
       hd=Math.hypot(p[0]-F.p.x,p[1]-F.p.z),gl=Math.atan2(F.p.y-s.gearH-la.elev,hd)*180/PI;
@@ -3822,8 +3899,8 @@ function frame(t){
   requestAnimationFrame(frame);if(window.__split){last=t;return}const rawDt=(t-last)/1000,dt=Math.min(.05,Math.max(0,rawDt));last=t;const pf0=performance.now();
   if(S.state==='fly'&&rawDt>0&&rawDt<.5)PF.f+=(rawDt*1000-PF.f)*.03;
   if(LOOK.boot&&++LOOK.n>45){/* a shader this device could not build leaves a black picture and no error: treat it the same way */let bad=false;try{for(const p of renderer.info.programs)if(p.diagnostics&&!p.diagnostics.runnable)bad=true}catch(e){}if(bad)LOOK.back();else{LOOK.boot=0;try{localStorage.removeItem('skycap:boot')}catch(e){}}}
-  cullTick();iceTick();roadTick(S.state==='pause'?0:dt);ruleTick();crewTick(S.state==='pause'?0:dt);envTick(S.state==='fly'?dt:0);shipTick(S.state==='fly'?dt:0);gateTick(S.state==='fly'?dt:0);coopTick(dt,t);navGuard();
-  if(MZ&&MZ.visible){MZ.userData.t-=dt;if(MZ.userData.t<=0||MZ.parent!==plane.root)MZ.visible=false}if(S.state==='fly'){F.gunOn=(F.gun||inp.keys.KeyN)&&!!GUNA[spec.id]&&(F.ammo||0)>0;if(F.gunOn){fireGun(dt);if(F.ammo%20===0)$('gun2St').textContent='剩 '+F.ammo}shotsTick(dt);if(S.mode!=='rings'){enemyTick(dt);if(S.state==='fly')enemyAtk(dt)}tankerTick(dt);step(dt/2);if(S.state==='fly')step(dt/2);for(const g of crates)g.rotation.y+=dt*.5}
+  cullTick();iceTick();roadTick(S.state==='pause'?0:dt);ruleTick();crewTick(S.state==='pause'?0:dt);envTick(S.state==='fly'?dt:0);shipTick(S.state==='fly'?dt:0);gateTick(S.state==='fly'?dt:0);tfTick(S.state==='fly'?dt:0);coopTick(dt,t);navGuard();
+  if(MZ&&MZ.visible){MZ.userData.t-=dt;if(MZ.userData.t<=0||MZ.parent!==plane.root)MZ.visible=false}if(S.state==='fly'){F.gunOn=(F.gun||inp.keys.KeyN)&&!!GUNA[spec.id]&&(F.ammo||0)>0;if(F.gunOn){fireGun(dt);if(F.ammo%20===0)$('gun2St').textContent='剩 '+F.ammo}shotsTick(dt);if(S.mode!=='rings'){enemyTick(dt);if(S.state==='fly')enemyAtk(dt)}tankerTick(dt);step(dt/2);if(S.state==='fly')step(dt/2);wrapX();for(const g of crates)g.rotation.y+=dt*.5}
   if(S.state==='load')return;
   plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);F.crab=(F.crab||0)+((S.state!=='fly'&&S.state!=='pause'?0:F.onGround?(F.crabG||0)*sstep(4,Math.max(12,(F.crabV||0)*.6),F.v):F.crabT||0)-(F.crab||0))*Math.min(1,dt*(F.onGround?4:1.5));if(Math.abs(F.crab)>.002)plane.root.quaternion.multiply(qAA(AY,F.crab));
   const spin=S.state==='menu'?.12:Math.max(F.eng&&F.fuel>0?.12:0,F.n);for(const p of plane.props){if(S.state!=='pause'&&spin>0)p.g.rotation.z+=dt*(p.rot?2+spin*24:6+spin*46);p.d.visible=spin>.3;p.g.visible=!!p.rot||spin<=.6}
@@ -3851,7 +3928,7 @@ function frame(t){
   camTick(dt,t);sky.position.set(camera.position.x,0,camera.position.z);
   if(S.state==='fly'){teamTick(dt);coachTick(dt);trailTick(dt);hudTick(dt)}else if(S.state==='menu'||S.state==='over')hc.hidden=true;
   for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const u=Math.min(1,f.t/f.d);f.m.scale.setScalar(lerp(f.s0,f.s1,Math.sqrt(u)));f.m.material.opacity=1-u;if(u>=1){scene.remove(f.m);fxs.splice(i,1)}}
-  audioTick();if(REAL){RL.tick(dt,rawDt);RL.render()}else{renderer.render(scene,camera);PF.d=renderer.info.render.calls}
+  audioTick();if(REAL){RL.tick(dt,rawDt);RL.render()}else{renderer.render(scene,camera);PF.d=renderer.info.render.calls;ghostPass()}
   if(BC.on&&S.state==='fly'){if(BC.shot){if(shots.indexOf(BC.shot)<0){BC.on=false}else{const bp=BC.shot.m.position,bv=tmp.copy(BC.shot.v).normalize();cam2.position.copy(bp).addScaledVector(bv,-55);cam2.position.y+=22;cam2.lookAt(bp);BC.tg.copy(bp)}}
     else{BC.hold-=dt;if(BC.cp)cam2.position.lerp(BC.cp,1-Math.exp(-dt*2.2));cam2.lookAt(BC.tg);if(BC.hold<=0)BC.on=false}
     const el=$('bcam');el.hidden=!BC.on;if(BC.on){const r=el.getBoundingClientRect(),H=window.innerHeight;cam2.aspect=r.width/r.height;cam2.updateProjectionMatrix();renderer.setViewport(r.left,H-r.bottom,r.width,r.height);renderer.setScissor(r.left,H-r.bottom,r.width,r.height);renderer.setScissorTest(true);
@@ -3859,7 +3936,7 @@ function frame(t){
   else if(!$('bcam').hidden)$('bcam').hidden=true;
   if(S.state==='fly')PF.c+=(performance.now()-pf0-PF.c)*.03;
 }
-window.__roadTick=d=>roadTick(d);window.__sky={get PASS(){return PASS},ROADS,planeBig,szBad,szTxt,landed,ICEL,iceRw,groundH,SEAB,SEA,RL,scene,sun,camera,ELV,THERM,apLocal,parked,roomAct,mavSeek,LANG,LNG,TR,get plane(){return plane},fireMav,MAV,OPP,oppTick,stuntGo,enemyAtk,emis,hitCheck,bombTgt,coachTick,CO,teamFire,groundH,apWorld,VL,teamMode,TEAM,teamCmd,teamTick,trailTick,GATES,gateTick,CVM,shipTick,shipPose,ROOMS,roomAt,nearAct,goHangar,GH,enterSplit,exitSplit,W,envTick,elevPress,ELV,walkH,elevTick,practice,balloons,DEST,blast,craters,parked,exitPlane,boardPlane,nearPlane,walkStep,toggleVtol,SITES,siteAt,fireMissile,enemies,enemyTick,shotsTick,fireGun,targets,dropBomb,shots,CV,toCat,S,F,PLANES,startFlight,setPlane,setThr,step,inp,AP,setTod,towerCall,toggleLight,TK,crates,tankerTick,FIRES};
+window.__roadTick=d=>roadTick(d);window.__sky={get PASS(){return PASS},get TF(){return TF},tfSheet,tfBuild,WD,ROADS,planeBig,szBad,szTxt,landed,ICEL,iceRw,groundH,SEAB,SEA,RL,scene,sun,camera,ELV,THERM,apLocal,parked,roomAct,mavSeek,LANG,LNG,TR,get plane(){return plane},fireMav,MAV,OPP,oppTick,stuntGo,enemyAtk,emis,hitCheck,bombTgt,coachTick,CO,teamFire,groundH,apWorld,VL,teamMode,TEAM,teamCmd,teamTick,trailTick,GATES,gateTick,CVM,shipTick,shipPose,ROOMS,roomAt,nearAct,goHangar,GH,enterSplit,exitSplit,W,envTick,elevPress,ELV,walkH,elevTick,practice,balloons,DEST,blast,craters,parked,exitPlane,boardPlane,nearPlane,walkStep,toggleVtol,SITES,siteAt,fireMissile,enemies,enemyTick,shotsTick,fireGun,targets,dropBomb,shots,CV,toCat,S,F,PLANES,startFlight,setPlane,setThr,step,inp,AP,setTod,towerCall,toggleLight,TK,crates,tankerTick,FIRES};
 if(LNR){for(const e of enemies)scene.remove(e.m.root);enemies.length=0}
 if(GAME!=='all'){const h=document.querySelector('.brand h1'),q=document.querySelector('.brand p');/* one game now: the mode is named on the button beside the title */if(h){if(CAPT)h.setAttribute('data-noi18n','');h.textContent=APPN()}if(q)q.textContent=HEL?'選一架武裝直升機，從機場或航空母艦垂直起飛，用飛彈和機砲打敵人。':GLD?'選一架滑翔機，讓絞盤把你拉上天，再找熱氣流越飛越高。':CARGO?'選一架貨機，把貨物載到世界各地。':SEA?'選一架水上飛機，從水上機場起飛，再降落回海面上。':SUE?'選一架蘇聯飛機。蘇-33、米格-29K、米格-29、蘇-27、蘇-35 和蘇-57 可以從航空母艦的滑躍甲板起飛、勾攔截索降落；其他飛機從陸地機場起飛。':CNE?(!SKI?'選殲-15、殲-35 或空警-600，在平甲板上彈射或滑跑起飛，再回到斜角跑道勾攔截索降落。':'選殲-15、殲-35 或空警-600，從船頭的滑躍甲板衝上天，再回到斜角跑道勾攔截索降落。'):OLD?'選一架螺旋槳戰機，從老航空母艦的甲板滑跑起飛。':GAME==='liner'?'選一架客機，載旅客飛到世界各地。':'選一架戰機，選一個任務，起飛。'}
 S.rwy=store.get('rwy',0)?1:0;S.guide=store.get('guide',true)!==false;S.to=TOM==='ski'?'em':TOM;S.steam=S.to==='steam';$('toBtn').addEventListener('click',()=>{const o=['ski','roll','steam','em'],v=o[(o.indexOf(SKI?'ski':S.to)+1)%4];try{localStorage.setItem('skycap:to:'+GAME,v)}catch(e){}window.name='skyto='+v+' skygame='+GAME+'/'+(DEFG||'one');if((v==='ski')!==SKI){$('toBtn').textContent='正在更換甲板…';/* come back to the settings sheet after the reload */try{if(!$('setSheet').hidden)sessionStorage.setItem('skycap:set','1')}catch(e){}setTimeout(()=>{try{location.reload()}catch(e){}},150);return}S.to=v;S.steam=v==='steam';syncOpts();ding(880);if(S.state==='menu'){setPlane(S.idx);placeOnRunway()}});$('seaBtn').addEventListener('click',()=>{S.sea=!S.sea;store.set('sea',S.sea);syncOpts();if(S.state==='menu'){placeOnRunway();S.snap=true}});
