@@ -1455,7 +1455,7 @@ function buildAirport(a){
   {const ZN=[],la=Math.min(al*1.2,a.len/2-al/2-110);/* each zone holds several pads (A1, A2 ...), every one a separate slab */
     if(!a.hard&&la>=70){slab(ax,0,aw,al);ZN.push(['B',0,al,[0],al]);const n=a.main?3:2,pl=(la-(n-1)*24)/n;for(const e of [-1,1]){const zc=e*(al/2+60+la/2),ps=[];for(let i=0;i<n;i++){const z=zc+(i-(n-1)/2)*(pl+24);slab(ax,z,aw,pl);ps.push(z)}slab(a.w/2+56,zc,10,la);ZN.push([e<0?'A':'C',zc,la,ps,pl])}}
     else{const pl=Math.min(60,(Math.min(a.len-80,al*1.7)-70)/6),pt=pl+14;for(const e of [-1,0,1]){const ps=[e*2*pt-pt/2,e*2*pt+pt/2];for(const z of ps)slab(ax,z,aw,pl);ZN.push(['ABC'[e+1],e*2*pt,pl+pt,ps,pl])}}
-    a.zones=ZN;for(const q of ZN){q[3].forEach((pz,pi)=>{const T=apronTex(q[0]+(q[3].length>1?pi+1:'')),sz=Math.min(30,q[4]*.42),lm=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz).rotateX(-PI/2),T.g);lm.position.set(a.hard?ax+aw/2-16:ax-aw/2+20,.45,pz);lm.rotation.y=-PI/2;g.add(lm)});
+    a.zones=ZN;a.gm=grey;for(const q of ZN){q[3].forEach((pz,pi)=>{const T=apronTex(q[0]+(q[3].length>1?pi+1:'')),sz=Math.min(30,q[4]*.42),lm=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz).rotateX(-PI/2),T.g);lm.position.set(a.hard?ax+aw/2-16:ax-aw/2+20,.45,pz);lm.rotation.y=-PI/2;g.add(lm)});
       const T=apronTex(q[0]),sx=ax+aw/2+5,sz2=q[1]-q[2]/2+7,po=new THREE.Mesh(new THREE.BoxGeometry(.6,8,.6),P(0x55606a));po.position.set(sx,4,sz2);g.add(po);const bd=new THREE.Mesh(new THREE.PlaneGeometry(9,5),T.s);bd.position.set(sx-.4,8.5,sz2);bd.rotation.y=-PI/2;g.add(bd)}}
   slab(a.w/2+30,al/2-30,62,26);slab(a.w/2+30,-al/2+30,62,26);
   {/* parallel taxiway on the right of the runway, with connectors and a yellow centreline */
@@ -3298,7 +3298,7 @@ function tfSync(){const b=$('tfBtn');if(!b)return;b.hidden=!tfCan();if(b.hidden)
 function tfKm(a,b){return Math.round(Math.hypot(WD(a.x-b.x),a.z-b.z)/1000)}
 function tfSheet(step){if(!plane)return;TF.pick=step;const from=step===1?AP[S.ap]:AP[tfIdx(TF.c.via)],g=$('tfGrid');
   $('tfH').textContent=step===1?TFL('轉機航班　第 1 步：去哪裡轉機？','Connecting flight · Step 1: where do you change planes?'):TFL('轉機航班　第 2 步：最後飛到哪裡？','Connecting flight · Step 2: where does the trip end?');
-  $('tfSub').textContent=step===1?TFL('從「'+tfNm(AP[S.ap])+'」出發。選一個機場當轉機站，那裡會有一塊藍色框框的「轉機停機坪」。','You leave from '+tfNm(AP[S.ap])+'. Pick the airport where you change planes; it gets a blue-framed transfer apron.'):TFL('在「'+tfNm(from)+'」轉機以後，要飛到哪裡？地球是圓的，往西飛也會繞到東邊。','After changing at '+tfNm(from)+', where to? The world is round: fly west and you come round to the east.');
+  $('tfSub').textContent=step===1?TFL('從「'+tfNm(AP[S.ap])+'」出發。選一個機場當轉機站，那裡會有一塊專用的「轉機停機坪」（T 區，藍色框框）。','You leave from '+tfNm(AP[S.ap])+'. Pick the airport where you change planes; it gets a transfer apron of its own (zone T, framed in blue).'):TFL('在「'+tfNm(from)+'」轉機以後，要飛到哪裡？地球是圓的，往西飛也會繞到東邊。','After changing at '+tfNm(from)+', where to? The world is round: fly west and you come round to the east.');
   $('tfOff').textContent=TFL('不要轉機','No connecting flight');$('tfBack').textContent=step===1?TFL('先不選','Not now'):TFL('回上一步','Back');g.innerHTML='';
   for(const r of REG){const L_=[];AP.forEach((a,i)=>{if(a.rg!==r[0]||!tfApOk(a,i)||(step===2&&a.name===TF.c.via))return;L_.push([a,i])});if(!L_.length)continue;const h=document.createElement('div');h.className='rg';h.textContent=LANG.v==='en'?TR(r[1]):r[1];g.appendChild(h);
     for(const q of L_){const c=document.createElement('button'),t=document.createElement('b'),d=document.createElement('small');t.textContent=tfNm(q[0]);d.textContent=tfKm(q[0],from)+TFL(' 公里',' km');c.append(t,d);if(q[0].name===(step===1?TF.c.via:TF.c.to)&&TF.c.on)c.className='on';
@@ -3306,21 +3306,39 @@ function tfSheet(step){if(!plane)return;TF.pick=step;const from=step===1?AP[S.ap
   g.scrollTop=0;show('tfSheet',true)}
 $('tfBtn').addEventListener('click',()=>tfSheet(1));$('tfOff').addEventListener('click',()=>{TF.c.on=false;store.set('tf',TF.c);show('tfSheet',false);tfSync()});
 $('tfBack').addEventListener('click',()=>{if(TF.pick===2)tfSheet(1);else show('tfSheet',false)});$('tfSheet').addEventListener('click',e=>{if(e.target===e.currentTarget)show('tfSheet',false)});
-/* the transfer apron: one ordinary apron pad of that airport, framed in blue, with 轉機 painted on the ground, a stop bar, corner lamps and a sign board */
-function tfBuild(ai){const a=AP[ai];if(a.tfS)return a.tfS;const g=apGroups[ai],aw=a.main?170:90,ax=a.apronX,pk=parked.filter(q=>q.ap===a).map(q=>apLocal(a,q.m.root.position.x,q.m.root.position.z));let best=null,bs=-1;
-  for(const q of a.zones||[['B',0,260,[0],260]])for(const pz of q[3]){const sx=Math.min(aw/2-10,34),sz=Math.min(q[4]/2-4,40),cx=ax-aw/2+sx+8;let d=400;for(const l of pk)d=Math.min(d,Math.hypot(l[0]-cx,l[1]-pz));const sc=d+(q[0]==='B'?0:60);if(sc>bs){bs=sc;best={cx,cz:pz,sx,sz}}}
-  const P_=best,G=new THREE.Group(),fm=c=>{const k=document.createElement('canvas');k.width=k.height=4;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,4,4);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k),transparent:true,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7})},bl=fm('#39b0ff'),yl=fm('#ffc93c'),bx=(w,d,x,z,m)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-PI/2),m);o.position.set(x,.46,z);G.add(o);return o};
+/* the transfer apron is a pad of its own: a fourth apron, zone T, laid in line with zones A, B and C beyond the last of them, joined to the parallel taxiway like the others,
+   with its own transfer hall behind it. The stand is framed in blue with 轉機 painted on the ground. (Only where an airfield has no room left does an ordinary pad get the markings.) */
+function tfBuild(ai){const a=AP[ai];if(a.tfS)return a.tfS;const g=apGroups[ai],aw=a.main?170:90,ax=a.apronX,HL=a.len/2,ZN=a.zones||[],G=new THREE.Group();let z0=1e9,z1=-1e9;
+  for(const q of ZN)for(const pz of q[3]){z0=Math.min(z0,pz-q[4]/2);z1=Math.max(z1,pz+q[4]/2)}if(!ZN.length){z0=-130;z1=130}
+  const gap=a.hard?30:60,lim=HL-(a.hard?64:70);let own=null;
+  for(const e of [1,-1]){const edge=e>0?z1:-z0;let far=lim;if(a.road&&e*a.road>edge)far=Math.min(far,e*a.road-60);if(a.beach&&e>0)far=Math.min(far,HL-120);const room=far-edge-gap;if(room>=76){const L=Math.min(room,a.main?190:a.hard?96:140);own={zc:e*(edge+gap+L/2),L,e};break}}
+  let P_;const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return new THREE.CanvasTexture(c)},
+    fm=c=>new THREE.MeshBasicMaterial({map:cv(4,4,x=>{x.fillStyle=c;x.fillRect(0,0,4,4)}),transparent:true,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7}),bl=fm('#39b0ff'),yl=fm('#ffc93c'),
+    bx=(w,d,x,z,m)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-PI/2),m);o.position.set(x,.46,z);G.add(o);return o},box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);G.add(o);return o};
+  let door;
+  if(own){const zc=own.zc,L=own.L,sl=(x,z,w,l)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,l).rotateX(-PI/2),a.gm||P(0x70767d,{shininess:3,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(x,.3,z);G.add(m)};
+    const cave=CAV.ai===ai;sl(ax,zc,aw,L);
+    const sx=Math.min(aw/2-12,38),sz=Math.min(L/2-9,44);P_={cx:ax-aw/2+sx+12,cz:zc,sx,sz};
+    if(cave){/* Hualien's taxiway is inside the mountain, so this pad is reached from zone C along a paved lane outside the rock */const x0=Math.max(ax,CAV.XR+26),zm=own.e*(Math.abs(zc)-L/2-gap/2);sl(x0,zm,34,gap+2);bx(.55,gap+L/2,x0,own.e*(Math.abs(zc)-L/4-gap/2),yl);P_.cx=Math.max(P_.cx,CAV.XR+sx+10)}
+    else{sl(a.w/2+56,zc,10,L);/* the strip that joins it to the taxiway */bx(P_.cx-sx-(a.w/2+59),.55,(a.w/2+59+P_.cx-sx)/2,zc,yl)/* yellow lead-in line from the taxiway */}
+    {const T=apronTex('T'),s2=Math.min(24,L*.3),lm=new THREE.Mesh(new THREE.PlaneGeometry(s2,s2).rotateX(-PI/2),T.g);lm.position.set(ax+aw/2-15,.45,zc+own.e*(L/2-s2/2-4));lm.rotation.y=-PI/2;G.add(lm);
+      const po=box(.6,8,.6,ax+aw/2+5,4,zc-L/2+7,P(0x55606a)),bd=new THREE.Mesh(new THREE.PlaneGeometry(9,5),T.s);bd.position.set(ax+aw/2+4.6,8.5,zc-L/2+7);bd.rotation.y=-PI/2;G.add(bd)}
+    /* the transfer hall: a low white building with a blue roof, a band of windows and a door on to the apron */
+    {const D=a.hard?14:22,W=Math.min(L-34,a.main?90:64),hx=ax+aw/2+9+D/2,hz=zc+(L>110?10:6);box(D,8,W,hx,4,hz,P(0xe9edf0));box(D+3,.9,W+3,hx,8.45,hz,P(0x2d6da3));box(.3,2.6,W-8,hx-D/2-.16,5.2,hz,new THREE.MeshBasicMaterial({color:0x6fb8e0}));box(.34,3.2,5,hx-D/2-.18,1.6,hz,P(0x22292f));
+      const sg=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(22,W-6),5.4),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:cv(512,128,x=>{x.fillStyle='#0f3f73';x.fillRect(0,0,512,128);x.strokeStyle='#7fd0ff';x.lineWidth=8;x.strokeRect(6,6,500,116);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 66px "Noto Sans TC",Arial,sans-serif';x.fillText('轉機大廳',170,66);x.font='900 34px Arial,sans-serif';x.fillStyle='#7fd0ff';x.fillText('TRANSFER',390,68)})}));
+      sg.position.set(hx-D/2-.3,11.6,hz);sg.rotation.y=-PI/2;G.add(sg);box(.5,4,.5,hx-D/2-.3,9.6,hz-6,P(0x55606a));box(.5,4,.5,hx-D/2-.3,9.6,hz+6,P(0x55606a));door=[hx-D/2-2,hz]}}
+  else{const pk=parked.filter(q=>q.ap===a).map(q=>apLocal(a,q.m.root.position.x,q.m.root.position.z));let bs=-1;
+    for(const q of ZN.length?ZN:[['B',0,260,[0],260]])for(const pz of q[3]){const sx=Math.min(aw/2-10,34),sz=Math.min(q[4]/2-4,40),cx=ax-aw/2+sx+8;let d=400;for(const l of pk)d=Math.min(d,Math.hypot(l[0]-cx,l[1]-pz));const sc=d+(q[0]==='B'?0:60);if(sc>bs){bs=sc;P_={cx,cz:pz,sx,sz}}}
+    door=[ax+aw/2+12,P_.cz];const po=box(.8,11,.8,P_.cx+P_.sx+4,5.5,P_.cz-P_.sz-3,P(0x55606a))}
   bx(P_.sx*2+2,2,P_.cx,P_.cz-P_.sz,bl);bx(P_.sx*2+2,2,P_.cx,P_.cz+P_.sz,bl);bx(2,P_.sz*2,P_.cx-P_.sx,P_.cz,bl);bx(2,P_.sz*2,P_.cx+P_.sx,P_.cz,bl);bx(P_.sx*1.5,.5,P_.cx,P_.cz,yl);bx(.7,12,P_.cx+P_.sx*.55,P_.cz,yl);
   for(const ex of [-1,1])for(const ez of [-1,1]){const lp=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),bl);lp.position.set(P_.cx+ex*P_.sx,1,P_.cz+ez*P_.sz);G.add(lp)}
-  const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return new THREE.CanvasTexture(c)},
-    gt=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(30,P_.sz*.9)*2,Math.min(30,P_.sz*.9)).rotateX(-PI/2),new THREE.MeshBasicMaterial({transparent:true,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7,map:cv(256,128,x=>{x.fillStyle='#39b0ff';x.font='900 104px "Noto Sans TC",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('轉機',128,70)})}));
+  const ts=Math.min(30,P_.sz*.9),gt=new THREE.Mesh(new THREE.PlaneGeometry(ts*2,ts).rotateX(-PI/2),new THREE.MeshBasicMaterial({transparent:true,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7,map:cv(256,128,x=>{x.fillStyle='#39b0ff';x.font='900 104px "Noto Sans TC",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('轉機',128,70)})}));
   gt.position.set(P_.cx-P_.sx*.42,.47,P_.cz);gt.rotation.y=-PI/2;G.add(gt);
-  const po=new THREE.Mesh(new THREE.BoxGeometry(.8,11,.8),P(0x55606a));po.position.set(P_.cx+P_.sx+4,5.5,P_.cz-P_.sz-3);G.add(po);
-  const bd=new THREE.Mesh(new THREE.PlaneGeometry(17,7.6),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:cv(448,200,x=>{x.fillStyle='#0f3f73';x.fillRect(0,0,448,200);x.strokeStyle='#7fd0ff';x.lineWidth=10;x.strokeRect(8,8,432,184);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 84px "Noto Sans TC",Arial,sans-serif';x.fillText('轉機停機坪',224,82);x.font='900 40px Arial,sans-serif';x.fillStyle='#7fd0ff';x.fillText('TRANSFER',224,156)})}));
-  bd.position.set(P_.cx+P_.sx+3.5,11.5,P_.cz-P_.sz-3);bd.rotation.y=-PI/2;G.add(bd);
+  if(!own){const bd=new THREE.Mesh(new THREE.PlaneGeometry(17,7.6),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:cv(448,200,x=>{x.fillStyle='#0f3f73';x.fillRect(0,0,448,200);x.strokeStyle='#7fd0ff';x.lineWidth=10;x.strokeRect(8,8,432,184);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 84px "Noto Sans TC",Arial,sans-serif';x.fillText('轉機停機坪',224,82);x.font='900 40px Arial,sans-serif';x.fillStyle='#7fd0ff';x.fillText('TRANSFER',224,156)})}));
+    bd.position.set(P_.cx+P_.sx+3.5,11.5,P_.cz-P_.sz-3);bd.rotation.y=-PI/2;G.add(bd)}
   const fg=CARGO?new THREE.BoxGeometry(1,1,1).translate(0,.5,0):new THREE.CylinderGeometry(.24,.3,1.7,8).translate(0,.85,0),cols=CARGO?[0xb98a4e,0xa87840,0xc89a5c,0x2d6da3]:[0xd8402f,0x2d6da3,0xffc93c,0x63d99a,0xff8a1f,0x7b2d8e,0xf4f4f0,0x16a085],figs=[];
   for(let i=0;i<12;i++){const m=new THREE.Mesh(fg,P(cols[i%cols.length]));m.visible=false;m.scale.setScalar(1.25);G.add(m);figs.push(m)}
-  g.add(G);const w=apWorld(a,P_.cx,P_.cz);return a.tfS={P:P_,figs,wp:V(w[0],a.elev+14,w[1]),term:[ax+aw/2+12,P_.cz]}}
+  g.add(G);const w=apWorld(a,P_.cx,P_.cz);return a.tfS={P:P_,figs,own:!!own,wp:V(w[0],a.elev+14,w[1]),term:door}}
 function tfStart(){TF.mk=null;TF.st=0;TF.msg=0;TF.hint=0;if(TF.figs)for(const m of TF.figs)m.visible=false;TF.on=S.mode==='free'&&tfOk();if(!TF.on)return;TF.via=tfIdx(TF.c.via);TF.to=tfIdx(TF.c.to);TF.st=1;TF.msg=5.5;const s_=tfBuild(TF.via);TF.pad=s_;TF.figs=s_.figs;S.nav=TF.via;syncNav()}
 function tfSay(t,sec){toast(t,sec||6);sayZh(t,1.1,1.05)}
 function tfTick(dt){TF.mk=null;if(!TF.on||!dt||S.state!=='fly')return;
