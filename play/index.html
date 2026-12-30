@@ -2176,7 +2176,7 @@ if(SKI)for(const p of PLANES)if(CNEP.includes(p.id)||SUP.includes(p.id))p.desc=p
     fin:{h:2.5,root:2.3,tip:1.5,sweep:.8,y:1.2,z:6.1,twin:2.9,cant:0},
     rotors:[{x:7.3,y:1.95,z:-1.85,R:5.8,n:3,tilt:1},{x:-7.3,y:1.95,z:-1.85,R:5.8,n:3,tilt:1}],
     gear:{r:.34,retract:true,legs:[[0,-.9,-5.6],[1.45,-.95,.8],[-1.45,-.95,.8]]},gearH:1.95,vmax:140,rr:1.4,eye:[.6,-6.4],span:25.8})}
-const ALLP=PLANES.slice();if(GAME!=='all')for(let i=PLANES.length-1;i>=0;i--)if(HEL?!HELP.includes(PLANES[i].id):HELP.includes(PLANES[i].id)||LINERS.includes(PLANES[i].id)!==LNR||(GAME==='fighter'&&(PLANES[i].id==='b52'||W3.includes(PLANES[i].id)||CNEP.includes(PLANES[i].id)||SUP.includes(PLANES[i].id)))||(OLD&&!(SEA?SEAP:GLD?GLDP:CNE?CNEP:OLDP).includes(PLANES[i].id))||(CARGO&&!CARGOP.includes(PLANES[i].id))||(CNE&&!CNEP.includes(PLANES[i].id))||(SUE&&!SUP.includes(PLANES[i].id)))PLANES.splice(i,1);
+const ALLP=PLANES.slice();if(GAME!=='all')for(let i=PLANES.length-1;i>=0;i--)if(HEL?!HELP.includes(PLANES[i].id):(HELP.includes(PLANES[i].id)&&!(GAME==='fighter'&&PLANES[i].id==='osprey'))||LINERS.includes(PLANES[i].id)!==LNR||(GAME==='fighter'&&(PLANES[i].id==='b52'||W3.includes(PLANES[i].id)||CNEP.includes(PLANES[i].id)||SUP.includes(PLANES[i].id)))||(OLD&&!(SEA?SEAP:GLD?GLDP:CNE?CNEP:OLDP).includes(PLANES[i].id))||(CARGO&&!CARGOP.includes(PLANES[i].id))||(CNE&&!CNEP.includes(PLANES[i].id))||(SUE&&!SUP.includes(PLANES[i].id)))PLANES.splice(i,1);
 for(const id of ['lark','kestrel','wave','gull','whale','giant','md11']){const k=PLANES.findIndex(p=>p.id===id);if(k>=0)PLANES.splice(k,1)}
 
 const LIVC={};function livery(s){return LIVC[s.id]||(LIVC[s.id]=livery0(s))}
