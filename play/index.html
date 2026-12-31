@@ -1660,7 +1660,7 @@ function railTick(dt){const R=RAIL;if(!R||!R.g)return;const c=camera.position;R.
   const k=1+.12*Math.sin(railT*3.2);for(const r of R.pads){r.scale.set(k,1,k);r.material.opacity=.55+.4*Math.abs(Math.sin(railT*1.6))}
   /* first time the pilot comes near a station on foot or taxiing: say what the glowing spot is for */
   if(S.state==='fly'&&(F.walk||F.onGround)&&dt>0){const px=F.walk?F.wp.x:F.p.x,pz=F.walk?F.wp.z:F.p.z;let ni=-1;for(const st of R.ST)if(Math.hypot(px-st.pad[0],pz-st.pad[2])<170){ni=st.i;break}
-    if(ni>=0&&R.hint!==ni){R.hint=ni;toast('前面是高鐵'+R.ST[ni].n+'站。'+(F.walk?'走到門口亮亮的橘色圓圈，就可以進站開高鐵':'把飛機停好，下機走到門口亮亮的橘色圓圈，就可以進站開高鐵'),6)}if(ni<0&&R.hint>=0&&!R.ST.some(st=>Math.hypot(px-st.pad[0],pz-st.pad[2])<260))R.hint=-1}}
+    if(ni>=0&&R.hint!==ni){R.hint=ni;toast('前面是高鐵'+R.ST[ni].n+'站。'+(F.walk?'走到門口亮亮的橘色圓圈，就可以進站搭高鐵，也可以自己開':'把飛機停好，下機走到門口亮亮的橘色圓圈，就可以進站搭高鐵，也可以自己開'),6)}if(ni<0&&R.hint>=0&&!R.ST.some(st=>Math.hypot(px-st.pad[0],pz-st.pad[2])<260))R.hint=-1}}
 function railNear(){if(!RAIL||!F.walk)return -1;for(const st of RAIL.ST)if(Math.hypot(F.wp.x-st.pad[0],F.wp.z-st.pad[2])<6.5&&Math.abs(F.wp.y-st.pad[1])<4)return st.i;return -1}
 function railGo(i){const st=RAIL.ST[i];if(F.car)carOut();if(!RAILOK){toast('這個版本只能看高鐵。要進站開高鐵，請從「飛機遊戲」合集或手機上的 App 進來',6);return}
   const d={v:1,from:i,m:GAME,pl:spec.id,p:[F.p.x,F.p.y,F.p.z],h:F.hdg,ap:S.ap,hm:S.home||null,t:Date.now()};try{localStorage.setItem('skycap:rail',JSON.stringify(d));store.set('live',null)}catch(e){}

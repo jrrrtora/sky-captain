@@ -147,6 +147,28 @@ th{color:var(--muted);font-weight:500}
   .chip b{font-size:15px}
   .gauge{width:132px}
 }
+/* riding as a passenger: the driver's desk goes away, a window frame and an in-car display take its place */
+body.ride .console{display:none}
+body.ride .hud .chip:nth-child(n+3){display:none}
+body.ride .toast{bottom:auto;top:62px}
+body.ride #b3d{display:none}
+body.ride .hud{z-index:4}
+@media (max-height:520px){#winF i{top:50px;bottom:66px;left:4%;right:4%;border-radius:26px}#winF u{height:12px}#rideBar{bottom:4px}#rideCard{bottom:64px}}
+#winF{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden}
+body.winv #winF{display:block}
+#winF i{position:absolute;left:6%;right:6%;top:60px;bottom:104px;border-radius:38px;box-shadow:0 0 0 3000px #d8dbd3,inset 0 0 0 7px #a9aea6,inset 0 0 0 9px #7d837c,inset 0 0 26px rgba(0,0,0,.4)}
+#winF u{position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(#b9bdb4,#9ea39b)}
+#rideBar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));display:flex;gap:8px;align-items:stretch;z-index:5}
+#rideLed{flex:1;min-width:0;background:#0b0d0c;border:2px solid #2b302c;border-radius:8px;padding:6px 12px;color:#ffb21e;font-family:var(--f-display);line-height:1.25;text-shadow:0 0 6px rgba(255,160,0,.55);overflow:hidden}
+#rideLed b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rideLed small{display:block;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rideBar button{flex:none;min-width:74px;min-height:52px;border-radius:8px;border:1px solid var(--line);background:rgba(9,15,19,.88);color:var(--fg);font-size:14px;font-weight:700;padding:4px 10px}
+#rideCard{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);width:min(520px,calc(100% - 20px));background:rgba(12,19,24,.95);border:1px solid var(--line);border-radius:12px;padding:14px 16px;z-index:6}
+#rideCard h2{font-size:20px;margin:0 0 4px}
+#rideCard p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+#rideCard div{display:flex;flex-wrap:wrap;gap:8px}
+#rideCard .go{flex:1 1 130px;min-height:48px;padding:8px 12px}
+.sel{font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line);max-width:100%}
 </style>
 
 <div class="app">
@@ -166,6 +188,9 @@ th{color:var(--muted);font-weight:500}
       <button id="mute" type="button">聲音 開</button>
       <button id="bWorld" type="button" hidden>出站回世界</button>
     </div>
+    <div id="winF"><i></i><u></u></div>
+    <div id="rideBar" hidden><div id="rideLed"></div><button type="button" id="rideView">換邊看</button><button type="button" id="rideFF">快轉 ×1</button></div>
+    <div id="rideCard" hidden></div>
     <div class="toast off" id="toast"></div>
     <div class="card" id="card" hidden></div>
     <div class="overlay" id="title">
@@ -173,6 +198,7 @@ th{color:var(--muted);font-weight:500}
         <div id="tBody">
         <h1>台灣鐵道駕駛艙</h1>
         <p class="sub" id="wHint" hidden></p>
+        <p class="sub hsrOnly" id="rideRow">🎫 當乘客　坐到 <select id="rideTo" class="sel"></select>　<select id="rideStop" class="sel"><option value="0">直達（中間的站不停）</option><option value="1">每一站都停</option></select></p>
         <p class="sub"><label for="mode">車種　　</label><select id="mode" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"><option value="hsr">高鐵（可選車種）</option><option value="tra">台鐵（可選車種與山線／海線）</option></select></p>
         <p class="sub"><label for="ttype">列車　　</label><select id="ttype" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"></select></p>
         <p class="sub traOnly" hidden><label for="route">路線　　</label><select id="route" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"><option value="mt">山線（經苗栗、豐原、台中）</option><option value="sea">海線（經通霄、大甲、沙鹿）</option></select></p>
@@ -187,6 +213,7 @@ th{color:var(--muted);font-weight:500}
           <dt>O / C</dt><dd>開門 / 關門，停妥在停車標 ±10 m 內才能開門</dd>
           <dt>X</dt><dd>在前方道岔切換軌道；對向列車會自動開進分岔的待避線</dd>
           <dt>P</dt><dd>選擇下一站「停靠」或「過站不停」；過站時走中間的通過線，不用減速</dd>
+          <dt>搭車</dt><dd>不想自己開，可以選「坐到哪一站」再按「搭車當乘客」：列車自己開，你坐在窗邊看風景，到站再下車</dd>
           <dt>V</dt><dd>切換視角：駕駛艙／車外。開門時會自動切到月台，看乘客上下車</dd>
           <dt>當人</dt><dd>列車停在月台時按「當人」可以下車走路：W/S 或 ▲▼ 前後走，A/D 或 ⟲⟳ 轉身。爬樓梯上去是車站大廳（閘門、售票機），走出車站有你的車（E 或 🚗 上下車）和兩層樓的家</dd>
           <dt>空白鍵</dt><dd>緊急煞車</dd>
@@ -195,7 +222,7 @@ th{color:var(--muted);font-weight:500}
         <p class="sub">紅色指標是 <span id="sysTip">ATC</span> 容許速度，超過 5 km/h 會被強制煞車並扣分。進站前先收煞車再停，乘客才不會前傾。</p>
         </details>
         </div>
-        <div id="tFoot"><button class="go" id="start" type="button">進入駕駛艙</button><button class="go" id="tWorld" type="button" hidden style="background:var(--panel-2);color:var(--fg);border:1px solid var(--line)">不搭了，回世界</button></div>
+        <div id="tFoot"><button class="go hsrOnly" id="ride" type="button">🎫 搭車當乘客</button><button class="go" id="start" type="button">進入駕駛艙（自己開）</button><button class="go" id="tWorld" type="button" hidden style="background:var(--panel-2);color:var(--fg);border:1px solid var(--line)">不搭了，回世界</button></div>
       </div>
     </div>
     <div class="overlay" id="mapOv" hidden><div class="sheet"><div id="gmap"></div><button class="go" id="mapClose" type="button">回到駕駛艙</button></div></div>
@@ -413,7 +440,7 @@ function openDoors(){
   const d=distToStop();
   if(Math.abs(d)>10){toast(d>0?'還沒對準月台，離停車標 '+d.toFixed(1)+' m':'未對準月台');return;}
   S.door='opening';S.phase='dwell';S.stIdx=S.target;beep(880,.12);setTimeout(()=>beep(660,.18),150);
-  scoreLeg(d);
+  if(S.ride)rideStop();else scoreLeg(d);
 }
 function closeDoors(){
   if(S.phase!=='dwell'||S.door!=='open')return;
@@ -425,6 +452,44 @@ function emergency(){
   if(S.phase!=='run'||S.v<=0||S.eb)return;
   S.eb=true;setLever('thr',0);setLever('brk',100);S.comfort=Math.max(0,S.comfort-30);toast('緊急煞車');beep(300,.5);
 }
+/* ---------- Riding as a passenger: the train drives itself to the station that was picked ---------- */
+let FF=1,ATCN=0;
+function rideFill(){const e=$('rideTo');try{if(!e||!HSRN)return;}catch(x){return;}const o=$('from').selectedOptions[0],fn=o?STN[+o.value].n:STN[0].n,nx=o?STN[+o.value+1].n:'',keep=e.value;
+  e.innerHTML=HSRN.filter(n=>n!==fn).map(n=>'<option value="'+n+'">高鐵'+n+'站</option>').join('');e.value=keep&&keep!==fn&&HSRN.includes(keep)?keep:nx;if(!e.value&&e.options.length)e.selectedIndex=0;}
+function rideStart(){const o=$('from').selectedOptions[0],fn=STN[+o.value].n,tn=$('rideTo').value,a=HSRN.indexOf(fn),b=HSRN.indexOf(tn),all=$('rideStop').value==='1';if(a<0||b<0||a===b)return;
+  const dn=b>a?0:1;if(DIRN!==dn){DIRN=dn;$('dirSel').value=String(dn);applyMode('hsr');}
+  START=STN.findIndex(q=>q.n===fn);reset();$('from').value=START;S.ride={to:STN.findIndex(q=>q.n===tn),all,T:0,done:false};FF=1;$('rideFF').textContent='快轉 ×1';
+  $('title').hidden=true;S.phase='dwell';initAudio();document.body.classList.add('ride');$('rideCard').hidden=true;if(R3&&R3.on)R3.setView(2);
+  toast('🎫 你上車了，坐在窗邊的位子。列車自己開往「'+tn+'」'+(all?'，每一站都會停':'，中間的站不停')+'。等一下就關門開車',6000);}
+function rideEnd(){S.ride=null;FF=1;document.body.classList.remove('ride','winv');$('rideBar').hidden=true;$('rideCard').hidden=true;if(R3)R3.setView(null);}
+function rideStop(){const R=S.ride,n=STN[S.stIdx].n;if(S.stIdx!==R.to)toast(n+'站到了。停一下讓乘客上下車，等一下繼續開往「'+STN[R.to].n+'」',5000);}
+function rideArrive(){const R=S.ride,n=STN[S.stIdx].n,last=S.stIdx===STN.length-1,c=$('rideCard');R.done=true;FF=1;$('rideFF').textContent='快轉 ×1';setLever('thr',0);
+  c.innerHTML='<h2>🚉 高鐵'+n+'站到了！</h2><p>車門開了，可以下車了。'+(WLD?'按「出站回世界」，你會從'+n+'站走出來。':'')+'</p><div>'+(WLD?'<button class="go" type="button" id="rcOut">出站回世界</button>':'')+
+    '<button class="go" type="button" id="rcMore" style="background:var(--panel-2);color:var(--fg);border:1px solid var(--line)">再搭一段</button>'+(last?'':'<button class="go" type="button" id="rcDrive" style="background:var(--panel-2);color:var(--fg);border:1px solid var(--line)">換我來開</button>')+'</div>';
+  c.hidden=false;if(WLD)$('rcOut').onclick=worldBack;
+  $('rcMore').onclick=()=>{const k=S.stIdx,end=k===STN.length-1;rideEnd();if(end){DIRN=DIRN?0:1;$('dirSel').value=String(DIRN);applyMode('hsr');}pickFrom(n);START=+$('from').value;reset();$('from').value=START;if(WLD&&HSRN.indexOf(n)>=0)WLD.from=HSRN.indexOf(n);rideFill();$('title').hidden=false;};
+  if(!last)$('rcDrive').onclick=()=>{rideEnd();toast('換你開了！按「關門」後推油門出發',5000);};
+  beep(880,.12);setTimeout(()=>beep(1175,.2),160);}
+function rideTick(dt){const R=S.ride,walk=!!(R3&&R3.ped);
+  if(S.phase==='dwell'){if(S.stIdx===R.to){if(S.door==='open')rideArrive();return;}
+    if(S.door==='open'&&S.board>=1&&!walk){R.T+=dt;if(R.T>2.5){R.T=0;closeDoors();}}return;}
+  if(S.phase!=='run')return;
+  /* the next station is only set to 'pass' once the train is clear of the one it has just run through, or that station's own speed limit would come back */
+  const k=S.target;if(!R.all&&k!==R.to&&k<STN.length-1&&!S.passSel&&STZ[k]&&S.pos<STZ[k].c0-80&&!(S.flyK>=0&&S.pos<STN[S.flyK].s+340))S.passSel=true;
+  const d=distToStop(),stop=!S.passSel;
+  if(stop&&d<1.05){setLever('thr',0);setLever('brk',55);if(S.v<=0)openDoors();return;}
+  /* keep well under the signalled speed; into a station follow a gentle braking curve that ends in a slow roll up to the stop mark */
+  let vt=pattern(S.pos,.45)-2.2,ff=0;if(stop){const vb=Math.sqrt(2*.34*Math.max(0,d-6));if(vb<vt){vt=vb;ff=.34;}if(vt<.7){vt=.7;ff=0;}}
+  const e=vt-S.v;if(e>.2){setLever('brk',0);setLever('thr',clamp(e*45,stop&&d<40?3:6,stop&&d<40?12:100));}else if(e<-.1||ff){setLever('thr',0);setLever('brk',clamp(ff/B_MAX*100*(e<.1?1:0)-e*38,0,90));}else setLever('brk',0);}
+function rideHud(){const R=S.ride,on=!!R&&!(R3&&R3.ped),b=$('rideBar');if(b.hidden===on)b.hidden=!on;
+  const w=on&&R3&&R3.on&&(R3.view===2||R3.view===3);if(lastHud.winv!==w){lastHud.winv=w;document.body.classList.toggle('winv',!!w);}
+  if(!on)return;const v=R3&&R3.on?R3.view:-1;setTxt('rideView',v===2?'換邊看':v===3?'看駕駛艙':v===0?'看車外':'回窗邊');
+  const kmh=Math.round(S.v*KMH),run=S.phase==='run',t=STN[Math.min(S.target,STN.length-1)],to=STN[R.to];let a,e;
+  if(R.done){a='高鐵'+to.n+'站到了';e='We are now at '+to.e+'. Thank you for travelling with us.';}
+  else if(!run){a=STN[S.stIdx].n+'站　開往 '+to.n+(S.door==='closing'?'　車門關閉中':'　即將開車');e='This train is bound for '+to.e+'.';}
+  else if(S.passSel){a='通過 '+t.n+'（不停）　時速 '+kmh+' 公里';e='Passing '+t.e+'.  Destination: '+to.e+'.';}
+  else{const d=distToStop();a=(d<1500?'即將到達 ':'下一站 ')+t.n+'　時速 '+kmh+' 公里';e=(d<1500?'We will soon arrive at ':'Next station: ')+t.e+(S.target!==R.to?'.  Destination: '+to.e+'.':'.');}
+  setTxt('rideLed','<b>'+a+'</b><small>'+e+'</small>');}
 function startLeg(){S.legT=0;S.comfort=100;S.atcHits=0;S.fly=false;S.passSel=false;}
 const stopPts=e=>e<=.3?100:e<=1?100-(e-.3)/.7*10:e<=3?90-(e-1)/2*30:Math.max(0,60-(e-3)/7*60);
 const timePts=dl=>{const a=Math.abs(dl);return a<=5?100:Math.max(0,100-(a-5)*2.5);};
@@ -493,11 +558,13 @@ function applyMode(k){M=LINES[k];const tra=k==='tra',TS=tra?TTYPES:HTYPES;
   if(tra){M.c2=null;ROUTE=$('route').value;Object.assign(M,TTYPES[$('ttype').value]);M.names=traNames(ROUTE);}
   document.querySelectorAll('.traOnly').forEach(e=>e.hidden=!tra);document.querySelectorAll('.hsrOnly').forEach(e=>e.hidden=tra);$('bMap').hidden=!tra;buildLine();buildTT();GMAX=M.gmax;PL=M.pl;buildGauge();lastHud={};
   $('from').innerHTML=STN.slice(0,-1).map((s,i)=>'<option value="'+i+'">'+s.n+' '+s.e+'</option>').join('');
-  $('dest').textContent=STN[STN.length-1].n;$('lA').textContent=M.sys+' 煞車';$('sysTip').textContent=M.sys;START=0;reset();if(tra)$('tmap').innerHTML=mapSVG(false);if(R3)R3.rebuild();}
+  rideFill();$('dest').textContent=STN[STN.length-1].n;$('lA').textContent=M.sys+' 煞車';$('sysTip').textContent=M.sys;START=0;reset();if(tra)$('tmap').innerHTML=mapSVG(false);if(R3)R3.rebuild();}
 $('ttype').onchange=()=>applyMode($('mode').value);$('route').onchange=()=>applyMode('tra');
 $('bMap').onclick=()=>{if(S.phase==='title')return;$('gmap').innerHTML=mapSVG(true);$('mapOv').hidden=false;};
 $('mapClose').onclick=()=>{$('mapOv').hidden=true;};
 $('mode').onchange=()=>applyMode($('mode').value);
+$('ride').onclick=rideStart;$('rideView').onclick=()=>{if(R3&&R3.on)R3.toggleView();};$('from').addEventListener('change',rideFill);
+$('rideFF').onclick=()=>{FF=FF===1?3:FF===3?6:FF===6?10:1;$('rideFF').textContent='快轉 ×'+FF;};
 $('start').onclick=()=>{START=+$('from').value;reset();$('title').hidden=true;S.phase='dwell';initAudio();toast('按「關門」後推油門出發',5000);};
 
 /* ---------- link with the Sky Captain world ----------
@@ -506,7 +573,7 @@ $('start').onclick=()=>{START=+$('from').value;reset();$('title').hidden=true;S.
 const WQ=new URLSearchParams(location.search),HSRN=HN_S.map(a=>a[0]);let WLD=null;
 try{if(WQ.has('from'))WLD=JSON.parse(localStorage.getItem('skycap:rail')||'null');}catch(e){}
 function pickFrom(n){const i=STN.findIndex(q=>q.n===n);if(i>=0&&i<STN.length-1){$('from').value=i;return true;}return false;}
-$('dirSel').onchange=()=>{const o=$('from').selectedOptions[0],cur=o?STN[+o.value].n:null;DIRN=+$('dirSel').value;applyMode('hsr');if(cur)pickFrom(cur);};
+$('dirSel').onchange=()=>{const o=$('from').selectedOptions[0],cur=o?STN[+o.value].n:null;DIRN=+$('dirSel').value;applyMode('hsr');if(cur)pickFrom(cur);rideFill();};
 function worldBack(){if(!WLD)return;let n;
   if(S.phase==='title')n=HSRN[WLD.from];
   else{const st=inStation(S.pos);if(S.v>.3||!st){toast('列車在車站月台停好以後，才能出站回世界',3500);return;}n=st.n;}
@@ -516,8 +583,8 @@ function worldBack(){if(!WLD)return;let n;
 $('bWorld').onclick=worldBack;$('tWorld').onclick=worldBack;
 function worldInit(){if(!WLD)return;const f=Math.max(0,Math.min(HSRN.length-1,+WQ.get('from')||0));WLD.from=f;const n=HSRN[f];
   if(f===HSRN.length-1){DIRN=1;$('dirSel').value='1';applyMode('hsr');}
-  pickFrom(n);if(f===0||f===HSRN.length-1)$('dirSel').disabled=true;
-  $('wHint').textContent='你從小機長的世界走進「高鐵'+n+'站」。選好方向和列車，就可以進駕駛艙開車。開到別站停好以後，按畫面上面的「出站回世界」，就會從那一站走出來。';$('wHint').hidden=false;
+  pickFrom(n);$('rideTo').innerHTML='';rideFill();if(f===0||f===HSRN.length-1)$('dirSel').disabled=true;
+  $('wHint').textContent='你從小機長的世界走進「高鐵'+n+'站」。想搭車：選「坐到哪一站」，按「搭車當乘客」，列車會自己開。想自己開：選好方向和列車，按「進入駕駛艙」。到別站停好以後按「出站回世界」，就會從那一站走出來。';$('wHint').hidden=false;
   $('bWorld').hidden=false;$('tWorld').hidden=false;$('howTo').open=false;}
 
 /* ---------- Audio ---------- */
@@ -549,6 +616,7 @@ $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'聲音 關':'�
 /* ---------- Simulation ---------- */
 function step(dt){
   S.t+=dt;
+  if(S.ride&&!S.ride.done)rideTick(dt);
   PASSK=S.passSel?S.target:(S.flyK>=0&&S.pos<STN[S.flyK].s+320?S.flyK:-1);
   if(S.phase==='run'&&S.passSel&&!S.sw&&S.cx===0){const z=STZ[S.target];if(z&&S.pos<z.c0&&S.pos>z.c0-80)S.sw={c0:z.c0,from:0,to:-4.5,ret:z.c1};}
   for(const J of JN){if(!J.t&&S.phase==='run'&&S.pos>J.s-400&&S.pos<J.s){J.t=1;toast(J.dir>0?'前方竹南分岔點：本列車走'+(ROUTE==='mt'?'山線（左），海線往右分出':'海線（右），山線往左分出'):'前方與'+(ROUTE==='mt'?'海線':'山線')+'會合，即將到彰化',5000);}}
@@ -570,14 +638,14 @@ function step(dt){
   if(S.door==='opening'){S.doorT+=dt/2.5;if(S.doorT>=1){S.doorT=1;S.door='open';S.board=0;}}
   else if(S.door==='open'){if(S.board<1)S.board=Math.min(1,S.board+dt/12);}
   else if(S.door==='closing'){S.doorT-=dt/3;if(S.doorT<=0){S.doorT=0;S.door='closed';S.phase='run';S.target=S.stIdx+1;startLeg();$('card').hidden=true;}}
-  if(S.phase==='dwell'&&S.stIdx===STN.length-1&&S.door==='open'){S.finalT+=dt;if(S.finalT>3.5)showFinal();}
+  if(S.phase==='dwell'&&S.stIdx===STN.length-1&&S.door==='open'&&!S.ride){S.finalT+=dt;if(S.finalT>3.5)showFinal();}
   if(S.phase==='over'&&S.v<=0){S.finalT+=dt;if(S.finalT>2)showFinal();}
 
   const running=S.phase==='run'||S.phase==='over';
   // ATC
   const allow=pattern(S.pos,.6);
   if(running){
-    if(!S.atc&&S.v>allow+5/KMH){S.atc=true;S.atcHits++;toast(M.sys+' 強制煞車：超過容許速度');beep(1200,.25);}
+    if(!S.atc&&S.v>allow+5/KMH){S.atc=true;S.atcHits++;ATCN++;toast(M.sys+' 強制煞車：超過容許速度');beep(1200,.25);}
     else if(S.atc&&S.v<=allow-1/KMH)S.atc=false;
   }else S.atc=false;
   if(S.eb&&S.v<=0)S.eb=false;
@@ -645,7 +713,7 @@ function hud(){
   const nl=nextLim(S.pos);
   setTxt('gA',M.sys+' '+Math.round(al)+(nl&&nl[0]-S.pos<3000&&nl[1]<limAt(S.pos)*KMH?' ▸ '+nl[1]+' / '+Math.round(nl[0]-S.pos)+'m':''));
   const run=S.phase==='run'||S.phase==='over';
-  const ti=run?S.target:Math.min(S.stIdx+1,STN.length-1);
+  const ti=run?S.target:S.ride&&S.ride.done?S.stIdx:Math.min(S.stIdx+1,STN.length-1);
   setTxt('hSt',S.phase==='dwell'&&S.stIdx===STN.length-1?'終點 '+STN[S.stIdx].n:STN[ti].n+(run&&S.passSel?' <i>通過</i>':''));
   const d=STN[ti].s-S.pos,ad=Math.abs(d);
   setTxt('hD',(ad>=1000?(d/1000).toFixed(2)+'<i>km</i>':ad>=100?d.toFixed(0)+'<i>m</i>':ad>=10?d.toFixed(1)+'<i>m</i>':d.toFixed(2)+'<i>m</i>'));
@@ -655,6 +723,7 @@ function hud(){
   const pk=(S.pT||0)/1000,rk=(S.pR||0)/1000;
   $('pT').style.width=clamp(pk/(MASS*M.pm/1000)*50,0,50)+'%';$('pR').style.width=clamp(rk/16000*50,0,50)+'%';
   setTxt('pK',rk>50?'−'+Math.round(rk/10)*10+' kW':Math.round(pk/10)*10+' kW');
+  rideHud();
   setTxt('bPass',S.passSel?'下一站：過站不停':'下一站：停靠');
   setCls('lA','on',S.atc);setCls('lC','on',!!S.cut);setCls('lD','on',S.door!=='closed');
   setTxt('lD',S.door==='closed'?'車門 關':S.door==='open'?(S.board<1?'上下車中':'車門 開'):S.door==='opening'?'開門中':'關門中');
@@ -1225,7 +1294,7 @@ const R3=(function(){
       pr.way=[[d+(hash(sd+2)-.5)*2.5,3.6+hash(sd+6)*3.2,0],[s0-.8-hash(sd+7)*1.2,sx,0],[s0,sx,0],[s0+7,sx,SR],[s0+8.5,sx,SR],[s0+8.5,10.6,SR],[s0+4.05+((hash(sd+11)*5)|0)*1.1,13.6,SR],[s0+4.05+((hash(sd+11)*5)|0)*1.1,16.4,SR],[s0+8.5,22.6,SR],[s0+8.5,24.3,SR]];pr.wait=.2+hash(sd+5)*1.6+(i>=n?1.3:0);pr.m.visible=false;pr.g=null;actors.add(pr.m);alight.push(pr);}}
   function updPeople(dt,cxw,czw){
     if(S.door==='open'&&lastDoor==='opening'&&S.phase==='dwell')startBoarding();
-    if(S.door!==lastDoor){lastDoor=S.door;viewMan=null;}
+    if(S.door!==lastDoor){lastDoor=S.door;if(!S.ride)viewMan=null;}
     for(const g of chunks.values())for(const pr of g.userData.people){if(!pr.way||pr.gone)continue;if(walk(pr,dt)){pr.gone=true;pr.m.visible=false;pr.way=null;}else place(pr);}
     for(const g of chunks.values())for(const gt of g.userData.gates){let near=!!(ped&&ped.zone==='hall'&&Math.abs(ped.s-gt.s)<.5&&Math.abs(ped.X-GX)<1.9&&ped.st===gt.st&&(ped.X<GX+.8||ped.ticket||ped.paid));
       if(!near)for(const pr of alight)if(!pr.done&&pr.y>1&&Math.abs(pr.s-gt.s)<.5&&Math.abs(pr.X-GX)<1.7){near=true;break;}
@@ -1621,17 +1690,17 @@ void main(){vec3 n=normalize(d);float h=max(n.y,0.);
     for(const [k,g] of chunks){if(k<c0||k>c1){root.remove(g);g.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();});chunks.delete(k);}}
     for(let k=c0;k<=c1;k++){if(!chunks.has(k)){if(made>=(chunks.size<4?99:2))break;const g=buildChunk(k);chunks.set(k,g);root.add(g);made++;}}
     const dtA=Math.max(0,Math.min(.25,S.t-lastT));lastT=S.t;
-    const auto=(S.phase==='dwell'&&S.door!=='closed')?1:0,view=viewMan!=null?viewMan:auto,inSt=view===1&&!!inStation(S.pos);if(ped)updPed(dtA);const drv=ped&&ped.drive,ext=view===1||!!ped,cS=drv?car.s-Math.cos(car.h)*7:ped?ped.s:ext?S.pos+(inSt?16:-16):S.pos,cX=drv?car.X-Math.sin(car.h)*7:ped?ped.X:ext?S.cx+(inSt?6.3:9.5):S.cx,cY=drv?3:ped?(ped.abs?.12:1.27)+ped.y+1.5+ped.bob:ext?(inSt?4.3:5.2):CH;
+    const auto=(S.phase==='dwell'&&S.door!=='closed')?1:0,view=viewMan!=null?viewMan:auto,inSt=view===1&&!!inStation(S.pos);if(ped)updPed(dtA);const drv=ped&&ped.drive,ext=view===1||!!ped,win=!ped&&view>1,wsd=view===3?-1:1,cS=drv?car.s-Math.cos(car.h)*7:ped?ped.s:ext?S.pos+(inSt?16:-16):win?S.pos-36:S.pos,cX=drv?car.X-Math.sin(car.h)*7:ped?ped.X:ext?S.cx+(inSt?6.3:9.5):win?S.cx+wsd*1.2:S.cx,cY=drv?3:ped?(ped.abs?.12:1.27)+ped.y+1.5+ped.bob:ext?(inSt?4.3:5.2):win?2.5:CH;
     const a=at(cS),cxw=a[0]+Math.cos(a[2])*cX,czw=a[1]-Math.sin(a[2])*cX,ey=(ped&&ped.abs?0:elev(cS))+cY+(ext?0:Math.sin(S.t*14)*S.v/84*.012);
-    cab.visible=nose.visible=!ext;if(ext!==wasExt){wasExt=ext;cv3.parentNode.classList.toggle('x3',ext);}own.visible=ext;
+    cab.visible=nose.visible=!ext&&!win;if(ext!==wasExt){wasExt=ext;cv3.parentNode.classList.toggle('x3',ext);}own.visible=ext;
     hnd.forEach((h,i)=>{const v=(i?S.brk:S.thr)/100,z=1.22+.24*v;h.position.set(h.userData.x*cabT[0]*1.34,(-.80-1.4*(1.5-z))*cabT[1]*z,-z);h.rotation.x=.25-.5*v;});
     updPeople(dtA,cxw,czw);
     if(ext){const CL=M.carLen,tip=S.pos+2.5+M.nose,op=S.door!=='closed';own.children.forEach((m,i)=>{const sc=tip-(i+.5)*CL,p=at(sc);m.position.set(p[0]+Math.cos(p[2])*S.cx-cxw,elev(sc),p[1]-Math.sin(p[2])*S.cx-czw);m.rotation.y=p[2]+Math.PI;m.children[0].visible=op;});}
     for(const g of chunks.values()){g.position.set(g.userData.ox-cxw,0,g.userData.oz-czw);for(const m of g.userData.anim)m.rotation.z+=.012;}
-    const lS=drv?car.s+Math.cos(car.h)*5:ped?ped.s+Math.cos(ped.h)*8:ext?(inSt?S.pos-24:S.pos+30):S.pos+40,lX=drv?car.X+Math.sin(car.h)*5:ped?ped.X+Math.sin(ped.h)*8:ext?(inSt?S.cx+3.1:S.cx):S.cx;
+    const lS=drv?car.s+Math.cos(car.h)*5:ped?ped.s+Math.cos(ped.h)*8:ext?(inSt?S.pos-24:S.pos+30):win?cS+16:S.pos+40,lX=drv?car.X+Math.sin(car.h)*5:ped?ped.X+Math.sin(ped.h)*8:ext?(inSt?S.cx+3.1:S.cx):win?S.cx+wsd*30:S.cx;
     cam.position.set(0,ey,0);const la=at(lS),lx=la[0]+Math.cos(la[2])*lX-cxw,lz=la[1]-Math.sin(la[2])*lX-czw;
     if(carM){carM.visible=!!(car&&ped&&Math.abs(car.s-cS)<500);if(carM.visible){const p=at(car.s);carM.position.set(p[0]+Math.cos(p[2])*car.X-cxw,.08,p[1]-Math.sin(p[2])*car.X-czw);carM.rotation.y=p[2]+car.h;}}
-    cam.lookAt(lx,drv?1.2:ped?ey-.5:elev(lS)+(ext?(inSt?1.5:2):CH-.9),lz);
+    cam.lookAt(lx,drv?1.2:ped?ey-.5:win?ey-2.2:elev(lS)+(ext?(inSt?1.5:2):CH-.9),lz);
     sky.position.set(0,0,0);sky.material.uniforms.tm.value=S.t;
     ground.position.set(0,0,0);texGround.offset.set(((cxw/TILE)%1+1)%1,((-czw/TILE)%1+1)%1);
     const mk=mtK(S.pos);mt1.scale.y=1+1.6*mk;mt2.scale.y=1+3.2*mk;mt1.position.y=mt2.position.y=-30;
@@ -1645,7 +1714,7 @@ void main(){vec3 n=normalize(d);float h=max(n.y,0.);
         m.rotation.x=-Math.atan((elev(sm2+CL/2)-elev(sm2-CL/2))/CL);});}else train.visible=false;
     rn.render(scene,cam);
   }
-  return {render,rebuild,on:true,dom:cv3,rn,pedToggle,pedAct,pedBuy,get ped(){return ped;},get car(){return car;},pk,stairsOf,toggleView(){if(ped){pedExit('回到駕駛艙');return;}const auto=(S.phase==='dwell'&&S.door!=='closed')?1:0,cur=viewMan!=null?viewMan:auto;viewMan=cur?0:1;},get people(){let n=0,w=0;for(const g of chunks.values())for(const p of g.userData.people){n++;if(p.way)w++;}return {n,walking:w,alight:alight.length,shown:alight.filter(p=>p.m.visible).length};}};
+  return {render,rebuild,on:true,dom:cv3,rn,pedToggle,pedAct,pedBuy,get ped(){return ped;},get car(){return car;},pk,stairsOf,setView(v){viewMan=v;},get view(){return viewMan!=null?viewMan:(S.phase==='dwell'&&S.door!=='closed')?1:0;},toggleView(){if(ped){pedExit(S.ride?'回到座位':'回到駕駛艙');return;}if(S.ride){viewMan=viewMan===2?3:viewMan===3?0:viewMan===0?1:2;return;}const auto=(S.phase==='dwell'&&S.door!=='closed')?1:0,cur=viewMan!=null?viewMan:auto;viewMan=cur?0:1;},get people(){let n=0,w=0;for(const g of chunks.values())for(const p of g.userData.people){n++;if(p.way)w++;}return {n,walking:w,alight:alight.length,shown:alight.filter(p=>p.m.visible).length};}};
 })();
 
 if(R3){R3.dom.hidden=false;$('b3d').hidden=false;$('bView').hidden=false;$('bView').onclick=()=>R3.toggleView();$('bPed').hidden=false;$('bPed').onclick=()=>R3.pedToggle();$('b3d').onclick=()=>{R3.on=!R3.on;R3.dom.hidden=!R3.on;$('b3d').textContent=R3.on?'3D 開':'3D 關';};
@@ -1654,7 +1723,7 @@ if(R3){R3.dom.hidden=false;$('b3d').hidden=false;$('bView').hidden=false;$('bVie
 let last=0;
 function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
-  if(S.phase!=='title'&&S.phase!=='done'&&$('mapOv').hidden){const n=dt>.025?2:1;for(let i=0;i<n;i++)step(dt/n);}else S.t+=dt;
+  if(S.phase!=='title'&&S.phase!=='done'&&$('mapOv').hidden){const R=S.ride,m=R&&!R.done&&FF>1&&S.phase==='run'&&!(R3&&R3.ped)&&(S.passSel||distToStop()>700)&&S.v>8?FF:1,n=(dt>.025?2:1)*m;for(let i=0;i<n;i++)step(dt*m/n);}else S.t+=dt;
   if(S.allow===undefined)S.allow=pattern(S.pos,.6);
   if(R3&&R3.on){try{g.clearRect(0,0,W,H);R3.render();}catch(e){console.error(e);R3.on=false;R3.dom.hidden=true;$('b3d').hidden=true;}}else draw();
   hud();
@@ -1662,7 +1731,7 @@ function frame(ts){
 }
 function boot(){applyMode('hsr');worldInit();resize();requestAnimationFrame(frame);}
 if(innerHeight<760)$('howTo').open=false;
-window.__hsr={worldBack,TUN,get WLD(){return WLD;},get DIRN(){return DIRN;},inStation,R3,SWZ,STN,get S(){return S;},setLever,openDoors,closeDoors,TT,step};
+window.__hsr={get atcN(){return ATCN;},rideStart,get FF(){return FF;},worldBack,TUN,get WLD(){return WLD;},get DIRN(){return DIRN;},inStation,R3,SWZ,STN,get S(){return S;},setLever,openDoors,closeDoors,TT,step};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();
 })();
 </script>
