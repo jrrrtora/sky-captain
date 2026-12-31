@@ -66,6 +66,12 @@ button:focus-visible,.lv-track:focus-visible{outline:2px solid var(--door);outli
 .keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14px;margin:0 0 18px;line-height:1.5}
 .keys dt{font-family:var(--f-display);color:var(--power);white-space:nowrap}
 .keys dd{margin:0}
+/* the first screen: the choices scroll, the buttons that start the run always stay in sight */
+#title{overflow:hidden}#title .sheet{max-height:100%;display:flex;flex-direction:column;padding:0;overflow:hidden}
+#tBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 22px 6px}
+#tFoot{flex:none;display:flex;flex-wrap:wrap;gap:10px;padding:12px 22px 14px;border-top:1px solid var(--line);background:var(--panel)}#tFoot .go{flex:1 1 150px;min-height:48px}
+#howTo{margin:4px 0 10px}#howTo summary{cursor:pointer;color:var(--power);font-weight:700;font-size:15px;padding:8px 0}#howTo[open] summary{margin-bottom:8px}
+@media (max-height:520px){#tBody{padding:12px 16px 4px}#title .sheet h1{font-size:22px}#tFoot{padding:8px 16px 10px}#title .sub{margin-bottom:8px}}
 .go{background:var(--power);color:#1d1203;border:0;border-radius:8px;padding:12px 22px;font-weight:700;font-size:16px}
 .tbl-wrap{overflow-x:auto;margin:0 0 14px}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -164,8 +170,16 @@ th{color:var(--muted);font-weight:500}
     <div class="card" id="card" hidden></div>
     <div class="overlay" id="title">
       <div class="sheet">
+        <div id="tBody">
         <h1>台灣鐵道駕駛艙</h1>
         <p class="sub" id="wHint" hidden></p>
+        <p class="sub"><label for="mode">車種　　</label><select id="mode" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"><option value="hsr">高鐵（可選車種）</option><option value="tra">台鐵（可選車種與山線／海線）</option></select></p>
+        <p class="sub"><label for="ttype">列車　　</label><select id="ttype" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"></select></p>
+        <p class="sub traOnly" hidden><label for="route">路線　　</label><select id="route" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"><option value="mt">山線（經苗栗、豐原、台中）</option><option value="sea">海線（經通霄、大甲、沙鹿）</option></select></p>
+        <p class="sub hsrOnly"><label for="dirSel">方向　　</label><select id="dirSel" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"><option value="0">南下（往左營）</option><option value="1">北上（往南港）</option></select></p>
+        <p class="sub"><label for="from">出發站　</label><select id="from" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"></select>　開往<span id="dest">左營</span></p>
+        <div id="tmap" class="traOnly" hidden></div>
+        <details id="howTo" open><summary>怎麼開？按這裡看說明</summary>
         <p class="sub">可以選擇開高鐵（南港到左營）或台鐵（南港到高雄）。台鐵可以選要開哪一種列車，台中那一段可以選走山線或海線。全電力驅動，25 kV 架空線供電，靠左行駛。把列車準點、平穩、精準地停在停車標上。（非官方作品，站間距離已縮短）</p>
         <dl class="keys">
           <dt>W / S</dt><dd>油門（電門）加 / 減，點一下 1%，按住連續</dd>
@@ -179,13 +193,9 @@ th{color:var(--muted);font-weight:500}
           <dt>觸控</dt><dd>拖曳兩側拉桿，或用 ＋ − 微調</dd>
         </dl>
         <p class="sub">紅色指標是 <span id="sysTip">ATC</span> 容許速度，超過 5 km/h 會被強制煞車並扣分。進站前先收煞車再停，乘客才不會前傾。</p>
-        <p class="sub"><label for="mode">車種　　</label><select id="mode" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"><option value="hsr">高鐵（可選車種）</option><option value="tra">台鐵（可選車種與山線／海線）</option></select></p>
-        <p class="sub"><label for="ttype">列車　　</label><select id="ttype" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"></select></p>
-        <p class="sub traOnly" hidden><label for="route">路線　　</label><select id="route" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"><option value="mt">山線（經苗栗、豐原、台中）</option><option value="sea">海線（經通霄、大甲、沙鹿）</option></select></p>
-        <p class="sub hsrOnly"><label for="dirSel">方向　　</label><select id="dirSel" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"><option value="0">南下（往左營）</option><option value="1">北上（往南港）</option></select></p>
-        <p class="sub"><label for="from">出發站　</label><select id="from" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)"></select>　開往<span id="dest">左營</span></p>
-        <div id="tmap" class="traOnly" hidden></div>
-        <button class="go" id="start" type="button">進入駕駛艙</button><button class="go" id="tWorld" type="button" hidden style="margin-left:10px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)">不搭了，回世界</button>
+        </details>
+        </div>
+        <div id="tFoot"><button class="go" id="start" type="button">進入駕駛艙</button><button class="go" id="tWorld" type="button" hidden style="background:var(--panel-2);color:var(--fg);border:1px solid var(--line)">不搭了，回世界</button></div>
       </div>
     </div>
     <div class="overlay" id="mapOv" hidden><div class="sheet"><div id="gmap"></div><button class="go" id="mapClose" type="button">回到駕駛艙</button></div></div>
@@ -508,7 +518,7 @@ function worldInit(){if(!WLD)return;const f=Math.max(0,Math.min(HSRN.length-1,+W
   if(f===HSRN.length-1){DIRN=1;$('dirSel').value='1';applyMode('hsr');}
   pickFrom(n);if(f===0||f===HSRN.length-1)$('dirSel').disabled=true;
   $('wHint').textContent='你從小機長的世界走進「高鐵'+n+'站」。選好方向和列車，就可以進駕駛艙開車。開到別站停好以後，按畫面上面的「出站回世界」，就會從那一站走出來。';$('wHint').hidden=false;
-  $('bWorld').hidden=false;$('tWorld').hidden=false;}
+  $('bWorld').hidden=false;$('tWorld').hidden=false;$('howTo').open=false;}
 
 /* ---------- Audio ---------- */
 let AC=null,motor,mGain,wGain,muted=false,master;
@@ -1651,6 +1661,7 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 function boot(){applyMode('hsr');worldInit();resize();requestAnimationFrame(frame);}
+if(innerHeight<760)$('howTo').open=false;
 window.__hsr={worldBack,TUN,get WLD(){return WLD;},get DIRN(){return DIRN;},inStation,R3,SWZ,STN,get S(){return S;},setLever,openDoors,closeDoors,TT,step};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();
 })();
