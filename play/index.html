@@ -1544,6 +1544,131 @@ function buildAirport(a){
 }
 const apGroups=AP.map(buildAirport);if(NOCV)apGroups[AP.indexOf(CV)].visible=false;if(NOLHA)apGroups[AP.indexOf(LHA)].visible=false;
 
+/* ================= high-speed rail =================
+   Taiwan's high-speed line, drawn into the island: twelve stations in their real order, spaced in proportion to the real
+   distances between them (the island is about 1:29, so the 349 km line is about 12 km here). The airports keep their real
+   runway lengths on this small island and fill the western plain, so the line runs along their inland side. As in real life
+   the four northern stations (Nangang, Taipei, Banqiao, Taoyuan) are underground: only their entrance halls stand on the
+   surface, and the track comes out of a tunnel mouth south of Taoyuan and runs on a viaduct to Zuoying.
+   Walking up to a station door opens the train-driving page (../rail/); getting off there brings the pilot back out of the
+   station he arrived at, with the aircraft still parked where it was left. */
+const RAILOK=!DEFG;
+const RAIL=(()=>{if(OLD)return null;
+  const CP=[[2560,-6170],[2161,-6150],[1900,-5990],[1700,-5620],[1571,-5274],[1006,-4449],[441,-3624],[-124,-2799],[-689,-1974],[-1050,-1350],[-1380,-700],[-1440,-300],[-1440,300],[-1500,900],[-1580,1500],[-2000,2050],[-2330,2560],[-2096,3472],[-1985,3908],[-1927,4136]].map(p=>[TWX+p[0],TWZ+p[1]]);
+  const KM=[['南港','Nangang',0],['台北','Taipei',9.2],['板橋','Banqiao',16.4],['桃園','Taoyuan',45.6],['新竹','Hsinchu',75.5],['苗栗','Miaoli',108.2],['台中','Taichung',169],['彰化','Changhua',197.2],['雲林','Yunlin',221.8],['嘉義','Chiayi',255.2],['台南','Tainan',317.3],['左營','Zuoying',348.7]];
+  const pts=[],cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);let iEnd=0;
+  for(let i=0;i<CP.length-1;i++){const a=CP[Math.max(0,i-1)],b=CP[i],c=CP[i+1],d=CP[Math.min(CP.length-1,i+2)],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/10);if(i===CP.length-2)iEnd=pts.length;for(let k=0;k<n;k++){const t=k/n;pts.push([cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t)])}}pts.push(CP[CP.length-1]);
+  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const LT=cum[cum.length-1],L=cum[iEnd];
+  /* position, unit tangent and left-hand normal at a distance along the line (straight on beyond either end) */
+  const at=s=>{let i;if(s<=0)i=0;else if(s>=LT)i=cum.length-2;else{let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}i=lo}
+    const d=cum[i+1]-cum[i]||1,tx=(pts[i+1][0]-pts[i][0])/d,tz=(pts[i+1][1]-pts[i][1])/d,u=s-cum[i];return {x:pts[i][0]+tx*u,z:pts[i][1]+tz*u,tx,tz,nx:tz,nz:-tx}};
+  const ST=KM.map((k,i)=>({i,n:k[0],e:k[1],km:k[2],s:L*k[2]/348.7,ug:i<4}));
+  const SP=ST[3].s+230,RAMP=320,GS=20,NG=Math.ceil(LT/GS)+1,gr=[],sm=[];
+  for(let k=0;k<NG;k++){const p=at(k*GS);gr.push(groundH(p.x,p.z))}
+  for(let k=0;k<NG;k++){let a=0,n=0;for(let j=Math.max(0,k-15);j<=Math.min(NG-1,k+15);j++){a+=gr[j];n++}sm.push(a/n)}
+  const gAt=s=>{const u=clamp(s/GS,0,NG-1.001),i=u|0;return lerp(gr[i],gr[i+1],u-i)},vAt=s=>{const u=clamp(s/GS,0,NG-1.001),i=u|0;return lerp(sm[i],sm[i+1],u-i)+9.5};
+  /* the top of the deck: at ground level in the tunnel mouth, climbing a ramp to the viaduct */
+  /* it never climbs above HC: where a hill stands higher than that the line goes through it in a tunnel (TUN: the stretches where the deck is below the ground) */
+  const HC=31,yD=s=>s<SP?gAt(SP)+.8:lerp(gAt(SP)+.8,Math.min(vAt(s),HC),sstep(SP,SP+RAMP,s)),TUN=[];
+  {let a=-1;for(let s=SP+RAMP;s<=LT;s+=10){const u=gAt(s)>yD(s)+.6;if(u&&a<0)a=s;if(!u&&a>=0){if(s-a>60)TUN.push([a,s]);a=-1}}}
+  const inT=(s,m)=>TUN.some(t=>s>t[0]-m&&s<t[1]+m);
+  for(const st of ST){const p=at(st.s);let sd=1,bd=1e9;for(const a of AP){if(a.rg!=='tw'||a.deck)continue;const d=Math.hypot(a.x-p.x,a.z-p.z);if(d<bd){bd=d;sd=((a.x-p.x)*p.nx+(a.z-p.z)*p.nz)>=0?1:-1}}
+    const off=(st.ug?8:23.9)+10;st.sd=sd;st.p=p;st.g=groundH(p.x+p.nx*sd*off,p.z+p.nz*sd*off);st.pad=[p.x+p.nx*sd*off,st.g,p.z+p.nz*sd*off];st.out=[p.x+p.nx*sd*(off+9),p.z+p.nz*sd*(off+9)];st.oh=Math.atan2(-p.nx*sd,-p.nz*sd)}
+  const near=(x,z,r)=>{if(Math.abs(x-TWX)>5200||z<TWZ-6600||z>TWZ+4600)return false;for(let i=0;i<pts.length;i+=3)if(Math.hypot(pts[i][0]-x,pts[i][1]-z)<r+16)return cum[i]>SP-240;return false};
+  return {CP,ST,L,LT,SP,RAMP,TUN,inT,at,yD,gAt,near,pts,cum,g:null,trains:[],hint:-1}})();
+function buildRail(){if(!RAIL)return;const R=RAIL,{at,yD,gAt,ST,SP,LT}=R,g=new THREE.Group();scene.add(g);R.g=g;
+  const pos=[],col=[],C=new THREE.Color(),W=(p,x,y)=>[p.x+p.nx*x,y,p.z+p.nz*x];
+  const quad=(a,b,c,d,h)=>{C.setHex(h);for(const v of [a,b,c,a,c,d]){pos.push(v[0],v[1],v[2]);col.push(C.r,C.g,C.b)}};
+  /* a box that follows the line from s0 to s1: x0..x1 across, with its bottom and top heights given at each end */
+  const bx=(s0,s1,x0,x1,ya0,ya1,yb0,yb1,h,cap)=>{const p=at(s0),q=at(s1),a0=W(p,x0,ya0),a1=W(p,x1,ya0),a2=W(p,x1,ya1),a3=W(p,x0,ya1),b0=W(q,x0,yb0),b1=W(q,x1,yb0),b2=W(q,x1,yb1),b3=W(q,x0,yb1);
+    quad(a3,a2,b2,b3,h);quad(a0,b0,b1,a1,h);quad(a0,a3,b3,b0,h);quad(a1,b1,b2,a2,h);if(cap!==0){quad(a0,a1,a2,a3,h);quad(b0,b3,b2,b1,h)}};
+  const flat=(s0,s1,x0,x1,y0,y1,h)=>{const p=at(s0),q=at(s1);quad(W(p,x0,y0),W(p,x1,y0),W(q,x1,y1),W(q,x0,y1),h)};
+  const CON=0xc6cace,CON2=0xb4b9be,BED=0x565c63,RAILC=0x9aa2aa,MAST=0x3a4047,ROOF=0xeef2f5,GLS=0x6fa9cc,ORG=0xff7a1a,YEL=0xf2c230,GRN=0x5d9a4b,DRK=0x12161a,PLZ=0xd9d6cc;
+  /* viaduct: deck, parapets, two tracks, piers, overhead-line masts */
+  for(let s=SP-40;s<LT;s+=20){const e=Math.min(LT,s+20),y0=yD(s),y1=yD(e);
+    bx(s,e,-5.9,5.9,y0-1.6,y0,y1-1.6,y1,CON,0);for(const sx of [-1,1]){bx(s,e,sx>0?5.6:-5.9,sx>0?5.9:-5.6,y0,y0+1.05,y1,y1+1.05,CON2,0);
+      flat(s,e,sx*2.25-1.35,sx*2.25+1.35,y0+.06,y1+.06,BED);for(const r of [-.72,.72])flat(s,e,sx*2.25+r-.09,sx*2.25+r+.09,y0+.3,y1+.3,RAILC);if(!R.inT(s+10,44))flat(s,e,sx*2.25-.06,sx*2.25+.06,y0+5.9,y1+5.9,MAST)}
+    const m=s+10,ym=yD(m),gm=gAt(m);if(ym-gm<3.6)bx(s,e,-5.2,5.2,Math.min(gAt(s),gAt(e))-2,y0-1.6,Math.min(gAt(s),gAt(e))-2,y1-1.6,CON2,0)}
+  for(let s=SP+30;s<LT;s+=30){const y=yD(s),gh=gAt(s);if(y-gh<3.6)continue;bx(s-1.5,s+1.5,-1.5,1.5,gh-2,y-2.6,gh-2,y-2.6,CON2);bx(s-1.7,s+1.7,-4.2,4.2,y-2.6,y-1.6,y-2.6,y-1.6,CON2)}
+  for(let s=SP+25;s<LT;s+=50){if(R.inT(s,44))continue;const y=yD(s);for(const sx of [-1,1]){bx(s-.14,s+.14,sx*5.45-.14,sx*5.45+.14,y,y+7.4,y,y+7.4,MAST);bx(s-.1,s+.1,Math.min(sx*5.45,sx*2.0),Math.max(sx*5.45,sx*2.0),y+6.5,y+6.7,y+6.5,y+6.7,MAST)}}
+  /* tunnel mouth: a concrete frame with a dark opening, and the grassed-over cut-and-cover box running back from it */
+  {const gp=gAt(SP),y=gp+.8;bx(SP-46,SP,-7.6,-5.9,gp-2,y+8.4,gp-2,y+8.4,CON);bx(SP-46,SP,5.9,7.6,gp-2,y+8.4,gp-2,y+8.4,CON);bx(SP-46,SP,-7.6,7.6,y+7.2,y+8.6,y+7.2,y+8.6,CON);
+    {const p=at(SP-16);quad(W(p,-5.9,y),W(p,5.9,y),W(p,5.9,y+7.2),W(p,-5.9,y+7.2),DRK)}
+    for(let s=SP-46;s>SP-186;s-=20){const k0=(SP-46-s)/140,k1=(SP-26-s)/140;bx(s-20,s,-9,9,gAt(s-20)-2,gAt(s-20)+lerp(9.4,.4,k1),gAt(s)-2,gAt(s)+lerp(9.4,.4,k0),GRN)}}
+  /* hill tunnels: a concrete hood leads into each end, with a dark face inside it */
+  for(const t of R.TUN){for(let s=t[0]-40;s<t[1]+40;s+=20){const e=s+20;if(gAt(s+10)>yD(s+10)+12.5)continue;const y0=yD(s),y1=yD(e);for(const sx of [-1,1])bx(s,e,sx>0?5.9:-7.1,sx>0?7.1:-5.9,y0-1.6,y0+8.4,y1-1.6,y1+8.4,CON,s===t[0]-40||e>=t[1]+40?1:0);bx(s,e,-7.1,7.1,y0+7.2,y0+8.5,y1+7.2,y1+8.5,CON,s===t[0]-40||e>=t[1]+40?1:0)}
+    for(const q of [t[0]-10,t[1]+10]){const p=at(q),y=yD(q);quad(W(p,-5.9,y),W(p,5.9,y),W(p,5.9,y+7.2),W(p,-5.9,y+7.2),DRK)}}
+  /* stations */
+  const signTex=st=>{const c=document.createElement('canvas');c.width=512;c.height=160;const x=c.getContext('2d');x.fillStyle='#fdfdfb';x.fillRect(0,0,512,160);x.fillStyle='#ff7a1a';x.fillRect(0,0,132,160);x.fillRect(132,146,380,14);
+    x.fillStyle='#fff';x.font='900 50px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('高鐵',66,60);x.font='700 22px Arial,sans-serif';x.fillText('HSR',66,116);
+    x.fillStyle='#1b232b';x.font='900 78px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';x.fillText(st.n+'站',322,62);x.fillStyle='#5a646e';x.font='700 26px Arial,sans-serif';x.fillText(st.e+' Station',322,122);
+    const t=new THREE.CanvasTexture(c);t.anisotropy=4;if(THREE.sRGBEncoding&&renderer.outputEncoding===THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return t};
+  const padG=new THREE.CircleGeometry(4.6,28).rotateX(-PI/2),ringG=new THREE.RingGeometry(5.2,6.1,32).rotateX(-PI/2);R.pads=[];
+  for(const st of ST){const s=st.s,p=st.p,sd=st.sd,G0=st.g,hy=Math.atan2(p.nx*sd,p.nz*sd),tex=signTex(st),sm=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});
+    let hx0,hx1,hh,hl;
+    if(st.ug){hx0=-8;hx1=8;hh=7.6;hl=18;bx(s-hl,s+hl,hx0,hx1,G0-2,G0+hh,G0-2,G0+hh,GLS);bx(s-hl-.3,s+hl+.3,hx0-.3,hx1+.3,G0+hh-1.1,G0+hh,G0+hh-1.1,G0+hh,ORG);bx(s-hl-1,s+hl+1,hx0-1,hx1+1,G0+hh,G0+hh+.4,G0+hh,G0+hh+.4,ROOF)}
+    else{const y=yD(s);hh=8.6;hl=22;hx0=sd>0?5.9:-23.9;hx1=sd>0?23.9:-5.9;
+      /* concourse under the tracks and the entrance hall beside them */
+      bx(s-30,s+30,-5.6,5.6,G0-2,y-1.6,G0-2,y-1.6,GLS);bx(s-hl,s+hl,hx0,hx1,G0-2,G0+hh,G0-2,G0+hh,GLS);bx(s-hl-.3,s+hl+.3,hx0-.3,hx1+.3,G0+hh-1.1,G0+hh,G0+hh-1.1,G0+hh,ORG);bx(s-hl-1,s+hl+1,hx0-1,hx1+1,G0+hh,G0+hh+.4,G0+hh,G0+hh+.4,ROOF);
+      /* a platform each side with its canopy */
+      for(let a=s-165;a<s+165;a+=15){const e=a+15,ya=yD(a),ye=yD(e);for(const sx of [-1,1]){const x0=sx>0?5.9:-14.5,x1=sx>0?14.5:-5.9;bx(a,e,x0,x1,ya-.4,ya+1.15,ye-.4,ye+1.15,CON,a===s-165||e>=s+165?1:0);
+          flat(a,e,sx*6.25-.18,sx*6.25+.18,ya+1.17,ye+1.17,YEL);bx(a,e,sx>0?6.3:-15,sx>0?15:-6.3,ya+6.3,ya+6.65,ye+6.3,ye+6.65,ROOF,0)}}
+      for(let a=s-150;a<=s+150;a+=30){const ya=yD(a),ga=gAt(a);for(const sx of [-1,1]){bx(a-.8,a+.8,sx*10.2-.8,sx*10.2+.8,ga-2,ya-.4,ga-2,ya-.4,CON2);bx(a-.22,a+.22,sx*13.8-.22,sx*13.8+.22,ya+1.15,ya+6.3,ya+1.15,ya+6.3,MAST)}}}
+    /* forecourt, door, signs and the glowing spot to walk onto */
+    {const xa=sd>0?hx1:hx0,xb=xa+sd*24;flat(s-22,s+22,Math.min(xa,xb),Math.max(xa,xb),G0+.18,G0+.18,PLZ);bx(s-4,s+4,xa-sd*.2,xa+sd*.5,G0,G0+4.2,G0,G0+4.2,DRK)}
+    const xf=(sd>0?hx1:hx0)+sd*.9,w=W(p,xf,G0+hh+4.2),sg=new THREE.Mesh(new THREE.PlaneGeometry(27,8.44),sm);sg.position.set(w[0],w[1],w[2]);sg.rotation.y=hy;g.add(sg);
+    bx(s-13.8,s+13.8,xf-.25,xf+.25,G0+hh,G0+hh+.2,G0+hh,G0+hh+.2,MAST);
+    const xr=(hx0+hx1)/2,wr=W(p,xr,G0+hh+.55),rs=new THREE.Mesh(new THREE.PlaneGeometry(st.ug?30:38,st.ug?9.4:11.9).rotateX(-PI/2),sm);rs.position.set(wr[0],wr[1],wr[2]);rs.rotation.y=hy;g.add(rs);
+    const pm=new THREE.Mesh(padG,new THREE.MeshBasicMaterial({color:0xff8a1f,transparent:true,opacity:.85,depthWrite:false})),rg=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));
+    pm.position.set(st.pad[0],G0+.32,st.pad[2]);rg.position.set(st.pad[0],G0+.36,st.pad[2]);g.add(pm);g.add(rg);R.pads.push(rg)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+  const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;g.add(mesh);R.mesh=mesh;
+  /* trains: twelve cars, white with an orange and black band; the end cars have long noses */
+  const carGeo=nose=>{const p=[],c=[],K=new THREE.Color(),q=(a,b,d,e,h)=>{K.setHex(h);for(const v of [a,b,d,a,d,e]){p.push(v[0],v[1],v[2]);c.push(K.r,K.g,K.b)}};
+    const ring=(z,w,y0,y1)=>[[-w,y0,z],[w,y0,z],[w,y1,z],[-w,y1,z]],skin=(A,B,h,ht)=>{q(A[3],A[2],B[2],B[3],ht||h);q(A[0],B[0],B[1],A[1],0x30353a);q(A[0],A[3],B[3],B[0],h);q(A[1],B[1],B[2],A[2],h)};
+    const WH=0xf4f6f7,z0=-12.2,z1=nose?3.4:12.2,r0=ring(z0,1.69,.55,4.1),r1=ring(z1,1.69,.55,4.1);skin(r0,r1,WH,0xdfe3e6);q(r0[0],r0[1],r0[2],r0[3],0x3a4047);
+    for(const sx of [-1,1]){const x=sx*1.71;q([x,1.5,z0+.3],[x,1.5,z1-.3],[x,1.95,z1-.3],[x,1.95,z0+.3],0xff7a1a);q([x,2.5,z0+1.2],[x,2.5,z1-1],[x,3.15,z1-1],[x,3.15,z0+1.2],0x14181c);q([x,1.95,z0+.3],[x,1.95,z1-.3],[x,2.08,z1-.3],[x,2.08,z0+.3],0x14181c)}
+    if(nose){const r2=ring(8.2,1.5,.55,3.2),r3=ring(12.2,.62,.6,1.5);skin(r1,r2,WH,0x14181c);skin(r2,r3,WH,WH);q(r3[0],r3[1],r3[2],r3[3],WH);for(const sx of [-1,1])q([sx*1.62,1.5,3.4],[sx*1.3,1.3,9.4],[sx*1.3,1.62,9.4],[sx*1.62,1.95,3.4],0xff7a1a)}
+    else q(r1[0],r1[3],r1[2],r1[1],0x3a4047);
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('color',new THREE.Float32BufferAttribute(c,3));G.computeVertexNormals();return G};
+  const gMid=carGeo(false),gNose=carGeo(true),tm=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  const mkTrain=(s,dir,stops,dw)=>{const cars=[];for(let k=0;k<12;k++){const m=new THREE.Mesh(k===0||k===11?gNose:gMid,tm);m.rotation.order='YXZ';m.frustumCulled=false;g.add(m);cars.push(m)}R.trains.push({s,dir,v:0,dw:dw||0,stops,off:dir>0?2.25:-2.25,cars})};
+  const ALL=ST.map(q=>q.i),EXP=[0,1,2,6,11];mkTrain(ST[4].s,1,ALL,6);mkTrain(ST[9].s,-1,ALL,14);mkTrain(ST[11].s,-1,EXP,25);railPose()}
+function railPose(){const R=RAIL;for(const T of R.trains){for(let k=0;k<12;k++){const m=T.cars[k],sc=T.s-T.dir*(k-5.5)*25,vis=sc>R.SP-30&&!R.inT(sc,-2);m.visible=vis;if(!vis)continue;const p=R.at(sc),y=R.yD(sc)+.3,dy=R.yD(sc+6)-R.yD(sc-6);
+      m.position.set(p.x+p.nx*T.off,y,p.z+p.nz*T.off);const fw=(k===11?-1:1)*T.dir;m.rotation.y=Math.atan2(p.tx*fw,p.tz*fw);m.rotation.x=-Math.atan2(dy*fw,12)}}}
+let railT=0;
+function railTick(dt){const R=RAIL;if(!R||!R.g)return;const c=camera.position;R.g.visible=!SEA&&Math.hypot(WD(c.x-(TWX-500)),c.z-(TWZ-1000))<32000;if(!R.g.visible)return;railT+=dt;
+  if(dt>0){dt=Math.min(dt,.1);for(const T of R.trains){if(T.dw>0){T.dw-=dt;continue}
+      /* the next stop ahead in the direction of travel; at the end of the line the train turns back on the other track */
+      let nx=null;for(const i of (T.dir>0?T.stops:T.stops.slice().reverse())){const q=R.ST[i];if((q.s-T.s)*T.dir>.5){nx=q;break}}
+      if(!nx){T.dir=-T.dir;T.v=0;T.dw=18;continue}
+      const d=Math.abs(nx.s-T.s),A=1.15;if(T.v*T.v/(2*A)>=d-.6)T.v=Math.max(.8,T.v-A*dt);else T.v=Math.min(83.3,T.v+A*dt);T.s+=T.dir*Math.min(d,T.v*dt);
+      if(Math.abs(nx.s-T.s)<.3){T.s=nx.s;T.v=0;T.dw=20}
+      const to=T.dir>0?2.25:-2.25;T.off+=clamp(to-T.off,-dt*1.2,dt*1.2)}
+    railPose()}
+  const k=1+.12*Math.sin(railT*3.2);for(const r of R.pads){r.scale.set(k,1,k);r.material.opacity=.55+.4*Math.abs(Math.sin(railT*1.6))}
+  /* first time the pilot comes near a station on foot or taxiing: say what the glowing spot is for */
+  if(S.state==='fly'&&(F.walk||F.onGround)&&dt>0){const px=F.walk?F.wp.x:F.p.x,pz=F.walk?F.wp.z:F.p.z;let ni=-1;for(const st of R.ST)if(Math.hypot(px-st.pad[0],pz-st.pad[2])<170){ni=st.i;break}
+    if(ni>=0&&R.hint!==ni){R.hint=ni;toast('前面是高鐵'+R.ST[ni].n+'站。'+(F.walk?'走到門口亮亮的橘色圓圈，就可以進站開高鐵':'把飛機停好，下機走到門口亮亮的橘色圓圈，就可以進站開高鐵'),6)}if(ni<0&&R.hint>=0&&!R.ST.some(st=>Math.hypot(px-st.pad[0],pz-st.pad[2])<260))R.hint=-1}}
+function railNear(){if(!RAIL||!F.walk)return -1;for(const st of RAIL.ST)if(Math.hypot(F.wp.x-st.pad[0],F.wp.z-st.pad[2])<6.5&&Math.abs(F.wp.y-st.pad[1])<4)return st.i;return -1}
+function railGo(i){const st=RAIL.ST[i];if(!RAILOK){toast('這個版本只能看高鐵。要進站開高鐵，請從「飛機遊戲」合集或手機上的 App 進來',6);return}
+  const d={v:1,from:i,m:GAME,pl:spec.id,p:[F.p.x,F.p.y,F.p.z],h:F.hdg,ap:S.ap,t:Date.now()};try{localStorage.setItem('skycap:rail',JSON.stringify(d));store.set('live',null)}catch(e){}
+  toast('走進高鐵'+st.n+'站…',4);setTimeout(()=>{location.href='../rail/index.html?from='+i},350)}
+/* back from the train page: the aircraft is where it was parked, the pilot walks out of the station he got off at */
+function railBack(){if(!RAIL||!RAILOK)return false;let bk=false;try{bk=new URLSearchParams(location.search).get('back')==='1'}catch(e){}if(!bk)return false;
+  let d=null;try{d=JSON.parse(localStorage.getItem('skycap:rail')||'null')}catch(e){}try{history.replaceState(null,'',location.pathname+'?m='+GAME)}catch(e){}
+  if(!d||d.to==null||!RAIL.ST[d.to]||!Array.isArray(d.p))return false;try{localStorage.removeItem('skycap:rail')}catch(e){}
+  const st=RAIL.ST[d.to],pi=PLANES.findIndex(q=>q.id===d.pl);S.mode='free';S.ap=clamp(d.ap|0,0,AP.length-1);if(pi>=0)setPlane(pi);startFlight();
+  F.p.set(d.p[0],d.p[1],d.p[2]);F.hdg=d.h||0;F.pitchG=0;F.q.setFromAxisAngle(AY,F.hdg);F.onGround=true;F.v=0;F.cat=0;F.atk=0;setThr(0);plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);
+  F.walk=true;F.wp=V(st.out[0],0,st.out[1]);F.wp.y=walkH(F.wp.x,F.wp.z,groundH(F.wp.x,F.wp.z)+1);F.wh=st.oh;pilot.position.copy(F.wp);pilot.rotation.y=F.wh;pilot.visible=true;S.cam=0;S.snap=true;F.cnp=false;RAIL.hint=st.i;
+  const same=d.to===d.from;toast((same?'你從高鐵'+st.n+'站走出來了。':'高鐵'+st.n+'站到了！你從車站走出來了。')+spec.name+' 還停在 '+AP[S.ap].name+' 原來的位置',8);return true}
+
+function railMap(c,big){if(!RAIL)return;const R=RAIL;c.save();c.lineJoin='round';c.lineCap='round';c.strokeStyle='#ff7a1a';c.lineWidth=big?1.5:1.1;c.beginPath();for(let i=0;i<R.pts.length;i+=8){const x=mX(R.pts[i][0]),y=mZ(R.pts[i][1]);if(i)c.lineTo(x,y);else c.moveTo(x,y)}c.stroke();
+  if(big){let ly=-99;R.ST.forEach((st,i)=>{const x=mX(st.p.x),y=mZ(st.p.z);c.fillStyle='#fff';c.strokeStyle='#b34700';c.lineWidth=.8;c.beginPath();c.arc(x,y,1.6,0,7);c.fill();c.stroke();
+      if(BMZ&&Math.abs(y-ly)>5.4){ly=y;c.font='700 4.6px sans-serif';c.textAlign='right';c.textBaseline='middle';c.lineWidth=1.5;c.strokeStyle='#0b1622';c.fillStyle='#ffd9b0';c.strokeText(st.n,x-3.4,y);c.fillText(st.n,x-3.4,y)}})}c.restore()}
+buildRail();
+
 // city, trees, clouds
 (()=>{const M4=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();
   const pal=[0xe8dcc6,0xcfd8de,0xb7c7d6,0xe2b9a0,0xa9b8a6,0xd9d2e3];let list=[];
@@ -1554,7 +1679,7 @@ const apGroups=AP.map(buildAirport);if(NOCV)apGroups[AP.indexOf(CV)].visible=fal
   list.forEach((b,i)=>{M4.compose(V(b[0],AP[0].elev,b[1]),q,V(b[3],b[2],b[3]));city.setMatrixAt(i,M4);city.setColorAt(i,c.setHex(pal[i%pal.length]))});scene.add(city);DEST.push({mesh:city,items:list.map((b,i)=>({p:V(b[0],AP[0].elev,b[1]),q:q.clone(),s:V(b[3],b[2],b[3]),c:pal[i%pal.length],r:b[3]*.6}))});q.set(0,0,0,1);
   const trees=[];let s=0;
   while(trees.length<2600&&s<30000){s++;const x=(hash(s,3)-.5)*39000,z=(hash(s,9)-.5)*39000,h=groundH(x,z);
-    if(h<9||h>470)continue;let ok=true;for(const a of AP)if(apDist(a,x,z)<230)ok=false;if(Math.abs(x)<950&&Math.abs(z)<1000)ok=false;if(ok)trees.push([x,h,z,.7+hash(s,5)*1.3])}
+    if(h<9||h>470)continue;let ok=true;for(const a of AP)if(apDist(a,x,z)<230)ok=false;if(Math.abs(x)<950&&Math.abs(z)<1000)ok=false;if(ok&&RAIL&&RAIL.near(x,z,30))ok=false;if(ok)trees.push([x,h,z,.7+hash(s,5)*1.3])}
   const tm=new THREE.InstancedMesh(REAL?RL.treeG:new THREE.ConeGeometry(7,20,5).translate(0,10,0),REAL?RL.treeM:P(0xffffff,{flatShading:true,shininess:0}),trees.length);if(REAL)tm.customDepthMaterial=RL.treeD;
   trees.forEach((t,i)=>{M4.compose(V(t[0],t[1]-1,t[2]),q,V(t[3],t[3],t[3]));tm.setMatrixAt(i,M4);tm.setColorAt(i,c.setHex(REAL?0xe6e6da:i%3?0x2f6b35:0x417f3b))});scene.add(tm);DEST.push({mesh:tm,tree:true,items:trees.map((t,i)=>({p:V(t[0],t[1]-1,t[2]),q:new THREE.Quaternion(),s:V(t[3],t[3],t[3]),c:i%3?0x2f6b35:0x417f3b,r:5}))});
   const puffs=[];for(let i=0;i<46;i++){const cx=(hash(i,21)-.5)*40000,cz=(hash(i,22)-.5)*40000,cy=650+hash(i,23)*1100,sc=90+hash(i,24)*130;
@@ -2754,6 +2879,8 @@ function exitPlane(){if(S.state!=='fly')return;if(!F.onGround||F.v>1||F.cat===2)
   pilot.position.copy(F.wp);pilot.rotation.y=F.wh;pilot.visible=true;S.cam=0;S.snap=true;toast(SEA?'下飛機了。用右邊的操縱桿開橡皮艇，開到木頭碼頭就可以上去走路':'下機了。用右邊的操縱桿走路，走到別架飛機旁邊就可以上機',6)}
 function boardPlane(t){if(!t)return;twrClose(true);if(t.own){F.walk=false;pilot.visible=false;S.snap=true;F.cnp=true;cnpLast=null;toast('回到 '+spec.name+' 上了。可以先滑行，起飛前記得按「關閉艙門」',4);return}
   
+  if(PLANES.findIndex(q=>q.id===t.spec.id)<0){toast('這架 '+t.spec.name+' 是別的模式的飛機，在這個模式不能開',4);return}
+  if(!F.hg&&!F.lift&&deckH(F.p.x,F.p.z)<=0){const om=buildPlane(spec);om.root.position.copy(F.p);om.root.quaternion.copy(F.q);for(const bn of om.burners)bn.visible=false;for(const pr of om.props)pr.d.visible=false;scene.add(om.root);parked.push({m:om,spec,temp:true})}
   const wp=new THREE.Vector3(),wq=new THREE.Quaternion();t.m.root.getWorldPosition(wp);t.m.root.getWorldQuaternion(wq);const f=V(0,0,-1).applyQuaternion(wq),h=Math.atan2(-f.x,-f.z);t.m.root.visible=false;
   setPlane(PLANES.findIndex(q=>q.id===t.spec.id));F.p.set(wp.x,surfaceH(wp.x,wp.z)+spec.gearH,wp.z);F.hdg=h;F.pitchG=0;F.q.setFromAxisAngle(AY,h);
   Object.assign(F,{walk:false,onGround:true,v:0,gearDown:true,gd:1,cat:0,bar:false,hook:false,hk:0,wing:0,sw:0,fold:0,fd:0,flap:0,fl:0,fuel:100,n:0,td:null,flew:false,wire:0,bolt:false});
@@ -2868,9 +2995,9 @@ function twrGo(di){const ai=F.twr.ai,a=AP[ai];if(F.twd)return;
   radio(a.name+'塔台：'+spec.name+'，'+(SEA?'水道':'跑道')+'淨空，可以起飛。目的地：'+AP[di].name+'。',false,'Cleared for takeoff. Destination: '+AP[di].name+'.');
   toast('飛機自己起飛了！它會飛去 '+AP[di].name+' 自動降落。飛遠以後畫面會換成跟著飛機',6)}
 function twrTick(dt){if(F.twd){const t=AP[F.twd.ai].twW;if(!F.twr||S.state!=='fly')F.twd=null;else if(Math.hypot(F.p.x-t[0],F.p.z-t[1])>2600){twrClose(true);toast('飛機飛遠了，換成跟著飛機看。它會自己飛到 '+navName(S.nav)+' 降落',5)}}for(const a of AP)if(a.bc&&a.bc.visible)a.bc.rotation.y+=dt*2.6}
-function nearAct(){if(!F.walk||S.state!=='fly')return null;if(F.twr)return {id:'twrX',act:'離開塔台'};{const ti=twrNear();if(ti>=0)return {id:'twr',act:SEA?'進小屋塔台':'上塔台',ai:ti}}const l=apLocal(CV,F.wp.x,F.wp.z);if(F.wp.y>CV.elev+8){if(CVM.helm)return {id:'helm',act:'放開舵輪（船速 '+Math.round(Math.abs(CVM.v)*1.944)+' 節）'};return l[1]<-42?(Math.abs(l[0]-32)<2.7?{id:'helm',act:'握住舵輪開船'}:{id:'horn',act:'拉汽笛'}):l[1]>-26?{id:'brDown',act:'下樓回甲板'}:null}
+function nearAct(){if(!F.walk||S.state!=='fly')return null;if(F.twr)return {id:'twrX',act:'離開塔台'};{const ri=railNear();if(ri>=0)return {id:'rail',act:'進高鐵站：'+RAIL.ST[ri].n,st:ri}}{const ti=twrNear();if(ti>=0)return {id:'twr',act:SEA?'進小屋塔台':'上塔台',ai:ti}}const l=apLocal(CV,F.wp.x,F.wp.z);if(F.wp.y>CV.elev+8){if(CVM.helm)return {id:'helm',act:'放開舵輪（船速 '+Math.round(Math.abs(CVM.v)*1.944)+' 節）'};return l[1]<-42?(Math.abs(l[0]-32)<2.7?{id:'helm',act:'握住舵輪開船'}:{id:'horn',act:'拉汽笛'}):l[1]>-26?{id:'brDown',act:'下樓回甲板'}:null}
   if(F.wp.y>CV.elev-3)return Math.abs(F.wp.y-CV.elev)<1&&Math.hypot(l[0]-22,l[1]+14)<8?{id:'brUp',act:'上艦橋駕駛室'}:null;for(const r of ROOMS)if(l[0]<=RX1&&l[1]>r.z0&&l[1]<r.z1&&l[0]>=RX0-1)return r.id==='lounge'&&Math.hypot(l[0]+15.2,l[1]-(r.z0+4.3))<4.2?(l[1]>r.z0+4.3?{id:'vend',act:'買餅乾',snack:true}:{id:'vend',act:'買飲料'}):r.id==='lounge'&&Math.hypot(l[0]+14.5,l[1]-(r.z1-4.75))<4.6?{id:'pong',act:'打桌球'}:r;return null}
-$('actBtn').addEventListener('click',()=>{const r=nearAct();if(!r||sleepEl)return;if(r.id==='twr'){twrOpen(r.ai);return}if(r.id==='twrX'){twrClose();return}if(r.id==='mess'){if(vendEl)return;const D=[['咖哩飯','#c98a2b','咖哩飯香噴噴，連盤子都想舔乾淨！'],['燒肉丼','#8a3b1c','燒肉丼的肉烤得焦焦香香，白飯一下就吃光了！'],['蛋包飯','#ffc93c','蛋包飯滑滑嫩嫩，上面還畫了一架小飛機！'],['炒飯','#e0b060','炒飯粒粒分明，鍋氣十足！'],['雞腿便當','#b0702a','雞腿好大一隻，啃得好過癮！'],['牛肉麵','#7a2e1a','牛肉麵的湯頭好濃，肉燉得軟軟的！'],['豬排飯','#d9a441','豬排外酥內嫩，咬下去喀滋一聲！'],['滷肉飯','#6b4a2a','滷肉飯拌一拌，再來一碗！'],['水餃','#f1e2b0','一口一顆水餃，不知不覺吃了二十顆！']];
+$('actBtn').addEventListener('click',()=>{const r=nearAct();if(!r||sleepEl)return;if(r.id==='rail'){railGo(r.st);return}if(r.id==='twr'){twrOpen(r.ai);return}if(r.id==='twrX'){twrClose();return}if(r.id==='mess'){if(vendEl)return;const D=[['咖哩飯','#c98a2b','咖哩飯香噴噴，連盤子都想舔乾淨！'],['燒肉丼','#8a3b1c','燒肉丼的肉烤得焦焦香香，白飯一下就吃光了！'],['蛋包飯','#ffc93c','蛋包飯滑滑嫩嫩，上面還畫了一架小飛機！'],['炒飯','#e0b060','炒飯粒粒分明，鍋氣十足！'],['雞腿便當','#b0702a','雞腿好大一隻，啃得好過癮！'],['牛肉麵','#7a2e1a','牛肉麵的湯頭好濃，肉燉得軟軟的！'],['豬排飯','#d9a441','豬排外酥內嫩，咬下去喀滋一聲！'],['滷肉飯','#6b4a2a','滷肉飯拌一拌，再來一碗！'],['水餃','#f1e2b0','一口一顆水餃，不知不覺吃了二十顆！']];
     vendEl=document.createElement('div');vendEl.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:65;padding:14px 16px 16px;border-radius:14px;border:3px solid #6f6a52;background:rgba(16,17,14,.95);color:#f4eedc;text-align:center;width:min(88vw,380px);pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.6)';
     vendEl.innerHTML='<div style="font:900 20px var(--f-text);margin-bottom:10px">今日菜單　想吃什麼？</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'+D.map((d,i)=>'<button class="btn" data-d="'+i+'" style="padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:34px;height:22px;border-radius:50% 50% 46% 46%;border:2px solid #fff;background:'+d[1]+'"></span>'+d[0]+'</button>').join('')+'</div><button class="btn" data-d="x" style="margin-top:10px;padding:8px 18px">先不吃</button>';
     document.body.appendChild(vendEl);vendEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.getAttribute('data-d');vendEl.remove();vendEl=null;if(k==='x')return;const d=D[+k];toast(d[0]+'來了，開動！',1.8);let n=0;const iv=setInterval(()=>{sfx(n%2?'tick':'kak');if(++n>7){clearInterval(iv);ding(880,2);toast('吃飽了！'+d[2],4.5)}},260)})}
@@ -3209,7 +3336,7 @@ function drawMapOn(c,hdg,big){setMV(big);c.imageSmoothingEnabled=true;c.fillStyl
   AP.forEach((a,i)=>{if(HID(a))return;const x=mX(a.x),y=mZ(a.z);c.fillStyle=S.nav===i?'#ff8a1f':a.fuel?'#1f7a4a':'#12263a';c.strokeStyle='#fff';c.lineWidth=big?1:1.6;c.beginPath();c.arc(x,y,big?(BMZ?3.7:2.9):10,0,7);c.fill();c.stroke();
     c.fillStyle='#fff';c.font=`900 ${big?(BMZ?4.6:3.4):i>98?11:13}px Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x,y+.6);
     if(big&&(BMZ||S.nav===i)){const lf=x>165||a.ll;c.font='700 5.2px sans-serif';c.textAlign=lf?'right':'left';c.lineWidth=1.6;c.strokeStyle='#0b1622';const lx=lf?x-5:x+5;c.strokeText(a.name,lx,y);c.fillText(a.name,lx,y)}});
-  const k=big?.55:1,PC=['','#2f7fd6','#e23b2e'];c.save();c.translate(mX(F.p.x),mZ(F.p.z));c.rotate(hdg);c.scale(k,k);c.fillStyle='#fff';c.strokeStyle=__P?PC[__P]:'#d8402f';c.lineWidth=__P?4:3;
+  railMap(c,big);const k=big?.55:1,PC=['','#2f7fd6','#e23b2e'];c.save();c.translate(mX(F.p.x),mZ(F.p.z));c.rotate(hdg);c.scale(k,k);c.fillStyle='#fff';c.strokeStyle=__P?PC[__P]:'#d8402f';c.lineWidth=__P?4:3;
   c.beginPath();c.moveTo(0,-13);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath();c.fill();c.stroke();c.restore();
   if(__P){const tag=(x,y,n,me)=>{const w=big?13:20,h=big?8:12,tx=clamp(x-w/2,1,219-w),ty=y>26?y-(big?17:25):y+(big?9:14);c.fillStyle=PC[n];c.strokeStyle='#fff';c.lineWidth=big?1:1.5;c.beginPath();c.rect(tx,ty,w,h);c.fill();c.stroke();c.fillStyle='#fff';c.font='900 '+(big?6.5:10)+'px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n+'P'+(me&&big?'':''),tx+w/2,ty+h/2+.5);c.textAlign='left'};
     const mx=mX(F.p.x),my=mZ(F.p.z);if(GH.on&&GH.cur){const o=__P===1?2:1,gx=clamp(mX(GH.p.x),4,216),gy=clamp(mZ(GH.p.z),4,216),f=tmp.set(0,0,-1).applyQuaternion(GH.q);
@@ -3978,7 +4105,7 @@ function frame(t){
   requestAnimationFrame(frame);if(window.__split){last=t;return}const rawDt=(t-last)/1000,dt=Math.min(.05,Math.max(0,rawDt));last=t;const pf0=performance.now();
   if(S.state==='fly'&&rawDt>0&&rawDt<.5)PF.f+=(rawDt*1000-PF.f)*.03;
   if(LOOK.boot&&++LOOK.n>45){/* a shader this device could not build leaves a black picture and no error: treat it the same way */let bad=false;try{for(const p of renderer.info.programs)if(p.diagnostics&&!p.diagnostics.runnable)bad=true}catch(e){}if(bad)LOOK.back();else{LOOK.boot=0;try{localStorage.removeItem('skycap:boot')}catch(e){}}}
-  cullTick();iceTick();roadTick(S.state==='pause'?0:dt);ruleTick();crewTick(S.state==='pause'?0:dt);envTick(S.state==='fly'?dt:0);shipTick(S.state==='fly'?dt:0);gateTick(S.state==='fly'?dt:0);tfTick(S.state==='fly'?dt:0);coopTick(dt,t);navGuard();
+  cullTick();iceTick();roadTick(S.state==='pause'?0:dt);ruleTick();crewTick(S.state==='pause'?0:dt);envTick(S.state==='fly'?dt:0);shipTick(S.state==='fly'?dt:0);gateTick(S.state==='fly'?dt:0);tfTick(S.state==='fly'?dt:0);railTick(S.state==='fly'?dt:0);coopTick(dt,t);navGuard();
   if(MZ&&MZ.visible){MZ.userData.t-=dt;if(MZ.userData.t<=0||MZ.parent!==plane.root)MZ.visible=false}if(S.state==='fly'){F.gunOn=(F.gun||inp.keys.KeyN)&&!!GUNA[spec.id]&&(F.ammo||0)>0;if(F.gunOn){fireGun(dt);if(F.ammo%20===0)$('gun2St').textContent='剩 '+F.ammo}shotsTick(dt);if(S.mode!=='rings'){enemyTick(dt);if(S.state==='fly')enemyAtk(dt)}tankerTick(dt);step(dt/2);if(S.state==='fly')step(dt/2);wrapX();for(const g of crates)g.rotation.y+=dt*.5}
   if(S.state==='load')return;
   plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);F.crab=(F.crab||0)+((S.state!=='fly'&&S.state!=='pause'?0:F.onGround?(F.crabG||0)*sstep(4,Math.max(12,(F.crabV||0)*.6),F.v):F.crabT||0)-(F.crab||0))*Math.min(1,dt*(F.onGround?4:1.5));if(Math.abs(F.crab)>.002)plane.root.quaternion.multiply(qAA(AY,F.crab));
@@ -4017,7 +4144,7 @@ function frame(t){
   else if(!$('bcam').hidden)$('bcam').hidden=true;
   if(S.state==='fly')PF.c+=(performance.now()-pf0-PF.c)*.03;
 }
-window.__roadTick=d=>roadTick(d);window.__sky={get PASS(){return PASS},deckH,lhaH,cvH,surfaceH,get TF(){return TF},tfSheet,tfBuild,WD,ROADS,planeBig,szBad,szTxt,landed,ICEL,iceRw,groundH,SEAB,SEA,RL,scene,sun,camera,ELV,THERM,apLocal,parked,roomAct,mavSeek,LANG,LNG,TR,get plane(){return plane},fireMav,MAV,OPP,oppTick,stuntGo,enemyAtk,emis,hitCheck,bombTgt,coachTick,CO,teamFire,groundH,apWorld,VL,teamMode,TEAM,teamCmd,teamTick,trailTick,GATES,gateTick,CVM,shipTick,shipPose,ROOMS,roomAt,nearAct,goHangar,GH,enterSplit,exitSplit,W,envTick,elevPress,ELV,walkH,elevTick,practice,balloons,DEST,blast,craters,parked,exitPlane,boardPlane,nearPlane,walkStep,toggleVtol,SITES,siteAt,fireMissile,enemies,enemyTick,shotsTick,fireGun,targets,dropBomb,shots,CV,toCat,S,F,PLANES,startFlight,setPlane,setThr,step,inp,AP,setTod,towerCall,toggleLight,TK,crates,tankerTick,FIRES};
+window.__roadTick=d=>roadTick(d);window.__sky={RAIL,railTick,railBack,railGo,railNear,parked,renderer,get PASS(){return PASS},deckH,lhaH,cvH,surfaceH,get TF(){return TF},tfSheet,tfBuild,WD,ROADS,planeBig,szBad,szTxt,landed,ICEL,iceRw,groundH,SEAB,SEA,RL,scene,sun,camera,ELV,THERM,apLocal,parked,roomAct,mavSeek,LANG,LNG,TR,get plane(){return plane},fireMav,MAV,OPP,oppTick,stuntGo,enemyAtk,emis,hitCheck,bombTgt,coachTick,CO,teamFire,groundH,apWorld,VL,teamMode,TEAM,teamCmd,teamTick,trailTick,GATES,gateTick,CVM,shipTick,shipPose,ROOMS,roomAt,nearAct,goHangar,GH,enterSplit,exitSplit,W,envTick,elevPress,ELV,walkH,elevTick,practice,balloons,DEST,blast,craters,parked,exitPlane,boardPlane,nearPlane,walkStep,toggleVtol,SITES,siteAt,fireMissile,enemies,enemyTick,shotsTick,fireGun,targets,dropBomb,shots,CV,toCat,S,F,PLANES,startFlight,setPlane,setThr,step,inp,AP,setTod,towerCall,toggleLight,TK,crates,tankerTick,FIRES};
 if(LNR){for(const e of enemies)scene.remove(e.m.root);enemies.length=0}
 if(GAME!=='all'){const h=document.querySelector('.brand h1'),q=document.querySelector('.brand p');/* one game now: the mode is named on the button beside the title */if(h){if(CAPT)h.setAttribute('data-noi18n','');h.textContent=APPN()}if(q)q.textContent=HEL?'選一架武裝直升機，從機場或航空母艦垂直起飛，用飛彈和機砲打敵人。':GLD?'選一架滑翔機，讓絞盤把你拉上天，再找熱氣流越飛越高。':CARGO?'選一架貨機，把貨物載到世界各地。':SEA?'選一架水上飛機，從水上機場起飛，再降落回海面上。':SUE?'選一架蘇聯飛機。蘇-33、米格-29K、米格-29、蘇-27、蘇-35 和蘇-57 可以從航空母艦的滑躍甲板起飛、勾攔截索降落；其他飛機從陸地機場起飛。':CNE?(!SKI?'選殲-15、殲-35 或空警-600，在平甲板上彈射或滑跑起飛，再回到斜角跑道勾攔截索降落。':'選殲-15、殲-35 或空警-600，從船頭的滑躍甲板衝上天，再回到斜角跑道勾攔截索降落。'):OLD?'選一架螺旋槳戰機，從老航空母艦的甲板滑跑起飛。':GAME==='liner'?'選一架客機，載旅客飛到世界各地。':'選一架戰機，選一個任務，起飛。'}
 S.rwy=store.get('rwy',0)?1:0;S.guide=store.get('guide',true)!==false;S.to=TOM==='ski'?'em':TOM;S.steam=S.to==='steam';$('toBtn').addEventListener('click',()=>{const o=['ski','roll','steam','em'],v=o[(o.indexOf(SKI?'ski':S.to)+1)%4];try{localStorage.setItem('skycap:to:'+GAME,v)}catch(e){}window.name='skyto='+v+' skygame='+GAME+'/'+(DEFG||'one');if((v==='ski')!==SKI){$('toBtn').textContent='正在更換甲板…';/* come back to the settings sheet after the reload */try{if(!$('setSheet').hidden)sessionStorage.setItem('skycap:set','1')}catch(e){}setTimeout(()=>{try{location.reload()}catch(e){}},150);return}S.to=v;S.steam=v==='steam';syncOpts();ding(880);if(S.state==='menu'){setPlane(S.idx);placeOnRunway()}});$('seaBtn').addEventListener('click',()=>{S.sea=!S.sea;store.set('sea',S.sea);syncOpts();if(S.state==='menu'){placeOnRunway();S.snap=true}});
@@ -4026,8 +4153,10 @@ $('rwBtn').addEventListener('click',()=>{S.rwy=S.rwy?0:1;store.set('rwy',S.rwy);
 setTod(0);syncOpts();setPlane(S.idx);toMenu();show('load',false);requestAnimationFrame(frame);
 if(LOOK.auto||(()=>{try{if(localStorage.getItem('skycap:lost')){localStorage.removeItem('skycap:lost');return true}}catch(e){}return false})())setTimeout(()=>toast('這台裝置開寫實畫質沒有成功，先換成經典畫質。想再試一次，可以按右上角的「畫質」',9),600);
 /* if the browser reloads the page mid-flight (tablets do this when memory runs low), go straight back to flying instead of the menu */
-{const lv=store.get('live',null);if(lv&&typeof lv.t==='number'&&Date.now()-lv.t<25000){try{if(lv.split&&!__P)enterSplit();else{const i=clamp(lv.idx|0,0,PLANES.length-1);S.mode=['free','rings','land','show'].includes(lv.mode)?lv.mode:'free';S.ap=clamp(lv.ap|0,0,AP.length-1);setPlane(i);startFlight();toast('畫面剛剛自己重新載入了，已經幫你回到飛機上，從'+AP[S.mode==='rings'?0:S.ap].name+'重新出發',7)}}catch(e){}}
-  setInterval(()=>{if(window.__split)return;if(S.state==='fly'||S.state==='pause'||S.state==='map')store.set('live',{t:Date.now(),idx:S.idx,ap:S.ap,mode:S.mode,split:!!__P})},2000);
+{let rb=false;try{rb=railBack()}catch(e){}const lv=rb?null:store.get('live',null);if(lv&&typeof lv.t==='number'&&Date.now()-lv.t<25000){try{if(lv.split&&!__P)enterSplit();else{const i=clamp(lv.idx|0,0,PLANES.length-1);S.mode=['free','rings','land','show'].includes(lv.mode)?lv.mode:'free';S.ap=clamp(lv.ap|0,0,AP.length-1);setPlane(i);startFlight();const q=lv.g;if(q&&Array.isArray(q.p)&&S.mode!=='rings'&&deckH(q.p[0],q.p[2])<=0){F.p.set(q.p[0],q.p[1],q.p[2]);F.hdg=q.h||0;F.pitchG=0;F.q.setFromAxisAngle(AY,F.hdg);F.onGround=true;F.v=0;F.cat=0;setThr(0);plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);S.snap=true;
+      if(q.w){F.walk=true;F.wp=V(q.w[0],q.w[1],q.w[2]);F.wh=q.w[3]||0;pilot.position.copy(F.wp);pilot.rotation.y=F.wh;pilot.visible=true;toast('畫面剛剛自己重新載入了。你和飛機都還在原來的地方',6)}else toast('畫面剛剛自己重新載入了。飛機還停在原來的地方',6)}
+      else toast('畫面剛剛自己重新載入了，已經幫你回到飛機上，從'+AP[S.mode==='rings'?0:S.ap].name+'重新出發',7)}}catch(e){}}
+  setInterval(()=>{if(window.__split)return;if(S.state==='fly'||S.state==='pause'||S.state==='map')store.set('live',{t:Date.now(),idx:S.idx,ap:S.ap,mode:S.mode,split:!!__P,g:!__P&&!SEA&&F.onGround&&F.v<1&&!F.hg&&!F.lift&&!F.twr&&deckH(F.p.x,F.p.z)<=0?{p:[F.p.x,F.p.y,F.p.z],h:F.hdg,w:F.walk&&deckH(F.wp.x,F.wp.z)<=0?[F.wp.x,F.wp.y,F.wp.z,F.wh]:null}:null})},2000);
   addEventListener('pointerdown',()=>{if(!AC&&S.state==='fly'){initAudio();if(AC&&AC.state==='suspended')AC.resume()}},true)};
 })();
 </script>
