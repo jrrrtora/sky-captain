@@ -1602,7 +1602,7 @@ function buildAirport(a){
   const pad=new THREE.Mesh(new THREE.PlaneGeometry(34,34).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xffc93c,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));pad.position.set(ax-aw/2+28,.34,al/2-58);if(!a.hard||a.fuel)g.add(pad);
   {/* a row of hangars behind every apron zone: grey sheds with a coloured roof and a big dark door facing the apron */const HC=[0xd8402f,0x2d6da3,0x2fae5a,0xff8a1f,0x8a4fd0],hang=(x,z,w,h,d,i)=>{box(w,h,d,x,z,0xb9c4cc);box(w+2,h*.16,d+2,x,z,HC[Math.abs(i)%5]).position.y=h+h*.08;box(.8,h*.74,d*.72,x-w/2,z,0x39424b)};
     let hi=Math.round(a.x*.01+a.z*.013);for(const q of a.zones){if(q[0]==='B'){if(a.main)for(const z of [285,330])hang(bx+16,z,64,18,40,hi++);else if(!a.hard)for(const z of [-72,102])hang(bx+6,z,40,12,44,hi++)}
-      else if(a.hard){if(q[0]==='A')for(const z of [-95,-38,95,150])if(Math.abs(z)<a.len/2-45)hang(bx+6,z,30,9,30,hi++)}else{const n=Math.max(1,Math.floor(q[2]/(a.main?100:72))),d=a.main?70:50;for(let i=0;i<n;i++)hang(bx+(a.main?16:8),q[1]+(i-(n-1)/2)*(q[2]/n),a.main?64:44,a.main?18:13,d,hi++)}}}
+      else if(a.hard){if(q[0]==='A')for(const z of [-95,-38,95,150])if(Math.abs(z)<a.len/2-45)hang(bx+6,z,30,9,30,hi++)}else if(a.mil&&!a.deck)shelBuild(a,g,q,ax+aw/2,slab);else{const n=Math.max(1,Math.floor(q[2]/(a.main?100:72))),d=a.main?70:50;for(let i=0;i<n;i++)hang(bx+(a.main?16:8),q[1]+(i-(n-1)/2)*(q[2]/n),a.main?64:44,a.main?18:13,d,hi++)}}}
 
   if(a.main){box(44,15,300,bx+6,60,0xefe6d2);box(45,6,290,bx+5.6,60,0x29506f).position.y=9;
     box(64,18,70,bx+16,-140,0xb9c4cc);box(64,18,70,bx+16,-230,0xc9b9a0);box(66,3,72,bx+16,-140,0xd8402f).position.y=19;box(66,3,72,bx+16,-230,0x2d6da3).position.y=19}
@@ -3897,7 +3897,7 @@ function toggleHose(){if(!plane.hose)return;if(!F.hose&&F.onGround){toast('在�
 function toggleSb(){if(!plane.sb)return;F.sb=!F.sb;sfx('servo');toast(F.sb?'減速板打開：擋風減速':'減速板關閉',2);syncBtns()}
 /* button guide: one glowing button at a time, with a short label saying why, in the order a pilot would press them */
 let gdEl=null,gdTx='';
-function guideTick(){let id=null,tx='';const s=spec;
+function guideTick(){let id=null,tx='',gq;const s=spec;
   if(S.guide&&S.state==='fly'&&!F.walk&&!F.auto&&!F.hg&&!F.lift&&!F.tko&&!__P&&!F.ej){const seat=hasSeat(),jet=seat&&!isProp();const retr=s.gear.retract&&!s.floats;
     if(F.onGround){
       if(F.td){if(F.v>3&&!F.wire){if(F.thr>.1){id='thr';tx='降落了，把油門收到底'}else{id='brakeBtn';tx='按住「煞車」，讓飛機停下來'}}}
@@ -3908,6 +3908,7 @@ function guideTick(){let id=null,tx='';const s=spec;
       else if(s.heli){if(F.thr<.56){id='thr';tx='油門推過一半，直升機就會升空'}}
       else if(F.cat===1&&!F.bar){id='barBtn';tx='按「彈射桿」扣上彈射器'}
       else if(F.flap===0&&!s.glider&&F.v<s.vs*.5&&F.cat!==2){id='flapBtn';tx='按「襟翼」放下一段，比較容易起飛'}
+      else if(F.shS&&(gq=shelGuide())){id=gq[0];tx=gq[1]}
       else if(F.thr<.95&&!F.vtol&&F.cat!==2){id='thr';tx=s.glider?'把油門推到底，絞盤會把你拉上天':'把油門推到底'}
       else if(F.v>=s.vs*1.1&&!F.cat){id='stick';tx='速度夠了，往後拉操縱桿起飛！'}
     }else if(seat&&F.ejG){id='ejBtn';tx=jet?'保險解除了！坐直、手腳收好，拉「彈射」把手就會彈出去跳傘':'保險解除了！按「跳傘」就會跳出飛機'}
@@ -3928,6 +3929,60 @@ function guideTick(){let id=null,tx='';const s=spec;
   if(tx!==gdTx){gdTx=tx;tip.textContent=tx;/* read the tip aloud for children who cannot read it yet */sayZh(LANG.v==='en'?tx:tx.replace(/[「」]/g,''),1.1,.95)}tip.hidden=false;
   const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=r.left+r.width/2-tw/2,y=r.top-th-10;if(y<4)y=r.bottom+10;{/* keep the bubble off the row of numbers above the switches */const dr=document.querySelector('.mid.cmp .drums'),d=dr&&el.closest('.panel')?dr.getBoundingClientRect():null;if(d&&d.height&&y+th>d.top&&y<d.bottom&&d.top-th-6>4)y=d.top-th-6}if(r.height>window.innerHeight*.3){y=r.top+r.height/2-th/2;x=r.left>window.innerWidth/2?r.left-tw-10:r.right+10}
   tip.style.left=clamp(x,4,window.innerWidth-tw-4)+'px';tip.style.top=clamp(y,4,window.innerHeight-th-4)+'px'}
+/* ---- hardened aircraft shelters at the air bases: an arched concrete shelter with clamshell doors for every fighter; a flight from an air base begins inside one ---- */
+function shelGeo(){if(shelGeo.G)return shelGeo.G;const R=13,H=9.6,D=40,rd=10.6,hd=7.9,N=20;
+  const arch=()=>{const p=[],u=[],ix=[];for(let k=0;k<=N;k++){const a=PI*k/N,z=R*Math.cos(a),y=H*Math.sin(a);p.push(0,y,z,D,y,z);u.push(0,k/N*3,5,k/N*3)}for(let k=0;k<N;k++){const A=k*2,B=A+1,C=A+2,E=A+3;ix.push(A,B,C,B,E,C)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();return g};
+  const ring=new THREE.Shape();ring.moveTo(R,0);ring.absellipse(0,0,R,H,0,PI,false);ring.lineTo(-rd,0);ring.absellipse(0,0,rd,hd,PI,0,true);ring.lineTo(R,0);
+  const back=new THREE.Shape();back.moveTo(R,0);back.absellipse(0,0,R,H,0,PI,false);back.lineTo(R,0);{const h=new THREE.Path();h.moveTo(-3.6,.9);h.lineTo(-3.6,4.4);h.lineTo(3.6,4.4);h.lineTo(3.6,.9);h.lineTo(-3.6,.9);back.holes.push(h)}
+  const e=.25,dr=new THREE.Shape();dr.moveTo(0,0);dr.lineTo(-rd,0);dr.lineTo(-rd,hd+e);dr.absellipse(-rd,0,rd+e,hd+e,PI/2,0,true);
+  const dl=new THREE.Shape();dl.moveTo(0,0);dl.absellipse(rd,0,rd+e,hd+e,PI,PI/2,true);dl.lineTo(rd,0);dl.lineTo(0,0);
+  const sg=s=>new THREE.ShapeGeometry(s,20).rotateY(-PI/2);
+  const tex=(base,line,blot)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+    if(blot)for(let i=0;i<26;i++){x.fillStyle=blot[i%blot.length];x.beginPath();x.ellipse(hash(i,3)*256,hash(i,7)*256,18+hash(i,11)*34,10+hash(i,13)*22,hash(i,17)*3,0,7);x.fill()}
+    for(let i=0;i<900;i++){x.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.07)';x.fillRect(hash(i,21)*256,hash(i,23)*256,2,2)}
+    x.fillStyle=line;for(let i=0;i<4;i++)x.fillRect(i*64,0,3,256);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+  const dtex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#67735f';x.fillRect(0,0,128,128);for(let i=0;i<8;i++){x.fillStyle=i%2?'#5a6654':'#74806b';x.fillRect(i*16,0,3,128)}x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,60,128,4);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.25,.25);return t})();
+  return shelGeo.G={R,H,D,rd,hd,arch:arch(),ring:sg(ring),back:sg(back),dr:sg(dr),dl:sg(dl),
+    mOut:P(0xffffff,{map:tex('#8f9582','rgba(40,44,36,.35)',['rgba(74,92,62,.55)','rgba(108,100,76,.45)','rgba(58,72,54,.5)']),shininess:3}),
+    mIn:new THREE.MeshBasicMaterial({color:REAL?0x8f9188:0xc9cbc0,map:tex('#e9eadf','rgba(90,92,84,.5)'),side:THREE.BackSide}),
+    mFace:P(0xa9ad9c,{shininess:3,side:THREE.DoubleSide,emissive:0x3c3d36}),mDoor:P(0xffffff,{map:dtex,shininess:12,side:THREE.DoubleSide,emissive:0x23261f}),
+    mLine:new THREE.MeshBasicMaterial({color:0xffc93c,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),mLamp:new THREE.MeshBasicMaterial({color:0xfff3c4})}}
+function shelSign(n){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#20262b';x.fillRect(0,0,128,64);x.strokeStyle='#ffc93c';x.lineWidth=5;x.strokeRect(4,4,120,56);x.fillStyle='#ffc93c';x.font='700 46px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),64,35);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}
+function shelBuild(a,g,q,xe,slab){const G=shelGeo(),n=Math.max(1,Math.floor(q[2]/(a.main?100:72))),x0=xe+5;if(!a.shel)a.shel=[];
+  for(let i=0;i<n;i++){const z=q[1]+(i-(n-1)/2)*(q[2]/n),no=a.shel.length+1;slab(xe-1+(G.D+7)/2,z,G.D+7,G.R*2+3);
+    const sh=new THREE.Mesh(G.arch,G.mOut);sh.position.set(x0,0,z);g.add(sh);const li=new THREE.Mesh(G.arch,G.mIn);li.position.set(x0+.05,0,z);li.scale.set(.998,.955,.965);g.add(li);
+    const fr=new THREE.Mesh(G.ring,G.mFace);fr.position.set(x0,0,z);g.add(fr);const bk=new THREE.Mesh(G.back,G.mFace);bk.position.set(x0+G.D,0,z);g.add(bk);
+    const pv=[1,-1].map(e=>{const p=new THREE.Group();p.position.set(x0-.3,.32,z+e*G.rd);p.add(new THREE.Mesh(e>0?G.dr:G.dl,G.mDoor));g.add(p);return p});
+    const ln=new THREE.Mesh(new THREE.PlaneGeometry(G.D+18,.5).rotateX(-PI/2),G.mLine);ln.position.set(x0+G.D/2-15,.36,z);g.add(ln);const tb=new THREE.Mesh(new THREE.PlaneGeometry(.5,5).rotateX(-PI/2),G.mLine);tb.position.set(x0+G.D-6,.36,z);g.add(tb);
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3).rotateY(-PI/2),shelSign(no));sg.position.set(x0-.12,G.H-.95,z);g.add(sg);
+    const lm=new THREE.InstancedMesh(new THREE.BoxGeometry(2.4,.16,.5),G.mLamp,8),m4=new THREE.Matrix4();for(let k=0;k<8;k++){const zz=(k%2?1:-1)*4.2;m4.makeTranslation(x0+5+(k>>1)*10,G.H*.955*Math.sqrt(1-zz*zz/(G.R*G.R*.93))-.25,z+zz);lm.setMatrixAt(k,m4)}lm.frustumCulled=false;g.add(lm);
+    a.shel.push({x0,x1:x0+G.D,z,pv,o:0,tg:0,no})}}
+function shelDoor(s){const e=s.o*s.o*(3-2*s.o)*1.72;s.pv[0].rotation.y=e;s.pv[1].rotation.y=-e}
+function shelReset(){for(const a of AP)if(a.shel)a.shel.forEach((s,i)=>{/* a few stand open and empty, the rest are shut */s.o=s.tg=i%3===1?1:0;shelDoor(s)});F.shS=null;F.shK=null}
+function shelFit(){return !spec.heli&&!spec.glider&&!spec.floats&&(spec.span||12)<=19.8&&(spec.len||12)<=23.5&&(plane.armed||hasSeat())}
+function shelPick(a){if(!a||!a.shel||!a.shel.length||__P||S.aTko||S.mode==='rings'||S.mode==='land'||window.__noShel||!shelFit())return null;let b=null;for(const s of a.shel)if(!b||s.z>b.z)b=s;return b}
+function shelPlace(a,s){const hl=(spec.len||14)/2,w=apWorld(a,s.x0+5+hl,s.z);F.p.set(w[0],a.elev+spec.gearH,w[1]);F.hdg=a.rot+PI/2;F.pitchG=0;F.q.setFromAxisAngle(AY,F.hdg);F.onGround=true;F.v=0;F.gearDown=true;plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);s.o=s.tg=0;shelDoor(s);F.shS=s;F.shK=s}
+function shelAt(a,x,z,m){if(!a||!a.shel)return null;const l=apLocal(a,x,z);for(const s of a.shel)if(l[0]>s.x0-(m||0)&&l[0]<s.x1&&Math.abs(l[1]-s.z)<12.5)return s;return null}
+function shelTick(dt){if(S.state!=='fly'||dt<=0)return;const px=F.walk?F.wp.x:F.p.x,pz=F.walk?F.wp.z:F.p.z,G=shelGeo.G;if(!G)return;
+  for(const a of AP){if(!a.shel||Math.hypot(px-a.x,pz-a.z)>a.len)continue;const l=apLocal(a,px,pz),hw=Math.min(9.6,(spec.span||12)/2),hl=(spec.len||14)/2,gnd=F.walk||(F.onGround&&!F.ej);let nx=l[0],nz=l[1],hit=0;
+    for(const s of a.shel){const dz=l[1]-s.z,ins=l[0]>s.x0-2&&l[0]<s.x1&&Math.abs(dz)<12.5;
+      if(gnd&&ins&&(F.walk||F.eng||F.v>.3||TUG.on))s.tg=1;if(gnd&&!ins&&l[0]>s.x0-(F.walk?22:55)&&l[0]<=s.x0&&Math.abs(dz)<13&&(F.walk||F.v>.5))s.tg=1;
+      if(s.o!==s.tg){if(s.o===0&&s===F.shK&&!F.walk){sfx('servo');toast('機堡的大門打開了',3)}s.o+=clamp(s.tg-s.o,-dt/4.5,dt/4.5);shelDoor(s)}
+      if(F.walk||!F.onGround||F.ej||F.lift)continue;const fx=s.x0-hl*.6,lim=Math.max(.5,10.4-hw);
+      if(F.shK===s){if(l[0]<fx){F.shK=null;continue}nz=s.z+clamp(dz,-lim,lim);nx=Math.min(nx,s.x1-1.5-hl);if(s.o<.85&&nx-hl<s.x0+.6)nx=s.x0+.6+hl;if(nx!==l[0]||nz!==l[1])hit=1}
+      else if(l[0]>fx&&l[0]<s.x1+hl*.6&&Math.abs(dz)<13+hw*.5){if(l[0]<fx+3&&Math.abs(dz)<lim+1.5&&s.o>.85){F.shK=s;continue}
+        if(l[0]>s.x1-2)nx=s.x1+hl*.6;else if(l[0]<s.x0+hl*.5)nx=fx;else nz=s.z+(dz<0?-1:1)*(13+hw*.5);hit=2}}
+    if(hit){const w=apWorld(a,nx,nz);F.p.x=w[0];F.p.z=w[1];if(hit===2||nx!==l[0])F.v=Math.min(F.v,hit===2?1.5:0)}}}
+function shelCam(){if(S.state==='menu'||F.ej||(!F.walk&&S.cam>=2))return;const px=F.walk?F.wp.x:F.p.x,pz=F.walk?F.wp.z:F.p.z,G=shelGeo.G;if(!G)return;
+  for(const a of AP){if(!a.shel||Math.hypot(px-a.x,pz-a.z)>a.len)continue;const s=shelAt(a,px,pz,2);if(!s)return;const c=apLocal(a,camera.position.x,camera.position.z);if(c[0]<s.x0+1&&Math.abs(c[1]-s.z)<G.rd)return;
+    const cx=clamp(c[0],s.x0+1.5,s.x1-1.4),cz=clamp(c[1]-s.z,-8.5,8.5),top=a.elev+G.H*.955*Math.sqrt(1-cz*cz/(G.R*G.R*.93))-.9,w=apWorld(a,cx,s.z+cz);
+    camera.position.set(w[0],clamp(camera.position.y,a.elev+1.3,top),w[1]);camera.up.set(0,1,0);camera.lookAt(look);return}}
+function shelGuide(){const s=F.shS,a=AP[S.ap];if(!s||!a||!a.shel||a.shel.indexOf(s)<0){F.shS=null;return null}const l=apLocal(a,F.p.x,F.p.z);
+  if(Math.abs(l[0])<a.w/2+2||F.flew||!F.onGround){F.shS=null;return null}if(FM.on||TUG.on)return ['',''];
+  if(F.shK===s){if(s.o<.85)return ['thr','機堡的大門正在打開，等它開好'];return F.v<1.5&&F.thr<.2?['thr','把油門推到四分之一左右，慢慢滑出機堡']:['stick','直直往前，滑出機堡']}
+  if(l[0]>a.w/2+60)return ['stick','出來了！繼續往前，到有黃線的滑行道再左轉'];
+  return ['stick','沿著滑行道的黃線滑到跑道頭，再右轉上跑道。想要有人帶路，可以按「呼叫地面車輛」']}
 /* ---- more of a real cockpit: battery, fuel pump, oxygen and master-arm switches, and a way out: the ejection seat (a bail-out on propeller fighters) ---- */
 const EJ={g:null,ch:null,raft:null,seat:null,cn:null,v:V(0,0,0),wv:V(0,0,0),wp:V(0,0,0),wq:new THREE.Quaternion(),az:V(0,0,1),t:0,st:0,wk:0,h:0,t2:0,water:false};
 const NOSEAT=['kc','hawkeye','kj600','osprey','awacs','e2'];
@@ -4452,6 +4507,7 @@ if(SEA)fireInit();if(GLD)thermInit();
 function seaBase(x,z){for(const q of SEAB){if(!q)continue;const dx=x-q.x,dz=z-q.z,al=-(dx*Math.sin(q.h)+dz*Math.cos(q.h)),lt=dx*Math.cos(q.h)-dz*Math.sin(q.h);if(al>-250&&al<1950&&Math.abs(lt)<140)return {q,al,lt}}return null}
 function placeOnRunway(){if(SEA&&S.sea&&spec.floats&&S.mode!=='rings'){const q=SEAB[S.ap];if(q){const sd=__P===2?-25:__P===1?25:0;F.p.set(q.x+Math.cos(q.h)*sd,spec.gearH-(spec.draft||0),q.z-Math.sin(q.h)*sd);F.hdg=q.h;F.pitchG=0;F.q.setFromAxisAngle(AY,q.h);F.onGround=true;F.v=0;F.gearDown=false;F.gd=0;plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);return}}
   {const a=AP[S.mode==='rings'?0:S.ap];if(a.lha){const w=apWorld(a,a.sp[0],a.sp[1]);F.p.set(w[0],a.elev+spec.gearH,w[1]);F.hdg=a.rot;F.pitchG=0;F.q.setFromAxisAngle(AY,a.rot);F.onGround=true;F.v=0;F.gearDown=true;plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);return}}
+  {const a=AP[S.mode==='rings'?0:S.ap],sh=shelPick(a);if(sh){shelPlace(a,sh);return}}
   const a=AP[S.mode==='rings'?0:S.ap],w=apWorld(a,(a.deck?(SKI?(S.rwy?-13:13):OLD?(__P===2?-9:__P===1?9:0):__P===2||(!__P&&S.rwy)?-13:13):__P===2?9:__P===1?-9:0)+(S.rwy&&a.r2?a.r2:0),a.deck?(SKI?CZ0-2:OLD?a.len/2-40:S.to==='roll'||spec.nohk?150:CZ0):a.len/2-Math.min(90,a.len*.08));F.p.set(w[0],a.elev+spec.gearH,w[1]);F.hdg=a.rot;F.pitchG=0;F.q.setFromAxisAngle(AY,a.rot);F.onGround=true;F.v=0;F.gearDown=true;
   plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q)}
 $('go').addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();apFit();startFlight();F.atk=0;if(!spec.heli&&S.aTko&&F.onGround&&!AP[S.ap].deck&&!GLD&&S.mode!=='rings'){F.atk=1;toast('自動起飛：飛機自己加速起飛，動一下操縱桿就換你開',4)}});
@@ -4459,7 +4515,7 @@ $('go').addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspended')
 /* ================= flight ================= */
 function buildDetents(){$('dts').innerHTML=[[.5,'巡航'],[.8,plane.burners.length?'軍推':'爬升'],[1,plane.burners.length?'後燃':'起飛']].map(d=>`<i class="dt" style="bottom:${d[0]*100}%"><span>${d[1]}</span></i>`).join('');}
 function startFlight(){
-  tugReset();fmEnd();ejReset();Object.assign(F,{batt:false,pump:false,oxy:false,arm:false,ejG:false,armAsk:0,ejAsk:0,hurt:0});S.state='fly';S.snap=true;S.cam=0;F.tko=0;F.twd=null;F.ski=0;$('camSt').textContent=CAMS[0];show('menu',false);show('hud',true);show('pause',false);show('result',false);show('warn',false);show('toast',false);
+  tugReset();fmEnd();ejReset();shelReset();Object.assign(F,{batt:false,pump:false,oxy:false,arm:false,ejG:false,armAsk:0,ejAsk:0,hurt:0});S.state='fly';S.snap=true;S.cam=0;F.tko=0;F.twd=null;F.ski=0;$('camSt').textContent=CAMS[0];show('menu',false);show('hud',true);show('pause',false);show('result',false);show('warn',false);show('toast',false);
   Object.assign(F,{sink:0,vsNow:0,maxAGL:0,flew:false,td:null,time:0,ring:0,got:0,brake:false,flap:0,lights:false,smoke:false,st:null,sb:false,sbd:0,hose:false,hsd:0,sbT:0,rej:false,rejHold:false,show:0,acS:0,acN:0,acD:{},bm:0,bmN:0,at:0,atN:0,dg:0,dgN:0,seen:false,radar:0,eCd:0,showA:0,showH:null,clr:null,dep:false,holdT:0,lkE:null,lkT:0,locked:false,vtol:false,vz:0,catI:0,cat:0,bar:false,wire:0,bolt:false,hook:false,hk:0,lzPrev:null,arrDec:0,wing:0,sw:0,fold:0,fd:0,agl:999,sonic:false,eng:true,fuel:100,n:0,fl:0,crates:0,refuel:false});show('radio',false);tfStart();
   rings.forEach(r=>r.visible=false);stars.forEach(s=>s.visible=false);plane.root.visible=true;
   const a=AP[S.mode==='rings'?0:S.ap];
@@ -4473,7 +4529,7 @@ function startFlight(){
   if(!sup&&S.nav>=AP.length)S.nav=-1;if(S.nav>AP.length)S.nav=-1;
   buildDetents();
   if(PASS)PASS.start();
-  teamSetup();coachSetup();syncBtns();syncNav();syncHud();syncProf();warnLast=null;F.man=0;mkTrails();if(S.mode==='show')toast(SHOWT[0],6);if(S.mode==='bomb')toast(BOMBT[0],7);if(S.mode==='atk')toast(ATKT[0],8);if(S.mode==='dog')toast(BT.on?DOGB[0]:DOGT[0],8);if(S.guide&&!__P&&!S.aTko&&F.onGround&&!spec.glider&&S.mode!=='rings'){F.eng=false;syncBtns()}if(S.mode==='acro')toast(ACROT[0],7);
+  teamSetup();coachSetup();syncBtns();syncNav();syncHud();syncProf();warnLast=null;F.man=0;mkTrails();if(S.mode==='show')toast(SHOWT[0],6);if(S.mode==='bomb')toast(BOMBT[0],7);if(S.mode==='atk')toast(ATKT[0],8);if(S.mode==='dog')toast(BT.on?DOGB[0]:DOGT[0],8);if(S.guide&&!__P&&!S.aTko&&F.onGround&&!spec.glider&&S.mode!=='rings'){F.eng=false;syncBtns()}if(F.shS&&!['show','bomb','atk','dog','acro'].includes(S.mode))toast('這裡是機堡，戰機住的全罩式停機坪。發動之後大門會自己打開，再慢慢滑出去',8);if(S.mode==='acro')toast(ACROT[0],7);
 }
 function pause(){if(S.state!=='fly')return;S.state='pause';show('pause',true);{const q=REAL&&RL.q?RL.q():null,en=LANG.v==='en';$('perfInfo').textContent=(en?'Display: ':'畫面資訊：')+Math.round(1000/Math.max(1,PF.f))+(en?' fps · work ':' 格/秒・運算 ')+PF.c.toFixed(1)+(en?' ms · ':' 毫秒・')+canvas.width+'×'+canvas.height+(q?(en?' · level ':'・第 ')+(q[0]+1)+(en?'':' 檔')+(q[1]?'*':''):'')+(en?(REAL?' · realistic':' · classic'):(REAL?'・寫實':'・經典'))+(en?' · drawn ':'・繪製 ')+PF.d}$('soundBtn').textContent='聲音：'+(S.sound?'開':'關')}
 function resume(){if(S.state!=='pause')return;S.state='fly';show('pause',false);last=performance.now();if(AC&&AC.state==='suspended')AC.resume()}
@@ -4564,7 +4620,7 @@ function step(dt){
     if(F.onGround&&F.v<1&&!F.winch&&!F.glHint&&!F.walk){F.glHint=true;toast('滑翔機沒有引擎。把左邊的油門推到底，絞盤就會把你拉上天',6)}}
   const brake=F.brake||k.KeyB||k.Space||(S.assist&&F.td&&F.thr<.2)||(F.auto&&F.al===2&&F.onGround);
   axes();
-  const drag=s.acc*Math.pow(F.v/s.vmax,2)+(F.onGround?0:.1*s.acc+(s.glider?.05:.15))+(s.gear.retract?F.gd*.07*s.acc:0)+F.fl*.14*s.acc+(plane.swing.length?(1-F.sw)*s.acc*.4*Math.pow(F.v/s.vmax,2):0);
+  const drag=s.acc*Math.pow(F.v/s.vmax,2)+(F.onGround?0:.1*s.acc+(s.glider?.05:.15))+(s.gear.retract?F.gd*.07*s.acc:0)+F.fl*.14*s.acc*(F.onGround?clamp(F.v/(s.vs*.5),0,1):1)+(plane.swing.length?(1-F.sw)*s.acc*.4*Math.pow(F.v/s.vmax,2):0);
   if(spec.nohk){F.cat=0;F.bar=false}
   if(spec.heli&&!F.walk){F.cat=0;F.bar=false;if(!F.hlHint&&S.state==='fly'){F.hlHint=1;toast('直升機：油門推過一半就垂直上升，收到一半以下就下降。操縱桿往前推是前進，左右是轉彎。在地面不推油門、只把操縱桿往前推，就可以用輪子滑行',8)}
     if(!F.vtol){if(!F.onGround)F.vtol=true;else{/* ground taxi: stick forward rolls it along on its wheels, stick left and right steers, brake or letting go stops it */F.hlV=F.hg||F.lift?0:Math.max(0,(F.hlV||0)+((brake||!F.eng||F.fuel<=0?0:clamp(-iy,0,1)*9)-(F.hlV||0))*Math.min(1,dt*(brake?4:1.2)));if(F.hlV<.05)F.hlV=0;F.v=F.hlV;if(F.hlV>1&&!F.hlTx){F.hlTx=1;toast('直升機用輪子滑行中。放開操縱桿或按煞車就會停，油門推過一半就起飛',5)}if(F.eng&&F.fuel>0&&F.thr>.56&&!F.hg&&!F.lift){F.vtol=true;F.onGround=false;F.p.y+=.3;F.vz=0;F.dep=true;F.td=null;F.gearDown=true;F.hdg=Math.atan2(-fwd.x,-fwd.z)}}}}
@@ -4968,7 +5024,7 @@ function frame(t){
   requestAnimationFrame(frame);if(window.__split){last=t;return}const rawDt=(t-last)/1000,dt=Math.min(.05,Math.max(0,rawDt));last=t;const pf0=performance.now();
   if(S.state==='fly'&&rawDt>0&&rawDt<.5)PF.f+=(rawDt*1000-PF.f)*.03;
   if(LOOK.boot&&++LOOK.n>45){/* a shader this device could not build leaves a black picture and no error: treat it the same way */let bad=false;try{for(const p of renderer.info.programs)if(p.diagnostics&&!p.diagnostics.runnable)bad=true}catch(e){}if(bad)LOOK.back();else{LOOK.boot=0;try{localStorage.removeItem('skycap:boot')}catch(e){}}}
-  cullTick();iceTick();roadTick(S.state==='pause'?0:dt);ruleTick();crewTick(S.state==='pause'?0:dt);envTick(S.state==='fly'?dt:0);shipTick(S.state==='fly'?dt:0);gateTick(S.state==='fly'?dt:0);tfTick(S.state==='fly'?dt:0);railTick(S.state==='fly'?dt:0);if(S.state==='fly')carTick();fmTick(S.state==='fly'?dt:0);tugTick(S.state==='fly'?dt:0);fogAlt();ckTick(dt);hwyTick(S.state==='pause'?0:dt);pierTick(S.state==='fly'?dt:0);coopTick(dt,t);navGuard();
+  cullTick();iceTick();roadTick(S.state==='pause'?0:dt);ruleTick();crewTick(S.state==='pause'?0:dt);envTick(S.state==='fly'?dt:0);shipTick(S.state==='fly'?dt:0);gateTick(S.state==='fly'?dt:0);tfTick(S.state==='fly'?dt:0);railTick(S.state==='fly'?dt:0);if(S.state==='fly')carTick();fmTick(S.state==='fly'?dt:0);tugTick(S.state==='fly'?dt:0);shelTick(S.state==='fly'?dt:0);fogAlt();ckTick(dt);hwyTick(S.state==='pause'?0:dt);pierTick(S.state==='fly'?dt:0);coopTick(dt,t);navGuard();
   if(MZ&&MZ.visible){MZ.userData.t-=dt;if(MZ.userData.t<=0||MZ.parent!==plane.root)MZ.visible=false}if(S.state==='fly'){F.gunOn=(F.gun||inp.keys.KeyN)&&!!GUNA[spec.id]&&(F.ammo||0)>0&&!F.ej&&armOk();if(F.gunOn){fireGun(dt);if(F.ammo%20===0)$('gun2St').textContent='剩 '+F.ammo}shotsTick(dt);if(S.mode!=='rings'){enemyTick(dt);if(S.state==='fly')enemyAtk(dt)}tankerTick(dt);step(dt/2);if(S.state==='fly')step(dt/2);wrapX();for(const g of crates)g.rotation.y+=dt*.5}
   if(S.state==='load')return;
   if(F.ej){plane.root.position.set(EJ.wp.x,EJ.wk?EJ.wp.y:-1e4,EJ.wp.z);plane.root.quaternion.copy(EJ.wq)}else{plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q)}F.crab=(F.crab||0)+((S.state!=='fly'&&S.state!=='pause'?0:F.onGround?(F.crabG||0)*sstep(4,Math.max(12,(F.crabV||0)*.6),F.v):F.crabT||0)-(F.crab||0))*Math.min(1,dt*(F.onGround?4:1.5));if(Math.abs(F.crab)>.002)plane.root.quaternion.multiply(qAA(AY,F.crab));
@@ -4996,7 +5052,7 @@ function frame(t){
   for(const s of stars)if(s.visible)s.rotation.y+=dt*1.6;{const dm=plane.root.userData.dome;if(dm)dm.rotation.y+=dt*1.3;const cn=plane.root.userData.cnp;if(cn){const op=F.cnp&&S.state!=='menu'||(F.walk&&S.state!=='menu')?1:0,kk=Math.min(1,dt*5);const ud=plane.root.userData;if(ud.cnpS){cn.position.z+=(ud.cnpZ+op*ud.cnpS-cn.position.z)*kk;cn.position.y+=(ud.cnpY+op*.04-cn.position.y)*kk}else cn.rotation.x+=(op*.36-cn.rotation.x)*kk}}
   smokeTick(dt);
   for(let i=puffs.length-1;i>=0;i--){const m=puffs[i],u=m.userData;u.life+=dt;m.position.addScaledVector(u.v,dt);const mx=u.max||1.8;m.scale.setScalar((2+u.life*(u.max?5:9))*(u.k||1));m.material.opacity=(u.k>.1?.45:.9)*(1-u.life/mx);if(u.life>mx){scene.remove(m);puffs.splice(i,1)}}
-  camTick(dt,t);if(F.ej&&S.state==='fly')ejCam(dt);sky.position.set(camera.position.x,0,camera.position.z);
+  camTick(dt,t);if(F.ej&&S.state==='fly')ejCam(dt);else shelCam();sky.position.set(camera.position.x,0,camera.position.z);
   if(S.state==='fly'){teamTick(dt);coachTick(dt);trailTick(dt);hudTick(dt)}else if(S.state==='menu'||S.state==='over')hc.hidden=true;
   for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const u=Math.min(1,f.t/f.d);f.m.scale.setScalar(lerp(f.s0,f.s1,Math.sqrt(u)));f.m.material.opacity=1-u;if(u>=1){scene.remove(f.m);fxs.splice(i,1)}}
   audioTick();if(REAL){RL.tick(dt,rawDt);RL.render()}else{renderer.render(scene,camera);PF.d=renderer.info.render.calls;ghostPass()}
@@ -5007,7 +5063,7 @@ function frame(t){
   else if(!$('bcam').hidden)$('bcam').hidden=true;
   if(S.state==='fly')PF.c+=(performance.now()-pf0-PF.c)*.03;
 }
-window.__roadTick=d=>roadTick(d);window.__sky={get spec(){return spec},get plane(){return plane},CV,ELV,cvH,tugWp,TUG,TUGK,tugCall,tugTick,tugPlan,tugEnd,tugReset,tugJob,tugGear,gvPick,GATES,LINERS,FM,fmCall,fmTick,fmRoute,fmAct,CARM,mkFig,figPose,pilot,carDrive,carTick,WS,OX,OZ,inTW,enemies,enemyNear,downEnemy,gunAim,BT,btTick,btStart,btReset,btFly,btThink,btB,emis,EJ,eject,ejStep,ejEnd,hasSeat,isProp,toggleBatt,togglePump,toggleOxy,toggleArm,toggleEjG,guideTick,fireMissile,apDist,onRunway,inFlat,tankNear,MODES,get TEAM(){return TEAM},teamTick,teamCmd,teamAtk,atkPick,mavSeek,bombTgt,get HWY(){return HWY},hardAt,hwyH,hwyNear,plzH,walkH,PIERS,pierH,pierNear,drawnH,seenH,CARS,carNear,mapItems,get MF(){return MF},get BMZ(){return BMZ},get LNR(){return LNR},get CARGO(){return CARGO},catOf,UNI,gs,sitAt,leftAll,gameOf,inGame,placeAt,RAIL,railTick,railBack,railGo,railNear,parked,renderer,get PASS(){return PASS},deckH,lhaH,cvH,surfaceH,get TF(){return TF},tfSheet,tfBuild,WD,ROADS,planeBig,szBad,szTxt,landed,ICEL,iceRw,groundH,SEAB,SEA,RL,scene,sun,camera,ELV,THERM,apLocal,parked,roomAct,mavSeek,LANG,LNG,TR,get plane(){return plane},fireMav,MAV,OPP,oppTick,stuntGo,enemyAtk,emis,hitCheck,bombTgt,coachTick,CO,teamFire,groundH,apWorld,VL,teamMode,TEAM,teamCmd,teamTick,trailTick,GATES,gateTick,CVM,shipTick,shipPose,ROOMS,roomAt,nearAct,goHangar,GH,enterSplit,exitSplit,W,envTick,elevPress,ELV,walkH,elevTick,practice,balloons,DEST,blast,craters,parked,exitPlane,boardPlane,nearPlane,walkStep,toggleVtol,SITES,siteAt,fireMissile,enemies,enemyTick,shotsTick,fireGun,targets,dropBomb,shots,CV,toCat,S,F,PLANES,startFlight,setPlane,setThr,step,inp,AP,setTod,towerCall,toggleLight,TK,crates,tankerTick,FIRES};
+window.__roadTick=d=>roadTick(d);window.__sky={get spec(){return spec},get plane(){return plane},CV,ELV,cvH,tugWp,TUG,TUGK,tugCall,tugTick,tugPlan,tugEnd,tugReset,tugJob,tugGear,gvPick,GATES,LINERS,FM,fmCall,fmTick,fmRoute,fmAct,CARM,mkFig,figPose,pilot,carDrive,carTick,WS,OX,OZ,inTW,enemies,enemyNear,downEnemy,gunAim,BT,btTick,btStart,btReset,btFly,btThink,btB,emis,EJ,eject,shelTick,shelCam,shelPick,shelFit,ejStep,ejEnd,hasSeat,isProp,toggleBatt,togglePump,toggleOxy,toggleArm,toggleEjG,guideTick,fireMissile,apDist,onRunway,inFlat,tankNear,MODES,get TEAM(){return TEAM},teamTick,teamCmd,teamAtk,atkPick,mavSeek,bombTgt,get HWY(){return HWY},hardAt,hwyH,hwyNear,plzH,walkH,PIERS,pierH,pierNear,drawnH,seenH,CARS,carNear,mapItems,get MF(){return MF},get BMZ(){return BMZ},get LNR(){return LNR},get CARGO(){return CARGO},catOf,UNI,gs,sitAt,leftAll,gameOf,inGame,placeAt,RAIL,railTick,railBack,railGo,railNear,parked,renderer,get PASS(){return PASS},deckH,lhaH,cvH,surfaceH,get TF(){return TF},tfSheet,tfBuild,WD,ROADS,planeBig,szBad,szTxt,landed,ICEL,iceRw,groundH,SEAB,SEA,RL,scene,sun,camera,ELV,THERM,apLocal,parked,roomAct,mavSeek,LANG,LNG,TR,get plane(){return plane},fireMav,MAV,OPP,oppTick,stuntGo,enemyAtk,emis,hitCheck,bombTgt,coachTick,CO,teamFire,groundH,apWorld,VL,teamMode,TEAM,teamCmd,teamTick,trailTick,GATES,gateTick,CVM,shipTick,shipPose,ROOMS,roomAt,nearAct,goHangar,GH,enterSplit,exitSplit,W,envTick,elevPress,ELV,walkH,elevTick,practice,balloons,DEST,blast,craters,parked,exitPlane,boardPlane,nearPlane,walkStep,toggleVtol,SITES,siteAt,fireMissile,enemies,enemyTick,shotsTick,fireGun,targets,dropBomb,shots,CV,toCat,S,F,PLANES,startFlight,setPlane,setThr,step,inp,AP,setTod,towerCall,toggleLight,TK,crates,tankerTick,FIRES};
 
 if(GAME!=='all'){const h=document.querySelector('.brand h1'),q=document.querySelector('.brand p');/* one game now: the mode is named on the button beside the title */if(h){if(CAPT)h.setAttribute('data-noi18n','');h.textContent=APPN()}if(q)q.textContent=HEL?'選一架武裝直升機，從機場或航空母艦垂直起飛，用飛彈和機砲打敵人。':GLD?'選一架滑翔機，讓絞盤把你拉上天，再找熱氣流越飛越高。':CARGO?'選一架貨機，把貨物載到世界各地。':SEA?'選一架水上飛機，從水上機場起飛，再降落回海面上。':SUE?'選一架蘇聯飛機。蘇-33、米格-29K、米格-29、蘇-27、蘇-35 和蘇-57 可以從航空母艦的滑躍甲板起飛、勾攔阻索降落；其他飛機從陸地機場起飛。':CNE?(!SKI?'選殲-15、殲-35 或空警-600，在平甲板上彈射或滑跑起飛，再回到斜角跑道勾攔阻索降落。':'選殲-15、殲-35 或空警-600，從船頭的滑躍甲板衝上天，再回到斜角跑道勾攔阻索降落。'):OLD?'選一架螺旋槳戰機，從老航空母艦的甲板滑跑起飛。':'選一架飛機，選一個任務，起飛。'}
 S.rwy=store.get('rwy',0)?1:0;S.guide=store.get('guide',true)!==false;S.to=TOM==='ski'?'em':TOM;S.steam=S.to==='steam';$('toBtn').addEventListener('click',()=>{const o=['ski','roll','steam','em'],v=o[(o.indexOf(SKI?'ski':S.to)+1)%4];try{localStorage.setItem('skycap:to:'+GAME,v)}catch(e){}window.name='skyto='+v+' skygame='+GAME+'/'+(DEFG||'one');if((v==='ski')!==SKI){$('toBtn').textContent='正在更換甲板…';/* come back to the settings sheet after the reload */try{if(!$('setSheet').hidden)sessionStorage.setItem('skycap:set','1')}catch(e){}setTimeout(()=>{try{location.reload()}catch(e){}},150);return}S.to=v;S.steam=v==='steam';syncOpts();ding(880);if(S.state==='menu'){setPlane(S.idx);placeOnRunway()}});$('seaBtn').addEventListener('click',()=>{S.sea=!S.sea;store.set('sea',S.sea);syncOpts();if(S.state==='menu'){placeOnRunway();S.snap=true}});
