@@ -3204,7 +3204,7 @@ function twrPick(){if(!F.twr||document.getElementById('twpEl'))return;if(F.twd){
   el.innerHTML='<div style="width:min(94vw,720px);max-height:88vh;overflow:auto;padding:14px;border-radius:14px;border:3px solid #6f6a52;background:#14150f;color:#f4eedc"><div style="font:900 20px var(--f-text);margin-bottom:10px;text-align:center">要叫飛機飛去哪個機場？（近的排前面）</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px"><button class="btn" data-d="r" style="padding:10px 6px;background:#2f9e5a;color:#fff">隨便選一個</button>'+c.map(q=>'<button class="btn" data-d="'+q[0]+'" style="padding:8px 6px"><b style="display:block;font-size:15px">'+AP[q[0]].name+'</b><small style="opacity:.75">'+(q[1]/1000).toFixed(q[1]<10000?1:0)+' km</small></button>').join('')+'</div><button class="btn" data-d="x" style="margin-top:10px;padding:8px 18px;width:100%">關閉</button></div>';
   document.body.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===el)el.remove();return}const k=b.getAttribute('data-d');el.remove();if(k==='x'||!F.twr||F.twd||S.state!=='fly')return;twrGo(k==='r'?c[Math.random()*c.length|0][0]:+k)})}
 function twrGo(di){const ai=F.twr.ai,a=AP[ai];if(F.twd)return;
-  const ap0=S.ap;S.ap=ai;placeOnRunway();S.ap=ap0;F.walk=false;pilot.visible=false;F.cnp=false;cnpLast=null;F.td=null;F.brake=false;F.tkOk=true;F.eng=true;F.flew=false;F.winch=0;F.wDone=false;F.wT=0;
+  const ap0=S.ap;S.ap=ai;PADOFF=1;placeOnRunway();PADOFF=0;S.ap=ap0;F.walk=false;pilot.visible=false;F.cnp=false;cnpLast=null;F.td=null;F.brake=false;F.tkOk=true;F.eng=true;F.flew=false;F.winch=0;F.wDone=false;F.wT=0;
   S.nav=di;syncNav();F.auto=true;F.al=0;F.alNav=-2;F.autoOn=false;F.tko=1;F.twd={ai};setThr(1);syncBtns();ding(880,2);
   radio(a.name+'塔台：'+spec.name+'，'+(SEA?'水道':'跑道')+'淨空，可以起飛。目的地：'+AP[di].name+'。',false,'Cleared for takeoff. Destination: '+AP[di].name+'.');
   toast('飛機自己起飛了！它會飛去 '+AP[di].name+' 自動降落。飛遠以後畫面會換成跟著飛機',6)}
@@ -3909,6 +3909,7 @@ function guideTick(){let id=null,tx='',gq;const s=spec;
       else if(F.cat===1&&!F.bar){id='barBtn';tx='按「彈射桿」扣上彈射器'}
       else if(F.flap===0&&!s.glider&&F.v<s.vs*.5&&F.cat!==2){id='flapBtn';tx='按「襟翼」放下一段，比較容易起飛'}
       else if(F.shS&&(gq=shelGuide())){id=gq[0];tx=gq[1]}
+      else if(F.pdS&&(gq=padGuide())){id=gq[0];tx=gq[1]}
       else if(F.thr<.95&&!F.vtol&&F.cat!==2){id='thr';tx=s.glider?'把油門推到底，絞盤會把你拉上天':'把油門推到底'}
       else if(F.v>=s.vs*1.1&&!F.cat){id='stick';tx='速度夠了，往後拉操縱桿起飛！'}
     }else if(seat&&F.ejG){id='ejBtn';tx=jet?'保險解除了！坐直、手腳收好，拉「彈射」把手就會彈出去跳傘':'保險解除了！按「跳傘」就會跳出飛機'}
@@ -4620,9 +4621,20 @@ const SEAB=[];if(SEA)AP.forEach((a,i)=>{if(a.deck||a.ice)return;const q=seaSpot(
 if(SEA)AP.forEach((a,i)=>{const q=SEAB[i];if(!q){return}apGroups[i].visible=false;a.name=q.name;a.x=q.x-Math.sin(q.h)*825;a.z=q.z-Math.cos(q.h)*825;a.rot=q.h;a.elev=0;a.len=a.hard?700:2100;a.w=a.hard?64:150;if(a.hard){a.x=q.x-Math.sin(q.h)*125;a.z=q.z-Math.cos(q.h)*125}a.flat=0;a.r2=0;a.gearAp=false});
 if(SEA)fireInit();if(GLD)thermInit();
 function seaBase(x,z){for(const q of SEAB){if(!q)continue;const dx=x-q.x,dz=z-q.z,al=-(dx*Math.sin(q.h)+dz*Math.cos(q.h)),lt=dx*Math.cos(q.h)-dz*Math.sin(q.h);if(al>-250&&al<1950&&Math.abs(lt)<140)return {q,al,lt}}return null}
-function placeOnRunway(){if(SEA&&S.sea&&spec.floats&&S.mode!=='rings'){const q=SEAB[S.ap];if(q){const sd=__P===2?-25:__P===1?25:0;F.p.set(q.x+Math.cos(q.h)*sd,spec.gearH-(spec.draft||0),q.z-Math.sin(q.h)*sd);F.hdg=q.h;F.pitchG=0;F.q.setFromAxisAngle(AY,q.h);F.onGround=true;F.v=0;F.gearDown=false;F.gd=0;plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);return}}
+/* ---- every flight starts parked on the apron, facing the taxiway; the runway start is kept for auto take-off, gliders, ships and the tower's launches ---- */
+let PADOFF=0;
+function padPick(a){try{if(PADOFF||!a||a.deck||a.lha||a.apronX==null||!a.zones||__P||S.aTko||S.mode==='rings'||S.mode==='land'||window.__noShel||spec.glider||GLD||(SEA&&S.sea&&spec.floats))return null;
+  const ax=a.apronX,sp=spec.span||12,cav=AP[CAV.ai]===a;let b=null,bz=-1e9,fb=null,fl=0;
+  for(const q of a.zones)q[3].forEach(pz=>{if(cav&&Math.abs(pz)>120)return;const wp=apWorld(a,ax,pz);for(const pk of parked)if(pk.m.root.visible){pk.m.root.getWorldPosition(tp2);if(Math.hypot(tp2.x-wp[0],tp2.z-wp[1])<36+sp*.5)return}if(q[4]>fl){fl=q[4];fb=pz}if(q[4]>=sp*.9&&pz>bz){bz=pz;b=pz}});
+  const z=b!=null?b:fb;return z==null?null:{z}}catch(e){return null}}
+function padPlace(a,p){const w=apWorld(a,a.apronX,p.z);F.p.set(w[0],a.elev+spec.gearH,w[1]);F.hdg=a.rot+PI/2;F.pitchG=0;F.q.setFromAxisAngle(AY,F.hdg);F.onGround=true;F.v=0;F.gearDown=true;plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);F.pdS=p}
+function padGuide(){const p=F.pdS,a=AP[S.ap];if(!p||!a)return null;const l=apLocal(a,F.p.x,F.p.z),tx=a.w/2+41;
+  if(Math.abs(l[0])<a.w/2+2||F.flew||!F.onGround||Math.abs(l[1])>a.len/2+200){F.pdS=null;return null}if(FM.on||TUG.on)return ['',''];
+  if(l[0]>tx+24)return F.v<1.5&&F.thr<.12?['thr','把油門推到四分之一左右，慢慢滑出停機位']:['stick','直直往前滑，到有黃線的滑行道再左轉'];
+  return ['stick','沿著滑行道的黃線滑到跑道頭，再右轉上跑道。想要有人帶路，可以按「呼叫地面車輛」']}
+function placeOnRunway(){F.pdS=null;if(SEA&&S.sea&&spec.floats&&S.mode!=='rings'){const q=SEAB[S.ap];if(q){const sd=__P===2?-25:__P===1?25:0;F.p.set(q.x+Math.cos(q.h)*sd,spec.gearH-(spec.draft||0),q.z-Math.sin(q.h)*sd);F.hdg=q.h;F.pitchG=0;F.q.setFromAxisAngle(AY,q.h);F.onGround=true;F.v=0;F.gearDown=false;F.gd=0;plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);return}}
   {const a=AP[S.mode==='rings'?0:S.ap];if(a.lha){const w=apWorld(a,a.sp[0],a.sp[1]);F.p.set(w[0],a.elev+spec.gearH,w[1]);F.hdg=a.rot;F.pitchG=0;F.q.setFromAxisAngle(AY,a.rot);F.onGround=true;F.v=0;F.gearDown=true;plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);return}}
-  {const a=AP[S.mode==='rings'?0:S.ap],sh=shelPick(a);if(sh){shelPlace(a,sh);return}}
+  {const a=AP[S.mode==='rings'?0:S.ap],sh=PADOFF?null:shelPick(a);if(sh){shelPlace(a,sh);return}const pd=padPick(a);if(pd){padPlace(a,pd);return}}
   const a=AP[S.mode==='rings'?0:S.ap],w=apWorld(a,(a.deck?(SKI?(S.rwy?-13:13):OLD?(__P===2?-9:__P===1?9:0):__P===2||(!__P&&S.rwy)?-13:13):__P===2?9:__P===1?-9:0)+(S.rwy&&a.r2?a.r2:0),a.deck?(SKI?CZ0-2:OLD?a.len/2-40:S.to==='roll'||spec.nohk?150:CZ0):a.len/2-Math.min(90,a.len*.08));F.p.set(w[0],a.elev+spec.gearH,w[1]);F.hdg=a.rot;F.pitchG=0;F.q.setFromAxisAngle(AY,a.rot);F.onGround=true;F.v=0;F.gearDown=true;
   plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q)}
 $('go').addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();apFit();startFlight();F.atk=0;if(!spec.heli&&S.aTko&&F.onGround&&!AP[S.ap].deck&&!GLD&&S.mode!=='rings'){F.atk=1;toast('自動起飛：飛機自己加速起飛，動一下操縱桿就換你開',4)}});
@@ -4644,7 +4656,7 @@ function startFlight(){
   if(!sup&&S.nav>=AP.length)S.nav=-1;if(S.nav>AP.length)S.nav=-1;
   buildDetents();
   if(PASS)PASS.start();
-  teamSetup();coachSetup();syncBtns();syncNav();syncHud();syncProf();warnLast=null;F.man=0;mkTrails();if(S.mode==='show')toast(SHOWT[0],6);if(S.mode==='bomb')toast(BOMBT[0],7);if(S.mode==='atk')toast(ATKT[0],8);if(S.mode==='dog')toast(BT.on?DOGB[0]:DOGT[0],8);if(S.guide&&!__P&&!S.aTko&&F.onGround&&!spec.glider&&S.mode!=='rings'){F.eng=false;syncBtns()}if(F.shS&&!['show','bomb','atk','dog','acro'].includes(S.mode))toast('這裡是機堡，戰機住的全罩式停機坪。發動之後大門會自己打開，再慢慢滑出去',8);if(S.mode==='acro')toast(ACROT[0],7);
+  teamSetup();coachSetup();syncBtns();syncNav();syncHud();syncProf();warnLast=null;F.man=0;mkTrails();if(S.mode==='show')toast(SHOWT[0],6);if(S.mode==='bomb')toast(BOMBT[0],7);if(S.mode==='atk')toast(ATKT[0],8);if(S.mode==='dog')toast(BT.on?DOGB[0]:DOGT[0],8);if(S.guide&&!__P&&!S.aTko&&F.onGround&&!spec.glider&&S.mode!=='rings'){F.eng=false;syncBtns()}if(F.shS&&!['show','bomb','atk','dog','acro'].includes(S.mode))toast('這裡是機堡，戰機住的全罩式停機坪。發動之後大門會自己打開，再慢慢滑出去',8);if(F.pdS&&!['show','bomb','atk','dog','acro'].includes(S.mode))toast('從停機坪出發：發動以後，慢慢滑到跑道頭再起飛。想要有人幫忙，可以按「呼叫地面車輛」請引導車或牽引車',8);if(S.mode==='acro')toast(ACROT[0],7);
 }
 function pause(){if(S.state!=='fly')return;S.state='pause';show('pause',true);{const q=REAL&&RL.q?RL.q():null,en=LANG.v==='en';$('perfInfo').textContent=(en?'Display: ':'畫面資訊：')+Math.round(1000/Math.max(1,PF.f))+(en?' fps · work ':' 格/秒・運算 ')+PF.c.toFixed(1)+(en?' ms · ':' 毫秒・')+canvas.width+'×'+canvas.height+(q?(en?' · level ':'・第 ')+(q[0]+1)+(en?'':' 檔')+(q[1]?'*':''):'')+(en?(REAL?' · realistic':' · classic'):(REAL?'・寫實':'・經典'))+(en?' · drawn ':'・繪製 ')+PF.d}$('soundBtn').textContent='聲音：'+(S.sound?'開':'關')}
 function resume(){if(S.state!=='pause')return;S.state='fly';show('pause',false);last=performance.now();if(AC&&AC.state==='suspended')AC.resume()}
