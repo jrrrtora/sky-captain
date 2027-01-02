@@ -1254,6 +1254,80 @@ function runwayTex(len,w){const key=len+'|'+w;if(RWT[key])return RWT[key];
 /* one place makes the lit materials: glossy paint normally, and in the realistic trial a metal-and-roughness surface that mirrors the sky */
 const PM=o=>{if(!REAL)return new THREE.MeshPhongMaterial(o);const q=Object.assign({},o),sh=q.shininess==null?30:q.shininess,sp=q.specular!=null;delete q.shininess;delete q.specular;q.roughness=clamp(1-Math.sqrt(sh/230),.16,.92);q.metalness=sp?.12:.02;const m=new THREE.MeshStandardMaterial(q);m.envMapIntensity=RL.envI;m.onBeforeCompile=RL.worn;return m};
 const P=(c,o)=>PM(Object.assign({color:c,shininess:20},o||{}));
+/* ---- a flight deck that looks like the real thing: non-skid plating with tie-down points, foul line, lift and weapons-lift hatching, the ship's number, a fuller island with radars, catwalks and safety nets round the edge, parked aircraft with folded wings ---- */
+const CVD={done:0,obs:[],rad:[],num:'88'};
+function cvDeckTex(){const W=512,H=4096,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),a=CV,kx=W/a.w,kz=H/a.len,X=v=>(v+a.w/2)*kx,Z=v=>(v+a.len/2)*kz;
+  x.fillStyle='#33383e';x.fillRect(0,0,W,H);
+  for(let i=0;i<5200;i++){const l=hash(i,31)<.5?255:0;x.fillStyle='rgba('+l+','+l+','+l+','+(.018+hash(i,32)*.03)+')';x.fillRect(hash(i,33)*W,hash(i,34)*H,2+hash(i,35)*10,8+hash(i,36)*70)}
+  x.fillStyle='rgba(0,0,0,.17)';for(let z=-a.len/2+16;z<a.len/2;z+=16)x.fillRect(0,Z(z),W,1);for(let v=-a.w/2+13;v<a.w/2;v+=13)x.fillRect(X(v),0,1,H);
+  for(let z=-a.len/2+4;z<a.len/2-2;z+=4)for(let v=-a.w/2+3;v<a.w/2-2;v+=4){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(X(v)-1.5,Z(z)-1.5,3,3);x.fillStyle='rgba(190,198,205,.5)';x.fillRect(X(v)-.5,Z(z)-.5,1,1)}
+  const hatch=(x0,z0,x1,z1)=>{x.save();x.beginPath();x.rect(X(x0),Z(z0),(x1-x0)*kx,(z1-z0)*kz);x.clip();x.fillStyle='#ecebe4';x.fillRect(X(x0),Z(z0),(x1-x0)*kx,(z1-z0)*kz);x.strokeStyle='#c8362a';x.lineWidth=4;for(let d=-60;d<(x1-x0+z1-z0)*7+60;d+=11){x.beginPath();x.moveTo(X(x0)+d,Z(z0));x.lineTo(X(x0)+d-(z1-z0)*kz,Z(z1));x.stroke()}x.restore()},
+   frame=(x0,z0,x1,z1,t)=>{hatch(x0-t,z0-t,x1+t,z0);hatch(x0-t,z1,x1+t,z1+t);hatch(x0-t,z0,x0,z1);hatch(x1,z0,x1+t,z1)},
+   dash=(p,q,wd,cols,seg)=>{const dx=(q[0]-p[0])*kx,dz=(q[1]-p[1])*kz,L=Math.hypot(dx,dz),n=Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/seg);x.save();x.translate(X(p[0]),Z(p[1]));x.rotate(Math.atan2(dz,dx));for(let i=0;i<n;i++){const col=cols[i%cols.length];if(!col)continue;x.fillStyle=col;x.fillRect(i*L/n,-wd*kx/2,L/n+.5,wd*kx)}x.restore()};
+  /* the catapults: worn plating along the track, distance ticks, scorched deck behind the blast deflectors */
+  for(const cx of [-13,13]){const g1=x.createLinearGradient(X(cx-5),0,X(cx+5),0);g1.addColorStop(0,'rgba(150,158,165,0)');g1.addColorStop(.5,'rgba(150,158,165,.2)');g1.addColorStop(1,'rgba(150,158,165,0)');x.fillStyle=g1;x.fillRect(X(cx-5),Z(CZ1-6),10*kx,(CZ0-CZ1+12)*kz);
+    x.fillStyle='#d9dde0';for(let z=CZ1;z<=CZ0;z+=10){x.fillRect(X(cx-3.4),Z(z),1.5*kx,.4*kz);x.fillRect(X(cx+1.9),Z(z),1.5*kx,.4*kz)}
+    const gy=Z(CZ0+44),rg=x.createRadialGradient(X(cx),gy,3,X(cx),gy,24*kz);rg.addColorStop(0,'rgba(8,9,10,.5)');rg.addColorStop(1,'rgba(8,9,10,0)');x.fillStyle=rg;x.fillRect(X(cx-26),gy-26*kz,52*kx,52*kz)}
+  /* edge lines */
+  x.fillStyle='#e6e8e2';for(const e of [-1,1])x.fillRect(X(e*(a.w/2-1.3))-1.5,0,3,H);x.fillRect(0,Z(-a.len/2+1.3)-1.5,W,3);x.fillRect(0,Z(a.len/2-1.3)-1.5,W,3);
+  /* the foul line along the starboard side of the landing area: red and white */
+  dash(A2L(-6,AW+2.6),A2L(420,AW+2.6),.9,['#c8362a','#ecebe4'],3);
+  /* the safe-parking line, yellow, further inboard of the island */
+  dash([24.5,-150],[24.5,66],.45,['#f2c230'],4);
+  /* hatched surrounds: the aircraft lifts, and the small weapons lifts */
+  for(const e of ELV)frame(EX0-.7,e.z-EHL-.7,EX1+.7,e.z+EHL+.7,1.5);
+  for(const q of [[-30,-110],[-31,-236],[29,-152],[17,40],[-33,-52]]){frame(q[0]-3,q[1]-3,q[0]+3,q[1]+3,1);x.fillStyle='#2a2f34';x.fillRect(X(q[0]-3),Z(q[1]-3),6*kx,6*kz)}
+  /* the ship's number at the bow, read from aft */
+  x.save();x.translate(X(0),Z(-306));x.font='900 128px Arial,Helvetica,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(0,0,0,.45)';x.fillText(CVD.num,3,4);x.fillStyle='#e9ebe5';x.fillText(CVD.num,0,0);x.restore();
+  const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+function cvStripTex(){const W=256,H=2048,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),kx=W/(AW*2),kz=H/LA,Y=al=>H-al*kz;
+  x.fillStyle='#3a4047';x.fillRect(0,0,W,H);for(let i=0;i<2600;i++){const l=hash(i,41)<.5?255:0;x.fillStyle='rgba('+l+','+l+','+l+','+(.02+hash(i,42)*.03)+')';x.fillRect(hash(i,43)*W,hash(i,44)*H,2+hash(i,45)*5,6+hash(i,46)*40)}
+  for(let al=4;al<LA;al+=4)for(let v=2;v<AW*2;v+=4){x.fillStyle='rgba(0,0,0,.42)';x.fillRect(v*kx-1,Y(al)-1,2,2)}
+  /* black rubber where the wheels come down, thickest round the wires */
+  for(let i=0;i<260;i++){const al=60+hash(i,47)*250,ac=(hash(i,48)-.5)*(hash(i,49)<.6?9:26),ln=18+hash(i,50)*70;x.fillStyle='rgba(6,7,8,'+(.1+hash(i,51)*.2)+')';x.fillRect((AW+ac)*kx,Y(al+ln),1.5+hash(i,52)*2.5,ln*kz)}
+  x.fillStyle='#ecebe4';x.fillRect(.9*kx,0,.7*kx,H);x.fillRect(W-1.6*kx,0,.7*kx,H);
+  /* centreline: yellow and white by turns */
+  for(let al=8,i=0;al<LA-6;al+=15,i++){x.fillStyle=i%2?'#ecebe4':'#f2c230';x.fillRect((AW-.7)*kx,Y(al+9),1.4*kx,9*kz)}
+  /* the round-down at the stern: red and white */
+  for(let i=0;i<11;i++){x.fillStyle=i%2?'#ecebe4':'#c8362a';x.fillRect(i*W/11,Y(5),W/11+.5,5*kz)}
+  const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+function cvDress(){if(NOCV||OLD||SKI||!CV)return;const a=CV,g=apGroups[AP.indexOf(a)],BM=c=>new THREE.MeshBasicMaterial({color:c}),grey=P(0x6b7781),dark=P(0x39424b),steel=P(0xaeb6bd,{shininess:40}),
+   box=(w,h,d,px,py,pz,m,par)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(px,py,pz);(par||g).add(b);return b},
+   numMat=()=>{const c=document.createElement('canvas');c.width=256;c.height=192;const x=c.getContext('2d');x.font='900 170px Arial,Helvetica,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(0,0,0,.55)';x.fillText(CVD.num,133,104);x.fillStyle='#f1f2ee';x.fillText(CVD.num,128,98);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})},NM=numMat(),
+   num=(w,h,px,py,pz,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),NM);m.position.set(px,py,pz);m.rotation.y=ry;g.add(m)};
+  /* island: number on both sides, flight-control tower over the deck, funnel, mast with yardarm, turning radars, radomes */
+  num(11,8.2,26.42,8.2,-36,-PI/2);num(11,8.2,37.58,8.2,-30,PI/2);
+  {const wm=new THREE.MeshPhongMaterial({color:0x10202c,shininess:120});for(const q of [[26.44,-PI/2],[37.56,PI/2]]){const w=new THREE.Mesh(new THREE.PlaneGeometry(40,.9),wm);w.position.set(q[0],12.9,-31);w.rotation.y=q[1];g.add(w)}
+    box(3.2,3.4,12,24.9,12.2,-15,grey);box(3.4,.3,12.4,24.9,14,-15,dark);box(3.3,1.3,11.6,24.85,12.5,-15,wm);box(2.6,.4,11,24.9,10.4,-15,dark)}
+  box(7,5.6,8.5,32,BRY+7.5,-23,P(0x5d6871));box(7.4,1,8.9,32,BRY+10.8,-23,P(0x1b1f23));
+  box(5,.3,4,32,30,-30,dark);box(13,.28,.28,32,33.4,-30,steel);for(const e of [-1,1]){box(.25,1.6,.25,32+e*6.3,32.6,-30,steel);const l=new THREE.Mesh(new THREE.SphereGeometry(.32,8,6),BM(e<0?0xff3b30:0x35e06a));l.position.set(32+e*6.5,33.8,-30);g.add(l)}
+  {const r1=new THREE.Group();r1.position.set(32,36.4,-30);box(6.4,1.1,.3,0,.4,0,steel,r1);box(.4,.8,.4,0,-.3,0,dark,r1);g.add(r1);CVD.rad.push([r1,2.4]);
+    const r2=new THREE.Group();r2.position.set(32,BRY+7.6,-44);box(1.2,2.8,1.2,0,-1.5,0,dark,r2);const an=box(7.6,4,.35,0,2,0,P(0x2d343a),r2);an.rotation.x=-.18;for(let i=-3;i<=3;i++)box(.12,4,.5,i*1.1,2,.05,steel,r2).rotation.x=-.18;g.add(r2);CVD.rad.push([r2,1.1])}
+  for(const q of [[29.5,BRY+6.1,-36,1.5],[35.2,BRY+5.8,-39.5,1.1],[34.5,BRY+5.6,-32.5,.8]]){const d=new THREE.Mesh(new THREE.SphereGeometry(q[3],14,10),P(0xeef1f3,{shininess:30}));d.position.set(q[0],q[1],q[2]);g.add(d)}
+  for(const q of [[27,-48],[37,-48],[27,-20]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,8,5),steel);w.position.set(q[0],BRY+8.7,q[1]);g.add(w)}
+  /* catwalks with rails, safety nets, life-raft canisters and blue edge lights round the deck */
+  const netT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.strokeStyle='rgba(205,212,218,.95)';x.lineWidth=3;x.strokeRect(0,0,64,64);x.beginPath();x.moveTo(0,0);x.lineTo(64,64);x.moveTo(64,0);x.lineTo(0,64);x.stroke();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})(),postG=new THREE.BoxGeometry(.1,1.1,.1),raftG=new THREE.CylinderGeometry(.46,.46,1.7,10).rotateX(PI/2),litG=new THREE.SphereGeometry(.2,6,5),litM=BM(0x4aa8ff),raftM=P(0xf1f2ee),o3=new THREE.Object3D(),
+   run=(par,px,pz,len,sd)=>{const r=new THREE.Group();r.position.set(px,0,pz);par.add(r);box(2.2,.18,len,sd*1.25,-1.75,0,dark,r);box(.3,1.9,len,sd*.12,-.85,0,dark,r);box(.08,.08,len,sd*2.3,-.66,0,steel,r);
+     const nt=netT.clone();nt.needsUpdate=true;nt.repeat.set(1.6,len/2);const nm=new THREE.Mesh(new THREE.PlaneGeometry(3.2,len).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:nt,transparent:true,side:THREE.DoubleSide,depthWrite:false}));nm.position.set(sd*3.85,-1.2,0);nm.rotation.z=sd*.36;r.add(nm);
+     const np=Math.floor(len/6)+1,ps=new THREE.InstancedMesh(postG,steel,np);for(let i=0;i<np;i++){o3.position.set(sd*2.3,-1.16,-len/2+i*len/(np-1||1));o3.updateMatrix();ps.setMatrixAt(i,o3.matrix)}r.add(ps);
+     const nr=Math.max(1,Math.floor(len/18)),rf=new THREE.InstancedMesh(raftG,raftM,nr);for(let i=0;i<nr;i++){o3.position.set(sd*2.75,-2.5,-len/2+(i+.5)*len/nr);o3.updateMatrix();rf.setMatrixAt(i,o3.matrix)}r.add(rf);
+     const nl=Math.floor(len/10)+1,lt=new THREE.InstancedMesh(litG,litM,nl);for(let i=0;i<nl;i++){o3.position.set(-sd*.45,.55,-len/2+i*len/(nl-1||1));o3.updateMatrix();lt.setMatrixAt(i,o3.matrix)}r.add(lt)};
+  run(g,a.w/2,0,a.len-8,1);run(g,-a.w/2,284,64,-1);run(g,-a.w/2,-174,284,-1);
+  {const sg=new THREE.Group();sg.position.set(SX,0,SZ);sg.rotation.y=ANG;g.add(sg);run(sg,-AW,-336.5,523,-1);run(sg,AW,-475,246,1)}
+  for(const z of [-250,-176,104,182,262]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.05,.09,10,5).translate(0,5,0),steel);w.position.set(a.w/2+2.2,-1.6,z);w.rotation.z=-1.05;g.add(w)}
+  /* the hull: dark waterline band, the number on both bows, the drop-line lights down the stern under the landing area */
+  box(a.w-13.7,3,a.len-9.7,0,-a.elev+1.1,0,P(0x14181c));for(const e of [-1,1]){num(16,12,e*(a.w/2-6.85),-8.6,-272,e*PI/2);box(.5,3.4,2.8,e*(a.w/2-6.8),-9.5,-303,P(0x22272c))}
+  {const q=A2L(-.6,0);for(let i=0;i<7;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.5,1,.3),BM(0xff9a2e));l.position.set(q[0],-1.6-i*1.7,q[1]);l.rotation.y=ANG;g.add(l)}}
+  /* the yellow crash crane and a red fire tractor, aft of the island */
+  {const c=new THREE.Group(),ym=P(0xf2c21a),bk=P(0x16191c);c.position.set(35,.42,46);g.add(c);box(3.2,2.2,7,0,1.7,0,ym,c);box(2.2,1.6,2,0,3.4,2,ym,c);box(2,1,1.7,0,3.5,2.05,new THREE.MeshPhongMaterial({color:0x10202c,shininess:120}),c);const bm=box(.8,.8,11,0,6.1,-3.2,ym,c);bm.rotation.x=.55;box(.12,3.4,.12,0,7.1,-7.9,bk,c);
+    for(const e of [-1,1])for(const z of [-2.3,2.3]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.7,12).rotateZ(PI/2),bk);w.position.set(e*1.55,.75,z);c.add(w)}CVD.obs.push({x:35,z:46,r:4.2});
+    const f=new THREE.Group();f.position.set(35.5,.42,9);g.add(f);box(1.9,1.1,3.4,0,.95,0,P(0xd23a2e),f);box(1.5,.7,1.1,0,1.8,.7,P(0xecebe4),f);for(const e of [-1,1])for(const z of [-1.1,1.1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.4,10).rotateZ(PI/2),bk);w.position.set(e*.95,.4,z);f.add(w)}CVD.obs.push({x:35.5,z:9,r:2.2})}
+  /* aircraft parked along the starboard edge, wings folded, tails over the water */
+  [['hornet',33.6,-84,2.26],['tomcat',33.8,-106,2.26],['hornet',33.6,-128,2.26],['hornet',33.2,262,.88],['growler',33.2,284,.88]].forEach(q=>{const sp=ALLP.find(p=>p.id===q[0])||ALLP.find(p=>p.id==='hornet');if(!sp)return;const m=buildPlane(sp);m.root.position.set(q[1],sp.gearH,q[2]);m.root.rotation.y=q[3];
+    for(const w of m.folds)w.g.rotation.z=w.sg*1.75;for(const w of m.swing)w.m.rotation.y=-w.sg*.78;for(const bn of m.burners)bn.visible=false;for(const pr of m.props)pr.d.visible=false;if(m.hook)m.hook.visible=false;g.add(m.root);CVD.obs.push({x:q[1],z:q[2],r:6})})}
+function cvdTick(dt){if(!CVD.done){CVD.done=1;cvDress()}if(!CVD.rad.length||dt<=0)return;for(const r of CVD.rad)r[0].rotation.y+=dt*r[1];
+  if(S.state!=='fly'||F.walk||!F.onGround||F.hg||F.lift||TUG.on||Math.abs(F.p.y-spec.gearH-CV.elev)>3)return;const l=apLocal(CV,F.p.x,F.p.z);if(Math.abs(l[0])>CV.w/2+4||Math.abs(l[1])>CV.len/2+4)return;
+  for(const o of CVD.obs){const dx=l[0]-o.x,dz=l[1]-o.z,d=Math.hypot(dx,dz),R=o.r+Math.min(spec.span||12,spec.len||12)*.22;if(d<R&&d>.01){const w=apWorld(CV,o.x+dx/d*R,o.z+dz/d*R);F.p.x=w[0];F.p.z=w[1];if(Math.abs(F.v)>2)F.v*=.9}}}
 function deckTex(ang){const c=document.createElement('canvas');c.width=128;c.height=1024;const x=c.getContext('2d');x.fillStyle=DKG?(ang?'#8b9399':'#828a91'):ang?'#3e444b':'#353a40';x.fillRect(0,0,128,1024);
   for(let i=0;i<400;i++){x.fillStyle=`rgba(${i%2?255:0},${i%2?255:0},${i%2?255:0},.04)`;x.fillRect(hash(i,3)*128,hash(i,4)*1024,3,30)}
   x.fillStyle='#f2f2ee';x.fillRect(ang?3:2,0,ang?4:2,1024);x.fillRect(ang?121:124,0,ang?4:2,1024);
@@ -1473,7 +1547,7 @@ function buildAirport(a){
   if(a.lha)return buildLha(a);
   const g=new THREE.Group();g.position.set(a.x,a.elev,a.z);g.rotation.y=a.rot;scene.add(g);
   const rw=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.len).rotateX(-PI/2),
-    new THREE.MeshPhongMaterial(Object.assign({map:a.deck?deckTex(0):a.ice?iceTex(a.len,a.w):runwayTex(a.len,a.w),shininess:4,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3},a.ice?{shininess:6,specular:0x223344}:{})));if(a.ice)rw.material.userData.ice=1;
+    new THREE.MeshPhongMaterial(Object.assign({map:a.deck?(a===CV&&!OLD&&!SKI?cvDeckTex():deckTex(0)):a.ice?iceTex(a.len,a.w):runwayTex(a.len,a.w),shininess:4,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3},a.ice?{shininess:6,specular:0x223344}:{})));if(a.ice)rw.material.userData.ice=1;
   rw.position.y=.4;g.add(rw);
   /* the carrier's lift wells are real openings: deck surface, deck slab and hangar ceiling are laid in pieces around them */
   const deckRects=(x0,x1,z0,z1)=>{const r=[];let z=z0;for(const e of ELV.slice().sort((p,q)=>p.z-q.z)){const za=e.z-EHL,zb=e.z+EHL;if(zb<=z0||za>=z1)continue;if(za>z)r.push([x0,x1,z,za]);if(EX0>x0)r.push([x0,EX0,za,zb]);if(EX1<x1)r.push([EX1,x1,za,zb]);z=zb}if(z<z1)r.push([x0,x1,z,z1]);return r};
@@ -1555,7 +1629,7 @@ function buildAirport(a){
       const gm=new THREE.MeshBasicMaterial({color:0x4dff8a});for(let i=0;i<10;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),gm);d.position.set((i<5?-4.6+i*.85:1.2+(i-5)*.85),5.5,.5);o.add(d)}
       CVX.ballMat=new THREE.MeshBasicMaterial({color:0xffb52e});CVX.ball=new THREE.Mesh(new THREE.SphereGeometry(.7,12,8),CVX.ballMat);CVX.ball.position.set(0,5.5,.6);o.add(CVX.ball)}
 
-    {const mid=A2L(LA/2,0),st=new THREE.Mesh(new THREE.PlaneGeometry(AW*2,OLD?a.len-40:LA).rotateX(-PI/2),new THREE.MeshPhongMaterial({map:deckTex(1),shininess:4,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5}));
+    {const mid=A2L(LA/2,0),st=new THREE.Mesh(new THREE.PlaneGeometry(AW*2,OLD?a.len-40:LA).rotateX(-PI/2),new THREE.MeshPhongMaterial({map:OLD||SKI?deckTex(1):cvStripTex(),shininess:4,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5}));
       if(OLD)st.position.set(0,.46,0);else{st.position.set(mid[0],.46,mid[1]);st.rotation.y=ANG}g.add(st);const sl=new THREE.Mesh(new THREE.BoxGeometry(AW*2,1.2,LA),P(0x3f464d));sl.position.set(mid[0],-.5,mid[1]);sl.rotation.y=ANG;(WG||g).add(sl);
       const sp=new THREE.Mesh(new THREE.BoxGeometry(AW*1.5,a.elev*.55,LA*.62),P(0x56616b));const sq=A2L(LA*.62,-6);sp.position.set(sq[0],-a.elev*.275-1,sq[1]);sp.rotation.y=ANG;(WG||g).add(sp)}
     for(let i=0;i<4;i++){const e1=A2L(WA(i),-AW+3),e2=A2L(WA(i),AW-3),m=A2L(WA(i),0),lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array([e1[0],1.15,e1[1],m[0],1.15,m[1],e2[0],1.15,e2[1]]),3));
@@ -5152,7 +5226,7 @@ function frame(t){
   requestAnimationFrame(frame);if(window.__split){last=t;return}const rawDt=(t-last)/1000,dt=Math.min(.05,Math.max(0,rawDt));last=t;const pf0=performance.now();
   if(S.state==='fly'&&rawDt>0&&rawDt<.5)PF.f+=(rawDt*1000-PF.f)*.03;
   if(LOOK.boot&&++LOOK.n>45){/* a shader this device could not build leaves a black picture and no error: treat it the same way */let bad=false;try{for(const p of renderer.info.programs)if(p.diagnostics&&!p.diagnostics.runnable)bad=true}catch(e){}if(bad)LOOK.back();else{LOOK.boot=0;try{localStorage.removeItem('skycap:boot')}catch(e){}}}
-  cullTick();iceTick();roadTick(S.state==='pause'?0:dt);ruleTick();crewTick(S.state==='pause'?0:dt);envTick(S.state==='fly'?dt:0);shipTick(S.state==='fly'?dt:0);gateTick(S.state==='fly'?dt:0);tfTick(S.state==='fly'?dt:0);railTick(S.state==='fly'?dt:0);if(S.state==='fly')carTick();fmTick(S.state==='fly'?dt:0);tugTick(S.state==='fly'?dt:0);shelTick(S.state==='fly'?dt:0);fogAlt();ckTick(dt);hwyTick(S.state==='pause'?0:dt);pierTick(S.state==='fly'?dt:0);coopTick(dt,t);navGuard();
+  cullTick();iceTick();roadTick(S.state==='pause'?0:dt);ruleTick();crewTick(S.state==='pause'?0:dt);envTick(S.state==='fly'?dt:0);shipTick(S.state==='fly'?dt:0);gateTick(S.state==='fly'?dt:0);tfTick(S.state==='fly'?dt:0);railTick(S.state==='fly'?dt:0);if(S.state==='fly')carTick();fmTick(S.state==='fly'?dt:0);tugTick(S.state==='fly'?dt:0);shelTick(S.state==='fly'?dt:0);cvdTick(dt);fogAlt();ckTick(dt);hwyTick(S.state==='pause'?0:dt);pierTick(S.state==='fly'?dt:0);coopTick(dt,t);navGuard();
   if(MZ&&MZ.visible){MZ.userData.t-=dt;if(MZ.userData.t<=0||MZ.parent!==plane.root)MZ.visible=false}if(S.state==='fly'){F.gunOn=(F.gun||inp.keys.KeyN)&&!!GUNA[spec.id]&&(F.ammo||0)>0&&!F.ej&&armOk();if(F.gunOn){fireGun(dt);if(F.ammo%20===0)$('gun2St').textContent='剩 '+F.ammo}shotsTick(dt);if(S.mode!=='rings'){enemyTick(dt);if(S.state==='fly')enemyAtk(dt)}tankerTick(dt);step(dt/2);if(S.state==='fly')step(dt/2);wrapX();for(const g of crates)g.rotation.y+=dt*.5}
   if(S.state==='load')return;
   if(F.ej){plane.root.position.set(EJ.wp.x,EJ.wk?EJ.wp.y:-1e4,EJ.wp.z);plane.root.quaternion.copy(EJ.wq)}else{plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q)}F.crab=(F.crab||0)+((S.state!=='fly'&&S.state!=='pause'?0:F.onGround?(F.crabG||0)*sstep(4,Math.max(12,(F.crabV||0)*.6),F.v):F.crabT||0)-(F.crab||0))*Math.min(1,dt*(F.onGround?4:1.5));if(Math.abs(F.crab)>.002)plane.root.quaternion.multiply(qAA(AY,F.crab));
