@@ -3912,8 +3912,8 @@ function guideTick(){let id=null,tx='',gq;const s=spec;
       else if(F.pdS&&(gq=padGuide())){id=gq[0];tx=gq[1]}
       else if(F.thr<.95&&!F.vtol&&F.cat!==2){id='thr';tx=s.glider?'把油門推到底，絞盤會把你拉上天':'把油門推到底'}
       else if(F.v>=s.vs*1.1&&!F.cat){id='stick';tx='速度夠了，往後拉操縱桿起飛！'}
-    }else if(seat&&F.ejG){id='ejBtn';tx=jet?'保險解除了！坐直、手腳收好，拉「彈射」把手就會彈出去跳傘':'保險解除了！按「跳傘」就會跳出飛機'}
-    else if(seat&&(F.ejAsk||((F.fuel<=0||F.hurt>=2)&&F.agl>80))){id='ejGBtn';tx=F.ejAsk?'先按這顆保險，把手才拉得動':(F.fuel<=0?'沒有燃料了！':'飛機快不行了！')+'想跳傘，先按「'+(jet?'彈射保險':'跳傘保險')+'」解除'}
+    }else if(seat&&F.ejG&&performance.now()-(F.ejGt||0)<6000){id='ejBtn';tx=jet?'保險解除了！坐直、手腳收好，拉「彈射」把手就會彈出去跳傘':'保險解除了！按「跳傘」就會跳出飛機'}
+    else if(seat&&!F.ejG&&(gq=ejHint())){id='ejGBtn';tx=gq===1?'先按這顆保險，把手才拉得動':(F.fuel<=0?'沒有燃料了！':'飛機快不行了！')+'想跳傘，先按「'+(jet?'彈射保險':'跳傘保險')+'」解除'}
     else if(plane.armed&&!F.arm&&F.agl>150&&(F.armAsk||S.mode==='dog'||S.mode==='atk'||S.mode==='bomb')){id='armBtn';tx='按「武器保險」解除，才能發射武器'}
     else if(!s.heli&&!F.vtol){
       if(F.agl<400&&F.vsNow<-2&&F.time>40)F.gdAp=true;if(F.agl>650||(F.vsNow>6&&F.agl>120))F.gdAp=false;
@@ -4113,7 +4113,8 @@ function syncCk(){const pw=!spec.glider&&!__P,seat=hasSeat()&&!__P,jet=seat&&!is
   $('battBtn').hidden=!pw;$('pumpBtn').hidden=!pw;$('oxyBtn').hidden=!jet;$('armBtn').hidden=!plane.armed||!!__P;$('ejGBtn').hidden=!seat;$('ejBtn').hidden=!seat;
   T('battBtn','battSt',F.batt,'開啟','關閉');T('pumpBtn','pumpSt',F.pump,'開啟','關閉');T('oxyBtn','oxySt',F.oxy,'開啟','關閉');T('armBtn','armSt',F.arm,'解除','鎖住');T('ejGBtn','ejGSt',F.ejG,'解除','鎖住');
   $('ejGLb').textContent=jet||!seat?'彈射保險':'跳傘保險';$('ejLb').textContent=jet||!seat?'彈射':'跳傘';$('ejSt').textContent=jet||!seat?'拉把手':'跳出去';$('ejBtn').style.opacity=F.ejG?'1':'.55'}
-function toggleEjG(){if(!hasSeat()||F.ej)return;F.ejG=!F.ejG;sfx('clunk');const jet=!isProp();toast(F.ejG?(jet?'彈射保險解除了！黃黑色的「彈射」把手可以拉了。不想跳傘，就再按一次鎖回去':'跳傘保險解除了！可以按「跳傘」。不想跳，就再按一次鎖回去'):(jet?'彈射保險鎖上了':'跳傘保險鎖上了'),4.5);syncBtns()}
+function ejHint(){const n=performance.now();if(n-(F.ejAskT||0)<6000)return 1;if((F.fuel<=0||F.hurt>=2)&&F.agl>80){if(!F.ejWt)F.ejWt=n;return n-F.ejWt<10000?2:0}return 0}
+function toggleEjG(){if(!hasSeat()||F.ej)return;F.ejG=!F.ejG;F.ejGt=F.ejG?performance.now():0;sfx('clunk');const jet=!isProp();toast(F.ejG?(jet?'彈射保險解除了！黃黑色的「彈射」把手可以拉了。不想跳傘，就再按一次鎖回去':'跳傘保險解除了！可以按「跳傘」。不想跳，就再按一次鎖回去'):(jet?'彈射保險鎖上了':'跳傘保險鎖上了'),4.5);syncBtns()}
 function ejBuild(){const g=new THREE.Group(),ch=new THREE.Group(),cp=new THREE.Mesh(new THREE.SphereGeometry(5.2,16,8,0,PI*2,0,PI/2),P(0xff7a1a,{side:THREE.DoubleSide})),cap=new THREE.Mesh(new THREE.SphereGeometry(5.25,16,4,0,PI*2,0,PI/5),P(0xf4f4f0,{side:THREE.DoubleSide}));cp.position.y=6.4;cap.position.y=6.4;ch.add(cp,cap);
   for(let i=0;i<8;i++){const a=i*PI/4,l=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,7.4,4),P(0xe8e8e8));l.position.set(Math.sin(a)*2.5,3.6,Math.cos(a)*2.5);l.rotation.set(Math.cos(a)*.72,0,-Math.sin(a)*.72);ch.add(l)}g.add(ch);
   const suit=P(0x5f6c47),bd=new THREE.Mesh(new THREE.BoxGeometry(.62,.95,.4),suit);bd.position.y=.25;g.add(bd);const hd=new THREE.Mesh(new THREE.SphereGeometry(.27,10,8),P(0xf4f4f0,{shininess:90}));hd.position.y=.98;g.add(hd);const vz=new THREE.Mesh(new THREE.BoxGeometry(.36,.14,.14),P(0x10202e));vz.position.set(0,1,-.2);g.add(vz);
@@ -4123,7 +4124,7 @@ function ejBuild(){const g=new THREE.Group(),ch=new THREE.Group(),cp=new THREE.M
   g.visible=false;scene.add(g);EJ.g=g;EJ.ch=ch;EJ.seat=seat;EJ.raft=raft;EJ.cn=cn;EJ.cv=V(0,0,0)}
 function ejReset(){F.ej=0;EJ.st=0;EJ.wk=0;if(EJ.g){EJ.g.visible=false;EJ.cn.visible=false}}
 function eject(){if(S.state!=='fly'||F.ej||F.walk||!hasSeat())return;const jet=!isProp();
-  if(!F.ejG){toast(jet?'「彈射」把手被保險鎖住了。先按「彈射保險」解除':'先按「跳傘保險」解除，才能跳傘',3.5);F.ejAsk=1;return}
+  if(!F.ejG){toast(jet?'「彈射」把手被保險鎖住了。先按「彈射保險」解除':'先按「跳傘保險」解除，才能跳傘',3.5);F.ejAsk=1;F.ejAskT=performance.now();return}
   if(F.onGround||F.agl<60){toast(F.onGround?'在地面上不用跳傘。停好以後按「下機走路」就可以下飛機':'太低了，降落傘來不及打開！先拉高到 60 公尺以上',4);return}
   axes();if(!EJ.g)ejBuild();F.ejG=false;F.ejAsk=0;F.auto=false;F.atk=0;F.gun=false;F.ej=1;EJ.t=0;EJ.st=0;EJ.wk=1;EJ.wv.copy(fwd).multiplyScalar(Math.max(F.v,40));EJ.wv.y-=F.sink||0;EJ.wq.copy(F.q);EJ.wp.copy(F.p);EJ.h=Math.atan2(-fwd.x,-fwd.z);
   EJ.v.copy(EJ.wv).multiplyScalar(.8).addScaledVector(up,jet?44:7);if(!jet)EJ.v.addScaledVector(rgt,-8);EJ.g.position.copy(F.p).addScaledVector(up,1.6);EJ.g.rotation.set(0,EJ.h,0);EJ.g.visible=true;EJ.ch.visible=true;EJ.ch.scale.setScalar(.04);EJ.seat.visible=jet;EJ.raft.visible=false;
@@ -4144,7 +4145,7 @@ function ejStep(dt){EJ.t+=dt;const g=EJ.g,p=g.position;
   else{EJ.t2+=dt;p.y=sh+1.25;if(EJ.t2>4.5&&!EJ.wk){ejEnd();return}if(EJ.t2>9){EJ.wk=0;ejEnd();return}}
   F.p.copy(p);F.q.setFromAxisAngle(AY,EJ.h);F.v=0;F.vsNow=EJ.v.y;F.sink=0;F.agl=p.y-sh;F.onGround=false}
 function ejCam(dt){const p=EJ.g.position,d=EJ.st===0?26:17;tmp.set(p.x+Math.sin(EJ.h)*d,p.y+(EJ.st===2?3.5:7),p.z+Math.cos(EJ.h)*d);camera.position.lerp(tmp,1-Math.exp(-dt*5));camera.up.set(0,1,0);camera.lookAt(p.x,p.y+(EJ.st===1?4.2:1),p.z);if(camera.fov!==60){camera.fov=60;camera.updateProjectionMatrix()}}
-function ejEnd(){const a=AP[S.mode==='rings'?0:S.ap];ejReset();plane.root.visible=true;placeOnRunway();setThr(0);Object.assign(F,{n:0,sink:0,vsNow:0,vz:0,td:null,flew:false,wire:0,bolt:false,bar:false,hook:false,hk:0,hg:false,lift:null,rev:false,gd:1,gearDown:true,agl:0,fuel:100,eng:false,batt:false,pump:false,oxy:false,arm:false,ejG:false,hurt:0,flap:0,vtol:false});rearm();
+function ejEnd(){const a=AP[S.mode==='rings'?0:S.ap];ejReset();plane.root.visible=true;placeOnRunway();setThr(0);Object.assign(F,{n:0,sink:0,vsNow:0,vz:0,td:null,flew:false,wire:0,bolt:false,bar:false,hook:false,hk:0,hg:false,lift:null,rev:false,gd:1,gearDown:true,agl:0,fuel:100,eng:false,batt:false,pump:false,oxy:false,arm:false,ejG:false,ejAskT:0,ejWt:0,ejGt:0,hurt:0,flap:0,vtol:false});rearm();
   F.cat=!plane.noHook&&!plane.eh&&siteAt(F.p.x,F.p.z)?1:0;plane.root.position.copy(F.p);plane.root.quaternion.copy(F.q);clearTrails();syncBtns();S.snap=true;ding(660,2);toast('救難直升機把你接回'+a.name+'了！這是一架新的 '+spec.name+'，照著引導重新發動就可以再起飛',7)}
 function ckTick(dt){if(S.state!=='fly')return;if(F.eng&&!(F.batt&&F.pump)){F.batt=true;F.pump=true;syncCk()}
   if(F.hurt>0&&!F.ej&&!F.walk&&Math.random()<dt*(F.hurt>1?16:7)){const pf=new THREE.Mesh(puffGeo,new THREE.MeshBasicMaterial({color:F.hurt>1?0x222222:0x555555,transparent:true,opacity:.7,depthWrite:false}));pf.position.copy(F.p);pf.userData={v:V(0,1.5,0),life:0,max:3.2,k:.35};scene.add(pf);puffs.push(pf)}}
@@ -4642,7 +4643,7 @@ $('go').addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspended')
 /* ================= flight ================= */
 function buildDetents(){$('dts').innerHTML=[[.5,'巡航'],[.8,plane.burners.length?'軍推':'爬升'],[1,plane.burners.length?'後燃':'起飛']].map(d=>`<i class="dt" style="bottom:${d[0]*100}%"><span>${d[1]}</span></i>`).join('');}
 function startFlight(){
-  tugReset();fmEnd();ejReset();shelReset();Object.assign(F,{batt:false,pump:false,oxy:false,arm:false,ejG:false,armAsk:0,ejAsk:0,hurt:0});S.state='fly';S.snap=true;S.cam=0;F.tko=0;F.twd=null;F.ski=0;$('camSt').textContent=CAMS[0];show('menu',false);show('hud',true);show('pause',false);show('result',false);show('warn',false);show('toast',false);
+  tugReset();fmEnd();ejReset();shelReset();Object.assign(F,{batt:false,pump:false,oxy:false,arm:false,ejG:false,armAsk:0,ejAsk:0,ejAskT:0,ejWt:0,ejGt:0,hurt:0});S.state='fly';S.snap=true;S.cam=0;F.tko=0;F.twd=null;F.ski=0;$('camSt').textContent=CAMS[0];show('menu',false);show('hud',true);show('pause',false);show('result',false);show('warn',false);show('toast',false);
   Object.assign(F,{sink:0,vsNow:0,maxAGL:0,flew:false,td:null,time:0,ring:0,got:0,brake:false,flap:0,lights:false,smoke:false,st:null,sb:false,sbd:0,hose:false,hsd:0,sbT:0,rej:false,rejHold:false,show:0,acS:0,acN:0,acD:{},bm:0,bmN:0,at:0,atN:0,dg:0,dgN:0,seen:false,radar:0,eCd:0,showA:0,showH:null,clr:null,dep:false,holdT:0,lkE:null,lkT:0,locked:false,vtol:false,vz:0,catI:0,cat:0,bar:false,wire:0,bolt:false,hook:false,hk:0,lzPrev:null,arrDec:0,wing:0,sw:0,fold:0,fd:0,agl:999,sonic:false,eng:true,fuel:100,n:0,fl:0,crates:0,refuel:false});show('radio',false);tfStart();
   rings.forEach(r=>r.visible=false);stars.forEach(s=>s.visible=false);plane.root.visible=true;
   const a=AP[S.mode==='rings'?0:S.ap];
